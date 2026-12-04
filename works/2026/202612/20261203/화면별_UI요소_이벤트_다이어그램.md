@@ -245,17 +245,17 @@ flowchart LR
 
 | 파일 | 내용 |
 |---|---|
-| [COB01_main.png](images/COB01_main.png) | 권한그룹 화면 |
-| [COB01_copy_dialog.png](images/COB01_copy_dialog.png) | 권한그룹 기존권한 복사 대화상자 |
-| [COB02_main.png](images/COB02_main.png) | 역할그룹 화면 |
-| [COB02_copy_dialog.png](images/COB02_copy_dialog.png) | 역할그룹 권한복사 대화상자 |
-| [COB05_main.png](images/COB05_main.png) | 메뉴권한 화면 |
-| [COB08_main.png](images/COB08_main.png) | 직무연동 화면 |
-| [COA04_main.png](images/COA04_main.png) | 사용자겸직정보 화면 |
-| [COB00_main.png](images/COB00_main.png) | 부서별겸직정보 화면 |
-| [COB07_main.png](images/COB07_main.png) | 대시보드 화면 |
-| [COB03_main.png](images/COB03_main.png) | 사용자 화면 |
-| [COB06_main.png](images/COB06_main.png) | 사용자(모바일) 화면 |
+| [COB01_main.png](화면별/images/COB01_main.png) | 권한그룹 화면 |
+| [COB01_copy_dialog.png](화면별/images/COB01_copy_dialog.png) | 권한그룹 기존권한 복사 대화상자 |
+| [COB02_main.png](화면별/images/COB02_main.png) | 역할그룹 화면 |
+| [COB02_copy_dialog.png](화면별/images/COB02_copy_dialog.png) | 역할그룹 권한복사 대화상자 |
+| [COB05_main.png](화면별/images/COB05_main.png) | 메뉴권한 화면 |
+| [COB08_main.png](화면별/images/COB08_main.png) | 직무연동 화면 |
+| [COA04_main.png](화면별/images/COA04_main.png) | 사용자겸직정보 화면 |
+| [COB00_main.png](화면별/images/COB00_main.png) | 부서별겸직정보 화면 |
+| [COB07_main.png](화면별/images/COB07_main.png) | 대시보드 화면 |
+| [COB03_main.png](화면별/images/COB03_main.png) | 사용자 화면 |
+| [COB06_main.png](화면별/images/COB06_main.png) | 사용자(모바일) 화면 |
 
 - 캡처 수집 조건: 2026-12-04, ERP 개발 환경, erpadmin 로그인, 왼쪽 메뉴를 접은 1337 x 708 화면. 번호 원은 캡처 후 이미지에 덧그린 것이며 화면 요소가 아님
 
