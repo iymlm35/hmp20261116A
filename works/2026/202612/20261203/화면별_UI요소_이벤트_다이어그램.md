@@ -247,6 +247,7 @@ flowchart LR
 |---|---|
 | [COB01_main.png](화면별/images/COB01_main.png) | 권한그룹 화면 |
 | [COB01_copy_dialog.png](화면별/images/COB01_copy_dialog.png) | 권한그룹 기존권한 복사 대화상자 |
+| [COB01_group_grid.png](화면별/images/COB01_group_grid.png) | 권한그룹 그리드 (머리 행 출처 확인용 캡처) |
 | [COB02_main.png](화면별/images/COB02_main.png) | 역할그룹 화면 |
 | [COB02_copy_dialog.png](화면별/images/COB02_copy_dialog.png) | 역할그룹 권한복사 대화상자 |
 | [COB05_main.png](화면별/images/COB05_main.png) | 메뉴권한 화면 |
