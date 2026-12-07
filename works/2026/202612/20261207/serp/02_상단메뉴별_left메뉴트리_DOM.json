@@ -1,0 +1,6033 @@
+{
+ "url": "http://localhost:9070/index",
+ "title": "vPlus ERP - 휴먼플러스건축사무소",
+ "collectedAt": "2026-12-07T08:20:51.978Z",
+ "tops": [
+  {
+   "top": "공통",
+   "topInfo": {
+    "tag": "a",
+    "attrs": {
+     "id": "navTab_tabs-0",
+     "class": "ib-tab-tabs-item__link is-active",
+     "title": "공통",
+     "href": "javascript:void(0);",
+     "style": "border-radius: !important;"
+    },
+    "parentLi": null
+   },
+   "activeId": "navTab_contents-0",
+   "activeAttrs": {
+    "id": "navTab_contents-0",
+    "class": "ib-tab-contents__item is-active"
+   },
+   "navAttrs": {},
+   "rootUlAttrs": {},
+   "items": [
+    {
+     "depth": 1,
+     "text": "등록신청",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "휴가원작성",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/coma/cma100"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "기자재신청",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/coma/cma010"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "잔업신청 입력",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/coma/cma020"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "제증명신청",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/coma/cma030"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "학자금신청",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/coma/cma040"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "유치원교육비신청",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/coma/cma050"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "경조금신청",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/coma/cma060"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "콘도신청",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/coma/cma080"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "명함신청",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/coma/cma090"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "인사/급여",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "개인별 인사정보",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/comb/cmb010"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "개인별 자격/경력현황",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/comb/cmb020"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "급여조회",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/comb/cmb030"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "개인별 근태사항 조회",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/comb/cmb040"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "개인별 고과조회",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/comb/cmb050"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "Happy Point 조회",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/comb/cmb060"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "개인별 근로/연봉계약서",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/comb/cmb070"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "잔업교통비청구서",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/comb/cmb080"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "자녀교육비 지급현황",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/comb/cmb090"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "프로젝트",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "프로젝트 현황",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/come/cme040"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "M/H 입력",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/come/cme010"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "사고/재해보고",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/come/cme020"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "영업정보제보",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/come/cme050"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "역량평가",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "자기평가표 작성",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/comg/cmg010"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "1차고과",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/comg/cmg020"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "근로관리",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "월간근로계획 작성",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/comh/cmh010"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "평일잔업신청",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/comh/cmh020"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "휴일잔업신청",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/comh/cmh030"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "팀별/개인별 월근무현황",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/comh/cmh040"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "개인별 연간근무현황",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/comh/cmh070"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "개인별 잔업실적",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/comh/cmh080"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "top": "경비",
+   "topInfo": {
+    "tag": "a",
+    "attrs": {
+     "id": "navTab_tabs-1",
+     "class": "ib-tab-tabs-item__link is-active",
+     "title": "경비",
+     "href": "javascript:void(0);",
+     "style": "border-radius: !important;"
+    },
+    "parentLi": null
+   },
+   "activeId": "navTab_contents-1",
+   "activeAttrs": {
+    "id": "navTab_contents-1",
+    "class": "ib-tab-contents__item is-active"
+   },
+   "navAttrs": {},
+   "rootUlAttrs": {},
+   "items": [
+    {
+     "depth": 1,
+     "text": "부서경비관리",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "부서장별 예산편성",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/expa/expa100"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "부서경비 사용내역",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/expa/expa101"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "잔업교통비 전표발행",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/expa/expa130"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "업무추진비 승인",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/expa/expa104"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "부서장별 경비실적 조회",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/expa/expa109"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "부서장별 예산/실적 조회",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/expa/expa103"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "카드이용내역",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/expa/expa800"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "전도금관리",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "전도금 신청",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/expb/expb101"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "전도금 예산편성",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/expb/expb100"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "전도금 사용내역",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/expb/expb102"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "시내교통비 내역",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/expb/expb103"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "전도금 신청/실적 조회",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/expb/expb109"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "현장항목별 년간실적",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/expb/expb108"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "전체현장 실적현황 조회",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/expb/expb110"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "현장별 접수 승인 현황",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/expb/expb115"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "출장관리",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "시내교통비 관리",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/expd/expd101"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "국내출장비(신청)",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/expd/expd102"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "국내출장비(정산)",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/expd/expd103"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "해외출장비(신청)",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/expd/expd105"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "해외출장비(정산)",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/expd/expd106"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "출장비내역 조회",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/expd/expd108"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "유류가격 관리",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/expd/expd109"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "일반전표관리",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "공통 경비 배분",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/expf/expf130"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "보증보험관리",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "보증보험관리",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/expg/expg101"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "손해배상공제",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/exph/exph101"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "주재비",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "(비)주재비 심사 신청",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/expi/expi100"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "주재비 심사신청 현황",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/expi/expi120"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "주재비 신청(숙소/귀향여비)",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/expi/expi130"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "비주재비 신청(출퇴근OD비)",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/expi/expi140"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "숙소비신청 현황",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/expi/expi200"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "귀향여비신청 현황",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/expi/expi210"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "출퇴근OD비신청 현황",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/expi/expi220"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "(비)주재비신청 현황",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/expi/expi230"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "미신청 현황",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/expi/expi240"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "top": "인사",
+   "topInfo": {
+    "tag": "a",
+    "attrs": {
+     "id": "navTab_tabs-2",
+     "class": "ib-tab-tabs-item__link is-active",
+     "title": "인사",
+     "href": "javascript:void(0);",
+     "style": "border-radius: !important;"
+    },
+    "parentLi": null
+   },
+   "activeId": "navTab_contents-2",
+   "activeAttrs": {
+    "id": "navTab_contents-2",
+    "class": "ib-tab-contents__item is-active"
+   },
+   "navAttrs": {},
+   "rootUlAttrs": {},
+   "items": [
+    {
+     "depth": 1,
+     "text": "인력운영",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "인사정보",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "전체인사정보",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/pera/pera100"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "자격/학력현황",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/pera/pera110"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "인사복합 검색",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/pera/pera120"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "개인별 인사정보",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/pera/pera130Dtl"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "부서코드 등록",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/pera/pera140"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "부서별 인사카드 출력",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/pera/pera150"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      },
+      {
+       "depth": 2,
+       "text": "인사발령",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "인사발령 사항 입력",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/pera/pera200"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "인사발령 현황 조회",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/pera/pera210"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "근로계약서 확인",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/pera/pera220"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "근로/연봉계약서 관리",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/pera/pera230"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "개인별 근로/연봉계약서",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/pera/pera240"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      },
+      {
+       "depth": 2,
+       "text": "제증명발급",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "제증명 신청",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/pera/pera300"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "제증명 발행",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/pera/pera310"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "제증명 발급현황 조회",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/pera/pera320"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      },
+      {
+       "depth": 2,
+       "text": "인적자원보고서",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "인적자원보고서",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/pera/pera400"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      },
+      {
+       "depth": 2,
+       "text": "회사직인등록",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "회사직인등록",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/pera/pera900"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "채용관리",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "신입사원 채용",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "채용공고",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perb/perb100"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "단계별 전형결과",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perb/perb110"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "신입입사지원",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/per/contact/recruit100"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      },
+      {
+       "depth": 2,
+       "text": "경력사원 채용",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "채용공고",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perb/perb200"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "단계별 전형결과",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perb/perb210"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "직급/연봉 협의서",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perb/perb230"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "경력입사지원",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/per/contact/recruit200"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      },
+      {
+       "depth": 2,
+       "text": "실습생 채용",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "채용공고",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perb/perb300"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "단계별 전형결과",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perb/perb310"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "실습생입사지원",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/per/contact/recruit300"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      },
+      {
+       "depth": 2,
+       "text": "면접관리",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "면접대장",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perb/perb400"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "면접계획",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perb/perb410"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "면접평가",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perb/perb420"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "면접기록",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perb/perb430"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "면접결과",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perb/perb440"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "복무관리",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "근태관리",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "휴가원작성",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perc/perc100"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "계약직 근무일수 산정",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perc/perc110"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "년차사용촉진 안내 출력",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perc/perc120"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "년차사용촉진(계획일)",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perc/perc130"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "근태사항 입력",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perc/perc140"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "개인별 근태사항 조회",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perc/perc150"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      },
+      {
+       "depth": 2,
+       "text": "잔업관리",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "잔업비 기준 등록",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perc/perc200"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "잔업신청 입력",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perc/perc210"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "전체 잔,특근 집계표",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perc/perc230"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "잔업교통비 청구서",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perc/perc240"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "부서별 잔,특근 실적집계",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perc/perc250"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "개인별 잔업실적",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perc/perc260"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      },
+      {
+       "depth": 2,
+       "text": "출근관리",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "출근등록",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perc/perc300"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "출근현황조회",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perc/perc310"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "출근등록 예외자관리",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perc/perc320"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      },
+      {
+       "depth": 2,
+       "text": "휴일관리",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "휴일등록",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perc/perc400"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      },
+      {
+       "depth": 2,
+       "text": "근로관리",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "월간근로계획 작성",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perc/perc500"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "평일잔업신청",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perc/perc510"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "휴일잔업신청",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perc/perc520"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "팀별/개인별 월근무현황",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perc/perc530"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "일별/개인별 근무계획",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perc/perc540"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "부서별 연간근무현황",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perc/perc550"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "개인별 연간근무현황",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perc/perc560"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "평가관리",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "업적고과",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "고과일정 관리",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perd/perd100"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "고과대상자 관리",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perd/perd110"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "이전현장 고과대상자 관리",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perd/perd111"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "고과 진행현황",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perd/perd120"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "조직평가 등록",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perd/perd130"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "자기 평가표 작성",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perd/perd140"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "1차고과",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perd/perd150"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "2차고과",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perd/perd160"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "단장평가",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perd/perd170"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "고과조정",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perd/perd180"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "이전현장평가",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perd/perd190"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "조직평가 반영결과",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perd/perd1a0"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "고과확정",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perd/perd1b0"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      },
+      {
+       "depth": 2,
+       "text": "승격",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "개인별 인정점수 입력",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perd/perd200"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "고과 기준정보 입력",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perd/perd210"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "승격기준점수 입력",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perd/perd220"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "승격사정조서 입력",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perd/perd230"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      },
+      {
+       "depth": 2,
+       "text": "고과현황",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "개인별 고과조회",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perd/perd300"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "고과취득현황",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perd/perd310"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      },
+      {
+       "depth": 2,
+       "text": "역량고과",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "고과일정 관리",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perd/perd400"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "고과대상자 관리",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perd/perd410"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "역량고과 진행현황",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perd/perd420"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "자기 평가표작성",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perd/perd430"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "1차고과",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perd/perd440"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "2차고과",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perd/perd450"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "단장평가",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perd/perd460"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "고과조정",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perd/perd470"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "고과확정",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/perd/perd480"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "급여관리",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "월급여관리",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "급여작업 결과 일괄 등록",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/paya/paya300"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      },
+      {
+       "depth": 2,
+       "text": "지급액관리",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "급여지급내역조회",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/payb/payb100"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "연간급여내역조회",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/payb/payb200"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "급여조서출력(지급대장)",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/payb/payb300"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      },
+      {
+       "depth": 2,
+       "text": "급여현황",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "급여관리(BSH)",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/payd/payd100"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "급여내역사용관리",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/payc/payc100"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "급여조회",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/payc/payc200"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "복리후생",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "자녀학자금",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "학자금 신청 입력",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/gama/gama100"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "학자금 신청 접수/승인",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/gama/gama200"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "학자금 현황",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/gama/gama300"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "자녀교육비 지급현황",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/gama/gama400"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      },
+      {
+       "depth": 2,
+       "text": "유치원교육비",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "유치원교육비 신청 입력",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/gamb/gamb100"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "유치원교육비 접수/승인",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/gamb/gamb200"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "유치원교육비 현황",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/gamb/gamb300"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      },
+      {
+       "depth": 2,
+       "text": "중식식권",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "중식식권 신청 입력",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/gamc/gamc100"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "중식식권 추가신청",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/gamc/gamc200"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "중식식권 발행현황",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/gamc/gamc300"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      },
+      {
+       "depth": 2,
+       "text": "경조금",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "경조금 지급기준 등록",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/gamd/gamd100"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "경조금 신청 입력",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/gamd/gamd200"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "경조금 접수/승인",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/gamd/gamd300"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "경조금 지급현황",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/gamd/gamd400"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      },
+      {
+       "depth": 2,
+       "text": "법인콘도",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "콘도 등록",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/game/game100"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "콘도 신청 입력",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/game/game200"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "콘도 신청 접수/승인",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/game/game300"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "콘도 총괄현황",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/game/game400"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      },
+      {
+       "depth": 2,
+       "text": "귀향여비",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "HAPPY ZONE",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "Happy Point 조회",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/gamh/gamh100"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "Point 신청승인(사용내역)",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/gamh/gamh200"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "Point 등록",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/gamh/gamh400"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "부서별 신청내역",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/gamh/gamh600"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "Happy Point 추가등록",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/gamh/gamh700"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      },
+      {
+       "depth": 2,
+       "text": "명함관리",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "명함신청",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/gamn/gamn100"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "명함신청 현황",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/gamn/gamn200"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      },
+      {
+       "depth": 2,
+       "text": "대외공문관리",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "대외공문 발송",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/gami/gami100"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "대외공문 발송대장",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/gami/gami110"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "대외공문 접수",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/gami/gami200"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "대외공문 접수대장",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/gami/gami210"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      },
+      {
+       "depth": 2,
+       "text": "우편물관리",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "우편물 접수",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/gami/gami300"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "우편물 수령",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/gami/gami400"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "교육관리",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "교육과정 등록",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/pere/pere100"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "교육훈련",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/pere/pere200"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "교육신청 승인",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/pere/pere300"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "교육대상자 등록",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/pere/pere400"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "교육이수결과 입력",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/pere/pere500"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "교육현황 조회",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/pere/pere600"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "top": "인력/영업",
+   "topInfo": {
+    "tag": "a",
+    "attrs": {
+     "id": "navTab_tabs-3",
+     "class": "ib-tab-tabs-item__link is-active",
+     "title": "인력/영업",
+     "href": "javascript:void(0);",
+     "style": "border-radius: !important;"
+    },
+    "parentLi": null
+   },
+   "activeId": "navTab_contents-3",
+   "activeAttrs": {
+    "id": "navTab_contents-3",
+    "class": "ib-tab-contents__item is-active"
+   },
+   "navAttrs": {},
+   "rootUlAttrs": {},
+   "items": [
+    {
+     "depth": 1,
+     "text": "인력운영",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "경력기반인력관리",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/prjm/prjm100"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "자격기반인력관리",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/prjm/prjm200"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "개인별 자격/경력현황",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/prjm/prjm300"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "기술인현황조회",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/prjm/prjm400"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "인력관리",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "프로젝트 관리",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/prjl/prjl100"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "인력배치현황(데이터)",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/prjl/prjl200"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "인력배치현황(그래프)",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/prjl/prjl400"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "기술인활용도",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/prjl/prjl350"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "영업정보",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "영업정보제보",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/eisc/eisc100"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "수주사전심사",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/eisc/eisc200"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "실적관리",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "회사실적 조회",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/eisd/eisd100"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "top": "프로젝트",
+   "topInfo": {
+    "tag": "a",
+    "attrs": {
+     "id": "navTab_tabs-4",
+     "class": "ib-tab-tabs-item__link is-active",
+     "title": "프로젝트",
+     "href": "javascript:void(0);",
+     "style": "border-radius: !important;"
+    },
+    "parentLi": null
+   },
+   "activeId": "navTab_contents-4",
+   "activeAttrs": {
+    "id": "navTab_contents-4",
+    "class": "ib-tab-contents__item is-active"
+   },
+   "navAttrs": {},
+   "rootUlAttrs": {},
+   "items": [
+    {
+     "depth": 1,
+     "text": "프로젝트 등록 관리",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "프로젝트 현황",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/prja/prja100"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "실행관리",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "실행계획",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "실행 Simulation",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/cmsa/cmsa100"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "실행계획등록",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/cmsa/cmsa200"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "실행 인력관리",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/cmsa/cmsa250"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "등급별용역비관리",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/cmsa/cmsa300"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      },
+      {
+       "depth": 2,
+       "text": "실행분석",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "M/H 미입력자 현황",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/cmsb/cmsb100"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "M/H 입력 현황",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/cmsb/cmsb200"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "M/H 미승인 현황",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/cmsb/cmsb300"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "실행 미계획 현황",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/cmsb/cmsb400"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "실행 미정산 현황",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/cmsb/cmsb500"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "실행 계획 현황",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/cmsb/cmsb600"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "실행 정산 현황",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/cmsb/cmsb700"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      },
+      {
+       "depth": 2,
+       "text": "실행정산",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "실행정산 출력",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/cmsc/cmsc100rep"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "M/H 관리",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "실행 M/H 등록",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/prjc/prjc100"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "PM별 실행 M/H 승인",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/prjc/prjc200"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "합사인원관리",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/prjc/prjc400"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "개인별 투입 M/H 현황",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/prjc/prjc600"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "개인별 미승인 M/H 현황",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/prjc/prjc700"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "부서별 미승인M/H현황",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/prjc/prjc800"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "PM별 미승인 M/H현황",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/prjc/prjc810"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "프로젝트별 투입 M/H 현황",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/prjc/prjc900"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "잔업입력",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/prjc/prjc500"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "계약/매출관리",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "계약 현황",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/eisa/eisa100"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "매출관리 실적",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/eisa/eisa600"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "수주/매출/외주 현황",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/eisa/eisa200"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "매출현황",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/eisa/eisa300"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "수주/매출 외주관리",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/eisa/eisa500"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "외주관리",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "외주계약",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "외주품의",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/prje/prje800"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "계약진행현황",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/prje/prje600"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "계약기성현황",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/prje/prje900"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "외주실적현황",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/prje/prje200"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "협력회사",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "협력회사신청관리",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/prjf/prjf735"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "협력회사관리",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/prjf/prjf730"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "정보변경기간설정",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/prjf/prjf710"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "협력회사평가",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "평가대상",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/prjf/prjf810"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "1차평가",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/prjf/prjf811"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "2차평가",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/prjf/prjf812"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "안전평가",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/prjf/prjf813"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      },
+      {
+       "depth": 2,
+       "text": "고객센터",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "게시판",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "#"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": {},
+         "children": [
+          {
+           "depth": 4,
+           "text": "공지사항",
+           "liAttrs": {},
+           "aAttrs": {
+            "href": "/prjf/prjf500"
+           },
+           "spanAttrs": {},
+           "visible": false,
+           "ulAttrs": null,
+           "children": []
+          },
+          {
+           "depth": 4,
+           "text": "FAQ",
+           "liAttrs": {},
+           "aAttrs": {
+            "href": "/prjf/prjf510"
+           },
+           "spanAttrs": {},
+           "visible": false,
+           "ulAttrs": null,
+           "children": []
+          },
+          {
+           "depth": 4,
+           "text": "묻고답하기",
+           "liAttrs": {},
+           "aAttrs": {
+            "href": "/prjf/prjf520"
+           },
+           "spanAttrs": {},
+           "visible": false,
+           "ulAttrs": null,
+           "children": []
+          },
+          {
+           "depth": 4,
+           "text": "자료실",
+           "liAttrs": {},
+           "aAttrs": {
+            "href": "/prjf/prjf530"
+           },
+           "spanAttrs": {},
+           "visible": false,
+           "ulAttrs": null,
+           "children": []
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "발주처관리",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "발주처 등록",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/prjb/prjb100"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "프로젝트 참여 정보",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/prjb/prjb200"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "top": "안전보건",
+   "topInfo": {
+    "tag": "a",
+    "attrs": {
+     "id": "navTab_tabs-5",
+     "class": "ib-tab-tabs-item__link is-active",
+     "title": "안전보건",
+     "href": "javascript:void(0);",
+     "style": "border-radius: !important;"
+    },
+    "parentLi": null
+   },
+   "activeId": "navTab_contents-5",
+   "activeAttrs": {
+    "id": "navTab_contents-5",
+    "class": "ib-tab-contents__item is-active"
+   },
+   "navAttrs": {},
+   "rootUlAttrs": {},
+   "items": [
+    {
+     "depth": 1,
+     "text": "일일 위험작업",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "일일 위험작업 등록",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/qsea/qsea100"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "일일 위험작업 현황",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/qsea/qsea200"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "중대재해처벌법",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "현장안전보건방침",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/qseb/qseb100"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "안전활동추진계획",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/qseb/qseb110"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "안전활동추진실적",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/qseb/qseb120"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "본사 안전교육일지",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/qseb/qseb200"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "현장 안전교육일지",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/qseb/qseb300"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "자체위험성평가",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "자체위험성평가 기준작성",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/qseb/qseb400"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "위험성평가 기준 작성",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/qseb/qseb410"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "위험성평가표 작성",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/qseb/qseb420"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "위험성등록부",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/qseb/qseb430"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "감소대책 및 실행계획",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/qseb/qseb440"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "감소대책 및 이행실적",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/qseb/qseb450"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      },
+      {
+       "depth": 2,
+       "text": "비상사태대응훈련",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/qseb/qseb480"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "공사현황",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "공사개요",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/qsec/qsec100"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "협력회사 등록",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/qsec/qsec110"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "현장별 리스크 평가서",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/qsec/qsec120"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "현장별 리스크 평가서(본사용)",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/qsec/qsec121"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "순회점검일지",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/qsec/qsec130"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "주간업무보고",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/qsec/qsec140"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "위험작업파일 관리",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/qsec/qsec141"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "주간업무보고(본사)",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/qsec/qsec142"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "월간감리보고서",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/qsec/qsec150"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "안전관리",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "안전관리계획서",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/qsed/qsed100"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "정기안전점검",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/qsed/qsed200"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "시정지시서(안전)",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/qsed/qsed300"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "사고/재해보고",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "종사자사고(협력사포함)",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/qsed/qsed400"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "현장관련사고",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/qsed/qsed410"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      },
+      {
+       "depth": 2,
+       "text": "사고보고서",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "종사자사고(협력사포함)",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/qsed/qsed500"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "현장관련사고",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/qsed/qsed510"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      },
+      {
+       "depth": 2,
+       "text": "외부기관점검보고",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {},
+       "children": [
+        {
+         "depth": 3,
+         "text": "외부기관점검지적사항",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/qsed/qsed600"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "외부기관점검조치결과",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/qsed/qsed610"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "품질관리",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "품질관리(시험)계획서",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/qsee/qsee100"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "품질시험.검사실적보고서",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/qsee/qsee200"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "시정지시서(품질)",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/qsee/qsee300"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "안전평가관리",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "안전관리 등록현황(본사)",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/qsee/qsee950"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "안전용품관리",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "안전용품 입고",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/qsee/qsee400"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "안전용품 신청",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/qsee/qsee500"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "안전용품 마감 및 집계",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/qsee/qsee600"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "안전용품 출고",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/qsee/qsee750"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "안전용품 지급현황",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/qsee/qsee700"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "안전용품 재고현황",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/qsee/qsee710"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "본사문서접수함",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "본사 문서 접수/등록",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/qsef/qsef100"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "현장 문서 접수/등록",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/qsef/qsef200"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "top": "시스템",
+   "topInfo": {
+    "tag": "a",
+    "attrs": {
+     "id": "navTab_tabs-6",
+     "class": "ib-tab-tabs-item__link is-active",
+     "title": "시스템",
+     "href": "javascript:void(0);",
+     "style": "border-radius: !important;"
+    },
+    "parentLi": null
+   },
+   "activeId": "navTab_contents-6",
+   "activeAttrs": {
+    "id": "navTab_contents-6",
+    "class": "ib-tab-contents__item is-active"
+   },
+   "navAttrs": {},
+   "rootUlAttrs": {},
+   "items": [
+    {
+     "depth": 1,
+     "text": "기자재관리",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "대여일정",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/equa/equa100"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "장비관리",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/equa/equa120"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "기초정보관리",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "시스템공통코드",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/ccd/comCodeMng"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "인사공통코드",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/ccd/perComCodeMng"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "프로젝트공통코드",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/ccd/prjComCodeMng"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "epass공통코드",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/ccd/epassComCodeMng"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "회사조직도",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/ccd/deptComCodeMng"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "사용자정보",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/usr/usrMng"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "거래처코드",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/ccd/tradeCode"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "권한관리",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "겸직정보",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/usr/deptCrent"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "권한그룹",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/auth/authGrp"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "역할그룹",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/auth/roleGrp"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "메뉴권한",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/auth/authMnu"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "사용자권한",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/auth/authMapp"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "대시보드권한관리",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/auth/dashbrdAuth"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "권한이력",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "(권한현황) 권한그룹-메뉴",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/auth/authGrpInfo"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "(권한현황) 권한그룹-사용자",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/auth/authUsrInfo"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "(권한현황) 사용자-권한그룹",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/auth/usrAuthInfo"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "(변경이력) 사용자",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/auth/chgAuthUsrInfo"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "(변경이력) 권한그룹",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/auth/chgAuthGrpInfo"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "(접속이력) 개인정보",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/auth/privCnct"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "시스템관리",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "메뉴정보",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/mnu/mnuMng"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "도움말",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/mnu/mnuHelpMng"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "결재진행로그",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/aproval/aprvLog"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "에러로그",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/err/errorLog"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "샘플",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "샘플리스트1",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/guide/sampleGuide"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "top": "개발참고",
+   "topInfo": {
+    "tag": "a",
+    "attrs": {
+     "id": "navTab_tabs-7",
+     "class": "ib-tab-tabs-item__link is-active",
+     "title": "개발참고",
+     "href": "javascript:void(0);",
+     "style": "border-radius: !important;"
+    },
+    "parentLi": null
+   },
+   "activeId": "navTab_contents-7",
+   "activeAttrs": {
+    "id": "navTab_contents-7",
+    "class": "ib-tab-contents__item is-active"
+   },
+   "navAttrs": {
+    "id": ""
+   },
+   "rootUlAttrs": {},
+   "items": [
+    {
+     "depth": 1,
+     "text": "개발 공지사항",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "공지사항",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/guide/brd/notice"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "자료실",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/guide/brd/refer"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "개발 표준정의",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "개발표준정의",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/resources/guide/vPlusGuide.0.9.2.pdf"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "레이아웃",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {
+      "style": "display: none;"
+     },
+     "children": [
+      {
+       "depth": 2,
+       "text": "기본 레이아웃",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/guide/layoutMain"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "기본 레이아웃 생성",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/guide/layoutGen"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "유형별 템플릿",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {
+        "style": "display:none"
+       },
+       "children": [
+        {
+         "depth": 3,
+         "text": "싱글 그리드",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/guide/singleGrid"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "멀티그리드(좌/우)",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/guide/multiGrid_LR"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "멀티그리드(좌2/우)",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/guide/multiGrid_L2R"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "멀티그리드(좌/우2)",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/guide/multiGrid_LR2"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "멀티그리드(상/하)",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/guide/multiGrid_TB"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "폼&그리드(좌/우)",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/guide/formGrid_LR"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "싱글 폼",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/guide/singleForm"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "싱글 탭",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/guide/singleTab"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "그리드&탭(상/하)",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/guide/gridTab_TB"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "Split 그리드(좌/우)",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/guide/splitGrid_LR"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "Split 그리드(상/하)",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/guide/multiSplitGrid"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "컴포넌트",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "UI : 폼",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/guide/formUI"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "UI : 버튼",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/guide/buttonUI"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "UI : 탭&팝업&메세지",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/guide/popupUI"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "UI : 코드연동",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/guide/comcodeUI"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "UI : 코드파인드",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/guide/deptfindUI"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "UI : 기타",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/guide/etcUI"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "UI : Validation",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/guide/validationUI"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "아이콘",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "https://fontawesome.com/icons?d=gallery&m=free",
+        "target": "_blank"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "아이비시트",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {
+      "style": "display: none;"
+     },
+     "children": [
+      {
+       "depth": 2,
+       "text": "기본매뉴얼",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/resources/guide/IBSheetGuide_V7.0.13.pdf"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "페이징매뉴얼",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/resources/guide/IBShee7ServerPagingGuide.pdf"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "기본사용법",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {
+        "style": "display:none"
+       },
+       "children": [
+        {
+         "depth": 3,
+         "text": "FORM",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/guide/ibForm"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "MULTI",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/guide/ibMltSearch"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "DATA-CHAINING",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/guide/ibDataChain"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "EXCEL",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/guide/ibExcel"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "EXCEL-DRM-IMPORT",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/guide/ibXlsDrm"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "차트",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/guide/ibChart"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "기타",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/guide/ibEtc"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "블럭",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/guide/ibBlocked"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "덱스트업로드",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {
+      "style": "display: none;"
+     },
+     "children": [
+      {
+       "depth": 2,
+       "text": "매뉴얼",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/guide/dextGuide"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "기본사용법",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {
+        "style": "display:none"
+       },
+       "children": [
+        {
+         "depth": 3,
+         "text": "폼",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/guide/dextForm"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "사진",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/guide/dextPict"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "사진-설명",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/guide/dextPictDscb"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "그리드",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/guide/dextGrid"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "더존ERP10",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "API실행",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/guide/dzErp10ApiExec"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "API관리",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/guide/dzErp10ApiMngm"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "API LOG조회",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/guide/dzErp10ApiLog"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "NICE",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "안심본인인증",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/guide/certMan"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "삼우씨엠",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {},
+     "children": [
+      {
+       "depth": 2,
+       "text": "암호화",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/guide/encrypt"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "메세지 전송",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/guide/sendMsg"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "이메일 전송",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/guide/sendEmail"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      }
+     ]
+    },
+    {
+     "depth": 1,
+     "text": "유틸리티",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "/guide/utilGuide"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": null,
+     "children": []
+    },
+    {
+     "depth": 1,
+     "text": "OZ Report",
+     "liAttrs": {},
+     "aAttrs": {
+      "href": "#"
+     },
+     "spanAttrs": {
+      "class": "menu-item-parent"
+     },
+     "visible": true,
+     "ulAttrs": {
+      "style": "display: none;"
+     },
+     "children": [
+      {
+       "depth": 2,
+       "text": "작성가이드",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/resources/guide/Report_guide_v1.0.pdf"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "개발환경설정참고",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "/resources/guide/ozReport_DevConfig.pdf"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": null,
+       "children": []
+      },
+      {
+       "depth": 2,
+       "text": "기본사용법",
+       "liAttrs": {},
+       "aAttrs": {
+        "href": "#"
+       },
+       "spanAttrs": {},
+       "visible": false,
+       "ulAttrs": {
+        "style": "display:none"
+       },
+       "children": [
+        {
+         "depth": 3,
+         "text": "리포트 호출방법",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/guide/ozReport"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "리포트 조회화면",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/guide/ozReportSearch"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "멀티리포트",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/guide/ozReportMulti"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "사진리포트",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/guide/ozReportPicts"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        },
+        {
+         "depth": 3,
+         "text": "리포트PDF-메일",
+         "liAttrs": {},
+         "aAttrs": {
+          "href": "/guide/ozReportExport"
+         },
+         "spanAttrs": {},
+         "visible": false,
+         "ulAttrs": null,
+         "children": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "navTabCount": 8
+}
