@@ -1,0 +1,412 @@
+# MSSQL 스키마 스크립트 백업·형상관리·동기화 도구 — 계획서 (판 4)
+
+- 작성일: 2026-12-09
+- 판 이력
+  - 판 1: 스키마 export/import 도구.
+  - 판 2·3: 개발자 서버 동기화 중심. 앱 동작(메뉴·설정 보존, feature-db-sync)과 엮어 설계.
+  - **판 4**: 사용자 정정 — 「이 도구는 erp·erp-h 와 직접 관계없는 **DB 백업·복구 관리 도구**다. 지정 스키마의 객체와 데이터를 스크립트로 export 해 **git 저장소에 push** 해서 백업과 형상관리를 한다. .bak 대신 스크립트를 쓰는 이유는 변경이 일부일 때 동기화 부담을 줄이고, 스키마 전체를 일괄 동기화할 수 있기 때문이다.」 이에 맞춰 앱 관련 내용을 빼고 다시 씀. 판 3 의 실측은 §1 과 시험 기준으로 남김.
+  - 판 4 보완(같은 날): §1-1 행 수 재측정(인덱스 중복 합산 정정) · 테이블 데이터 유형 분류 연결 · **§6-3 검증**(export 직후·import 뒤 건수·체크섬·객체 수·모듈 정의 해시·줄 수 비교) 추가 · §5 표 처리 판정 순서(유형 목록 → 패턴 → 미분류: 구조+데이터, 5만 행 초과는 구조만, 민감 칸 자동 omit) 추가(결정 9).
+
+## 0. 한 줄 요약
+
+지정한 DB·스키마의 **객체 DDL 과 데이터를 결정적(항상 같은 입력 → 같은 출력) SQL 스크립트로 export** 한다. 그 결과를 git 에 commit·push 해서 시점별 백업과 변경 이력을 남긴다. git 에 있는 임의 시점의 스크립트로 어떤 DB 의 스키마든 **바뀐 부분만**(증분) 또는 **통째로**(전체) 맞춘다.
+
+| 구분 | 내용 |
+|---|---|
+| 대상 DB(처음) | `192.168.1.170:1434` / `ERP` (서버 이름 `sql-h`) · `192.168.1.21:23302` / `ERPH202611A` (서버 이름 `VPC033\MSSQL2022DEV`) |
+| 대상 스키마(처음) | `HMP` (설정으로 다른 스키마도 지정) |
+| 하지 않는 것 | 앱(erp·erp-h) 설정·캐시·메뉴 같은 업무 판단. 그런 판단이 필요하면 사용자가 규칙 파일(§5)로 지정한다 |
+
+---
+
+## 1. 왜 스크립트 + git 인가 — .bak 과 비교
+
+| 항목 | .bak (DB 백업) | 스크립트 + git (이 도구) |
+|---|---|---|
+| 단위 | DB 전체 | **스키마 하나** (객체·테이블 단위로 고를 수 있음) |
+| 일부만 바뀐 경우 | 매번 전체 백업·전체 복원 | 바뀐 객체·행만 diff → **증분 적용** |
+| 변경 이력 보기 | 안 됨 (파일 단위) | `git log`·`git diff` 로 객체·행 단위 확인 |
+| 다른 서버로 옮기기 | 같은 판 이상 SQL Server 에 DB 통째 복원 | 스키마만 다른 DB 에 생성·동기화 |
+| 복원 속도·정확성 | 빠르고 완전 | 느림(스크립트 실행). 도구가 정확히 만들어야 함 |
+| 큰 로그 테이블 | 문제없음 | git 에 넣기 부적합 (§1-2) |
+| 시점 일관성 | 백업 시점 일관 | 스냅샷 격리가 꺼져 있으면 테이블 사이 시점이 어긋날 수 있음 (§1-3) |
+
+**판단**: 이 도구는 「스키마 형상관리 + 부분 동기화」에 맞다. **.bak 을 완전히 대체하지는 못한다**(큰 로그 데이터, 시점 일관성). 그래서 로그성 데이터와 재해 대비는 .bak 을 함께 두는 것을 제안한다(§10 결정 2).
+
+### 1-1. 실측 — 두 DB 규모 (2026-12-09, hmp 계정 읽기 전용 조회)
+
+묶음은 테이블별 데이터 유형 분류([HMP_테이블_데이터유형_분류.md](HMP_테이블_데이터유형_분류.md))의 백업 권장을 따른다. 행 수는 힙·클러스터 인덱스 기준(`COUNT_BIG(*)` 와 일치 확인), MB 는 인덱스 포함 사용량이다.
+
+| 묶음 | 1434 / ERP | 23302 / ERPH202611A | git 에 담는 기본값 |
+|---|---|---|---|
+| 기준·설정·정의·조직·업무·지식·개발·시험 정의 | 609개 · 94만 행 · **380MB** | 570개 · 86만 행 · 353MB | 구조 + 데이터 |
+| 로그·감사·통계 · 실행 상태 · 시험 결과 | 164개 · 211만 행 · **7.3GB** | 151개 · 188만 행 · 4.3GB | **구조만** |
+| 백업·레거시 사본 (`_bak_*` `bak_*` `zz_bak_*` `*_bak_*` `_legacy_*`) | 178개 · 116만 행 · 174MB | 173개 · 114만 행 · 171MB | **제외** |
+| 데이터 포함 테이블 중 큰 것 | `label` 41만 행 · `partner`·`partner_ext` 각 7.9만 행 · `message` 6만 · `exchange_rate` 5.2만 | `label` 35만 행 · `message` 5만 · 나머지 같음 | 버킷 나누기 (§3-2) |
+| 함수·뷰·프로시저 · 시퀀스 | 57 · 402 | 49 · 387 | 구조 |
+| PK 없는 테이블 | 181 (데이터가 있는 일반 테이블 중 1개) | 177 (같음) | §3-2 |
+
+데이터 포함 380MB 는 SQL 텍스트로 바꾸면 수백 MB 가 되지만, git 은 압축 저장하므로 저장소는 그보다 훨씬 작을 것으로 본다(추정 · 0단계 실측). 이후 commit 은 바뀐 줄만 쌓인다.
+
+### 1-2. 로그성 데이터를 git 에 넣지 않는 이유
+
+- 7GB 의 대부분이 계속 쌓이는 행이다. 매일 commit 하면 저장소가 계속 커지고, 한 번 들어간 내용은 git 이력에서 지우기 어렵다.
+- 복원할 때도 로그는 보통 필요 없거나, 대상 서버 고유 기록이라 덮으면 안 된다.
+- 필요하면 규칙 파일에서 테이블별로 「데이터 포함」을 켤 수 있다.
+
+### 1-3. 시점 일관성
+
+- 두 DB 모두 `ALLOW_SNAPSHOT_ISOLATION` 과 `READ_COMMITTED_SNAPSHOT` 이 꺼져 있다. 복구 모델은 SIMPLE 이다.
+- 그래서 export 중에 앱이 쓰면 테이블 A 와 B 의 시점이 조금 다를 수 있다.
+- 대응은 둘 중 하나다. 쓰기가 적은 시간(새벽)에 export 하거나, DB 관리자가 `ALLOW_SNAPSHOT_ISOLATION ON` 을 켜서 export 전체를 스냅샷 트랜잭션 하나로 읽는다. hmp 계정은 db_owner 가 아니라서 이 설정을 직접 바꿀 수 없다(§10 결정 3).
+
+---
+
+## 2. 저장소 구성
+
+```text
+db-backup/                               (Gitea 비공개 저장소 · 예: hmplus/db-schema-backup)
+  README.md
+  rules/                                  규칙 파일 (§5) · DB 별로 하나
+    sqlh-1434-ERP.HMP.yml
+    devsrv-23302-ERPH202611A.HMP.yml
+  sqlh-1434-ERP/HMP/                      DB 별칭 / 스키마
+    manifest.json                         원본 서버 이름·판·정렬, export 시각, 규칙 판, 도구 판, 검증 기준값(§6-3: 표별 건수·체크섬, 객체 유형별 개수, 객체별 해시, 모듈 줄 수)
+    schema/
+      00_schema.sql                       CREATE SCHEMA
+      types/  sequences/  tables/<표>.sql  (칸·DEFAULT·CHECK·PK·UK·인덱스)
+      foreign_keys/<표>.sql  views/  functions/  procedures/  triggers/
+      extended_properties.sql
+    state/
+      sequences_current.sql               시퀀스 현재값 (자주 바뀌므로 DDL 과 분리)
+    data/
+      <표>.sql                            작은 표: 한 파일
+      <표>/00.sql … 0f.sql                큰 표: PK 해시 버킷 16개 (§3-2)
+    CHANGES.md                            이번 commit 의 변경 요약 (도구가 생성)
+  devsrv-23302-ERPH202611A/HMP/           같은 구조
+```
+
+- DB 마다 폴더를 나눠 한 저장소에 둔다. 두 DB 를 비교할 때 같은 저장소 안에서 폴더끼리 비교할 수 있다.
+- export 할 때마다 commit 하나를 만들고, 태그 `backup/<별칭>/<yyyymmdd-hhmm>` 을 붙인다. 복원·동기화는 태그나 commit 을 지정해서 한다.
+- **백업 사본은 두 곳에 둔다.** git.hmplus.io 는 1434 와 같은 서버(192.168.1.170)에 있으므로 그 서버만으로는 재해 대비가 안 된다. 도구를 돌리는 PC 의 로컬 클론이 두 번째 사본이다. 필요하면 다른 원격을 하나 더 둔다(§10 결정 4).
+
+---
+
+## 3. export 형식 — git diff 가 작게 나오도록
+
+### 3-1. 원칙
+
+| 원칙 | 방법 | 이유 |
+|---|---|---|
+| 결정적 출력 | 객체·칸·제약은 이름순으로, 행은 PK 순으로. 공백·대소문자·리터럴 형식 고정. 생성 시각은 manifest 에만 기록 | 바뀌지 않은 객체·행은 diff 가 0 이어야 한다 |
+| 객체 하나 = 파일 하나 | `tables/label.sql` 등 | 객체 단위로 이력을 보고 되돌릴 수 있다 |
+| 행 하나 = 줄 하나 | `INSERT INTO [HMP].[label] ([system_id],…) VALUES (N'ERP',…);` | 한 행이 바뀌면 diff 도 한 줄. 파일 자체가 그대로 실행 가능한 SQL 이다(SSMS 에서도 실행) |
+| 자동 생성 이름 정규화 | `DF__label__use_y__3A4B…` 같은 시스템 생성 제약 이름은 export 에서 **이름 없는 형태**로 쓴다 | 같은 정의인데 서버마다 이름이 달라 diff 가 나는 것을 막는다 |
+| 자주 바뀌는 값 분리 | 시퀀스 현재값은 `state/` 로 분리 | 구조 diff 에 섞이지 않게 |
+
+### 3-2. 데이터 파일
+
+- **PK 해시 버킷**: 행이 많은 표(기본 5만 행 초과, 설정값)는 PK 값의 해시로 16개 파일에 나눈다. 행 수로 나누면 한 행이 추가될 때 뒤쪽 파일 경계가 전부 밀린다. 해시로 나누면 새 행은 자기 버킷 파일 하나만 바꾼다. 파일 하나가 수십 MB 이하로 유지된다(`label` 41만 행 ≈ 버킷당 2.6만 행).
+- **PK 없는 표**: 모든 칸 순서로 정렬해 쓴다. 증분 동기화에서는 행을 짝지을 수 없으므로 그 표는 「통째 교체」로 처리한다. 일반 테이블 중 데이터가 있는 것은 1개뿐이다.
+- **형식별 리터럴**
+
+| 형식(실사용) | 원본에서 읽는 법 | 스크립트 모양 |
+|---|---|---|
+| nvarchar·nchar (15,412칸) | 그대로 | `N'…'` (`'` → `''`) · 줄바꿈 문자는 `NCHAR(10)` 이어붙임으로 바꿔 「행 하나 = 줄 하나」 유지 |
+| varchar·char | 그대로 | `'…'` |
+| datetime2 (1,781칸) | `CONVERT(varchar(40), 칸, 127)` | ISO 문자열. 파이썬 datetime 은 마이크로초까지라 100ns 가 잘리기 때문 |
+| datetime·date | `CONVERT(varchar(30), 칸, 126)` | ISO 문자열 |
+| decimal·numeric | Decimal | 지수 없는 숫자 |
+| float | `repr()` | 왕복해도 같은 값 |
+| varbinary | bytes | `0x…` |
+| IDENTITY 칸이 있는 표(28개) | — | 파일 맨 앞뒤에 `SET IDENTITY_INSERT … ON/OFF` |
+| NULL | — | `NULL` |
+
+xml·geography·hierarchyid·sql_variant 는 두 DB 에 없다(실측).
+
+### 3-3. 민감 데이터 — 결정 필요 (§10 결정 1)
+
+1434 기준 민감 칸이 있는 테이블은 백업 사본을 빼고 57개다(칸 이름 기준, 오탐 제거 후 · 전체 목록은 [HMP_테이블_데이터유형_분류.md](HMP_테이블_데이터유형_분류.md) §5). **git 에 한 번 push 하면 이력에서 지우기 어렵다.** 실제 위험한 예는 아래와 같다.
+
+| 종류 | 예 |
+|---|---|
+| 비밀값 | `datasource.db_password` · `auth_policy.jwt_secret_key` · `ai_llm_provider.api_key_encrypted` · `bi_datasource.password_enc` · `attendance_sync_config.credential_json` · `ci_deploy_target.credential_key` |
+| 인증 정보 | `ACT_ID_USER.PWD_` · `*.password_hash` · `doc_share_link.share_token` · `collab_guest_session.session_token` |
+| 개인정보 | `business_place.representative_rrno_enc`(주민번호 암호문) · `partner`(7.9만 행) · `partner_bank_account`(2만 행) · `partner_rrno_archive` · 이메일·전화 칸 |
+
+규칙 파일로 고를 수 있게 한다.
+
+| 처리 | 결과 | 복원 때 |
+|---|---|---|
+| `omit` 칸 빼기 | 그 칸을 export 하지 않음 | 대상의 현재 값 유지 (새 행이면 NULL 또는 DEFAULT) |
+| `hash` 해시로 바꾸기 | 같은지만 비교할 수 있음 | 복원 불가 → 대상 값 유지 |
+| `data: none` 표 데이터 빼기 | 구조만 | 대상 데이터 유지 |
+| 그대로 | 완전 백업 | 완전 복원. 저장소 접근 권한이 곧 데이터 접근 권한이 된다 |
+
+제안 기본값: **비밀값·인증 정보 칸은 `omit`**, 개인정보 표는 결정에 따른다. 저장소는 Gitea **비공개**로 만들고 접근자를 제한한다.
+
+---
+
+## 4. 명령
+
+| 명령 | 하는 일 | DB 에 쓰나 |
+|---|---|---|
+| `export <별칭>` | DB → 스크립트 폴더 생성. 이전 export 와 바뀐 파일만 갱신 → export 자체 검증(§6-3 V1) | 아니오 |
+| `commit <별칭>` | `CHANGES.md` 생성 → git commit → 태그 → push. V1 이 실패한 export 는 commit 하지 않음 | 아니오 |
+| `backup <별칭>` | export + commit 을 한 번에. **작업 스케줄러가 주기 실행하는 명령** | 아니오 |
+| `log <별칭> [객체]` | 객체·표의 변경 이력 요약 (git log 래퍼) | 아니오 |
+| `diff <원본 시점> <대상>` | 원본 시점(태그·commit·별칭 HEAD)과 대상의 차이 보고서. 대상은 DB 이거나 다른 시점 | 아니오 |
+| `plan <원본 시점> <대상 DB>` | 대상 DB 를 원본 시점과 같게 만드는 **증분 스크립트** + **되돌리기 스크립트** 생성 | 아니오 |
+| `apply <스크립트>` | 적용 직전 대상 재확인 → 실행 → verify(§6-3 V2) | **예** |
+| `restore <원본 시점> <대상 DB> --full` | 대상 스키마의 객체를 지우고 원본 시점으로 **통째 재구성** → verify(§6-3 V2) | **예** |
+| `verify <원본 시점> <대상 DB>` | 원본 시점의 manifest 와 대상을 건수·체크섬·객체 수·정의 해시·모듈 줄 수로 비교한 보고서 (§6-3) | 아니오 |
+
+예: 1434 의 오늘 상태를 23302 에 맞추기
+
+```text
+hmpdb backup sqlh-1434                      # 1434 export → commit → push
+hmpdb plan sqlh-1434@HEAD devsrv-23302       # 23302 와 비교 → sync/rollback 스크립트
+(스크립트와 보고서 확인)
+hmpdb apply out/sync_20261209_2300.sql
+hmpdb backup devsrv-23302                   # 적용 결과도 23302 쪽 이력으로 남김
+```
+
+---
+
+## 5. 규칙 파일 (DB·스키마별)
+
+```yaml
+db: { alias: sqlh-1434, host: 192.168.1.170, port: 1434, database: ERP, schema: HMP, expect_server: sql-h }
+role: [source, target]          # source = export 만 · target = 쓰기 허용 (없으면 apply/restore 거부)
+tables:
+  types_file: rules/HMP.table_types.csv     # 표 → 유형 목록 (table,type_code). 분류 문서 CSV 에서 한 번 만들고 이후 사람이 관리
+  type_action:                              # 유형 → 처리 (data = 구조+데이터)
+    { REF: data, CONF: data, DEF: data, ORG: data, BIZ: data, KNOW: data, DEV: data, TDEF: data,
+      LOG: structure_only, RUN: structure_only, TEST: structure_only, BAK: exclude }
+  patterns:                                 # 목록에 없는 표에만, 위에서부터 먼저 맞는 것
+    - { match: ["_bak_*", "bak_*", "zz_bak_*", "*_bak_*", "_legacy_*"], type: BAK }
+    - { match: ["log_*", "*_log", "ACT_HI_*", "ACT_EVT_LOG"], type: LOG }
+    - { match: ["ACT_RU_*", "FLW_RU_*"], type: RUN }
+  unclassified:                             # 목록·패턴 어디에도 없는 표 (결정 9)
+    action: data                            # 구조+데이터
+    max_rows: 50000                         # 넘으면 structure_only
+  bucket_over_rows: 50000
+columns:
+  omit: ["datasource.db_password", "auth_policy.jwt_secret_key", "*.password_hash"]
+  auto_omit_patterns:                       # 위 omit 에 없는 칸 중 이름이 걸리면 자동 omit + 경고
+    ["(?i)passw", "(?i)secret", "(?i)api_?key", "(?i)credential_(json|config|key)", "(?i)private_key|key_pem",
+     "(?i)(^|_)token(_value|_data)?_?$", "(?i)rrno", "(?i)account_no", "(?i)birth_date",
+     "(?i)phone|mobile$|tel_no", "(?i)email", "(?i)representative_address"]
+  allow: ["security_policy.password_*", "http_policy.cors_allow_credentials", "service.mobile_mode"]  # 오탐 — 자동 omit 하지 않음
+sync:
+  delete_rows: report_only        # 원본에 없는 대상 행: report_only | apply
+  drop_objects: report_only       # 원본에 없는 대상 객체
+  keep_rows:                      # 대상에서 덮지 않을 행 (사용자 지정 · 예시)
+    - { table: datasource, where: "profile = 'local'" }
+```
+
+**표 처리를 정하는 순서** — export 때마다 Python 이 규칙 파일만 보고 결정적으로 정한다. AI 나 사람의 판단은 실행 중에 끼지 않는다.
+
+1. `types_file` 목록에 있으면 그 유형의 `type_action`.
+2. 없으면 `patterns` 를 위에서부터 맞춰 본다. 패턴은 이름만으로 확실한 것만 둔다. `*_history`·`test_*` 는 넣지 않는다 — `approval_line_history`(결재 이력, 업무 데이터)나 `test_scenario`(시험 정의)처럼 데이터를 보관해야 하는 표가 걸리기 때문이다.
+3. 그래도 없으면 **미분류**다.
+   - 행 수가 `max_rows`(5만) 이하이면 **구조+데이터**로 export 한다.
+   - 5만을 넘으면 **구조만** export 한다. 새로 생긴 큰 표는 대개 로그성이고, 한 번 push 하면 저장소에서 지우기 어렵기 때문이다.
+   - 미분류 표가 커져 5만을 넘으면 그 commit 에서 데이터 파일이 빠진다. 앞선 데이터는 이력에 남는다.
+4. 칸은 모든 표에 같은 규칙을 쓴다. `omit` 에 있으면 뺀다. `omit`·`allow` 어디에도 없는데 `auto_omit_patterns` 에 걸리면 **자동 omit** 하고 경고한다. 이미 분류된 표에 새로 생긴 민감 칸도 이렇게 걸러진다.
+5. 경고(§6-3 V1)를 본 사람이 `types_file` 에 한 줄을 넣거나 `allow` 에 오탐을 넣고 commit 하면, 다음 export 부터 반영된다. 새 표를 어떤 유형으로 볼지 Claude 에게 물어 정하는 것은 이 규칙 파일 수정을 돕는 일이다. export 실행 경로에는 들어가지 않는다.
+
+`types_file` 은 같은 스키마를 쓰는 두 DB(1434·23302)가 함께 쓴다. 목록에만 있고 DB 에 없는 표는 보고서에 「목록에만 있음」으로 알린다.
+
+- 앱 의미는 도구가 판단하지 않는다. 덮으면 안 되는 행은 사용자가 `keep_rows` 로 지정한다. 예를 들어 두 DB 의 `HMP.datasource` local 행은 각자 자기 서버를 가리키므로, 지정하지 않고 동기화하면 덮인다. 도구는 이런 「서버마다 다른 행」의 후보를 첫 `diff` 보고서에 따로 모아 보여 준다.
+- `role` 에 `target` 이 없는 DB 에는 `apply`·`restore` 가 실행되지 않는다. 처음에는 1434 를 `source` 만으로 둘 것을 제안한다(§10 결정 5).
+
+---
+
+## 6. 동기화 방식
+
+### 6-1. 증분 (`plan` → `apply`)
+
+1. 원본 시점의 스크립트를 읽어 객체 모델과 행 집합(PK → 행 해시)을 만든다.
+2. 대상 DB 를 읽어 같은 모델을 만든다. 빠른 거르기를 먼저 한다. manifest 의 표별 `COUNT` 와 `CHECKSUM_AGG(BINARY_CHECKSUM(*))` 가 대상과 같으면 그 표는 건너뛴다. 체크섬은 우연히 같을 수 있으므로 주 1회는 전체를 비교한다.
+3. 차이를 스크립트로 만든다.
+
+| 차이 | 문장 | 기본 |
+|---|---|---|
+| 새 표·칸·시퀀스·함수 | CREATE · ALTER ADD · CREATE OR ALTER | 적용 |
+| 칸 넓힘 · NULL 허용 | ALTER COLUMN (걸린 인덱스·제약은 지웠다 다시 만듦) | 적용 |
+| 칸 좁힘·형식 변경 | 들어가는지 먼저 검사 | 승인 시 |
+| 원본에 없는 객체·칸 | DROP (적용 전 백업 표로 복사) | 보고만 |
+| 원본에만 있는 행 | INSERT | 적용 |
+| 값이 다른 행 | UPDATE (키 기준) | 적용 |
+| 대상에만 있는 행 | DELETE | 보고만 |
+| PK 없는 표 | 표 데이터 통째 교체 | 승인 시 |
+| 시퀀스 현재값 | 대상 값이 원본보다 작을 때만 올림. 내리지 않음 | 적용 |
+
+4. 되돌리기 스크립트를 같이 만든다. 추가한 행은 삭제하고, 바꾼·지운 행은 이전 값으로 되돌리고, 새로 만든 객체는 DROP 한다.
+5. `apply` 는 적용 직전 대상 해시를 다시 확인한다. `plan` 뒤에 대상이 바뀐 표는 적용하지 않고 보고한다. 트랜잭션은 DDL 은 객체 단위, 데이터는 표 단위로 묶는다.
+
+**실측 예**(판 3, 1434 → 23302): 새 표 57(백업 5 포함) · 새 칸 40 · NULL 허용 변경 1 · 새 함수 8 · 바뀐 함수 1 · 새 시퀀스 15 · `label` +56,769 · `message` +10,036 · `config` +3,240. 바뀌지 않은 표 수백 개는 체크섬으로 건너뛰므로 증분이 전체 복원보다 훨씬 가볍다. 이것이 사용자가 말한 「오버헤드 감소」다.
+
+### 6-2. 전체 (`restore --full`)
+
+- 대상 스키마의 객체를 의존 역순으로 지운다. 그다음 스크립트를 `schema` → `data` → `foreign_keys`·인덱스 → 모듈 → `state`(시퀀스 현재값) 순서로 실행한다.
+- 대상 DB 별칭을 직접 입력해 확인해야 실행된다. `role: target` 이 아니면 거부한다.
+- 실행 전에 대상의 현재 상태를 자동으로 `backup` 한다. 잘못 덮으면 그 commit 으로 다시 `restore` 한다.
+- 실행 뒤 V2 검증(§6-3)을 반드시 돌린다. 불일치가 있으면 보고서와 함께 직전 `backup` commit 을 알려 준다.
+
+### 6-3. 검증 — 원본과 건수·정의를 맞춰 본다
+
+export 는 「파일이 원본을 빠짐없이 담았나」, import(`apply`·`restore`)는 「대상이 원본 시점과 같아졌나」를 매번 확인한다. 기준값은 export 때 manifest 에 남긴다.
+
+**manifest 에 남기는 기준값**
+
+| 항목 | 내용 |
+|---|---|
+| 표별 건수 | `COUNT_BIG(*)` · 파일에 쓴 행 수 |
+| 표별 체크섬 | export 한 칸만으로 계산한 `CHECKSUM_AGG(BINARY_CHECKSUM(…))` (`omit` 칸은 빼고 계산) |
+| 표별 규칙 | `data` / `structure_only` / `exclude` / `omit` 칸 목록 — 건수 비교에서 빼야 할 것을 알기 위해 |
+| 객체 유형별 개수 | 표 · 칸 · 뷰 · 스칼라/인라인/테이블 함수 · 프로시저 · 트리거 · 시퀀스 · 인덱스 · PK/UK · FK · CHECK · DEFAULT · 사용자 형식 |
+| 객체별 해시 | 도구가 만든 객체 파일(`tables/<표>.sql` 등)의 SHA-256 |
+| 모듈별 정의 해시·줄 수 | 프로시저·함수·뷰·트리거의 `sys.sql_modules.definition` 을 정규화(줄바꿈 LF 통일 · 줄 끝 공백 제거 · 끝 빈 줄 제거)한 뒤 SHA-256 과 줄 수 |
+
+**모듈의 일치는 해시로 판정한다.** 줄 수는 보고서에서 차이의 크기를 보여 주는 참고값이다. 조건 하나만 바뀌면 줄 수가 같아도 해시는 달라진다. 다른 스키마 이름으로 복원할 때(예: 시험 스키마 `HMP_T`)는 import 가 정의 안의 스키마 이름을 바꾸는 것과 같은 규칙으로 바꾼 뒤 해시를 비교한다.
+
+**V1 — export 직후 (`export`·`backup`)**
+
+| 검사 | 방법 | 실패하면 |
+|---|---|---|
+| 표 건수 | 읽기 전 `COUNT_BIG` = 파일에 쓴 행 수 = 읽은 뒤 `COUNT_BIG` | 그 표만 다시 읽는다(2회까지). 그래도 다르면 export 중에 쓰기가 있었던 것이므로 manifest 에 「변동」으로 표시하고 경고하며 commit 은 한다 |
+| 객체 수 | 카탈로그의 유형별 개수 = 만든 객체 파일 수 (규칙상 제외는 빼고) | **도구 결함 → commit 하지 않고 멈춤** |
+| 모듈 정의 | 파일에 쓴 모듈 본문의 해시 = `sys.sql_modules` 정의의 해시 | **commit 하지 않고 멈춤** |
+| 민감 칸 | `omit`·자동 omit 칸 이름이 데이터 파일에 없음 | **commit 하지 않고 멈춤** |
+| 미분류 표 (§5) | `types_file`·`patterns` 어디에도 없는 표 | 경고. 표 이름 · 행 수 · MB · 칸 목록 · 적용한 처리(구조+데이터 / 5만 초과로 구조만) · 자동 omit 한 칸을 `CHANGES.md` 와 보고서에 적고 commit 은 한다 |
+| 자동 omit 칸 (§5) | `auto_omit_patterns` 에 걸려 뺀 칸 | 경고. 표·칸 이름을 적고 commit 은 한다 |
+
+**V2 — import 뒤 (`apply`·`restore --full`) · `verify` 명령도 같은 검사**
+
+대상 DB 를 다시 읽어 원본 시점의 manifest 와 비교한다.
+
+| 검사 | 기대값 |
+|---|---|
+| 객체 유형별 개수 | 원본과 같음. 단 `drop_objects: report_only` 로 남긴 대상 고유 객체는 「대상에만 있음」으로 따로 셈 |
+| 객체별 해시 | 대상에서 같은 생성기로 만든 객체 파일 해시 = manifest 값 |
+| 모듈 정의 해시·줄 수 | 해시가 같음. 다르면 원본/대상 줄 수와 다른 줄의 diff 를 보고서에 붙임 |
+| 표 건수·체크섬 (`data` 표) | `restore --full`: 건수와 체크섬이 원본과 같음. 증분 `apply`: 원본 행이 모두 있고 값이 같음. `keep_rows`·`delete_rows: report_only` 로 남긴 대상 행은 「규칙상 차이」로 따로 셈 |
+| `structure_only`·`exclude` 표 | 건수는 비교하지 않음(구조만 비교) |
+| 시퀀스 현재값 | 대상 값 ≥ 원본 값 |
+
+`apply` 의 V2 가 불일치이면 되돌리기 스크립트 위치를, `restore` 이면 직전 `backup` commit 을 함께 알려 준다. 자동으로 되돌리지는 않는다.
+
+**보고서와 종료 코드**
+
+- `out/verify_<별칭>_<yyyymmdd-hhmm>.md` 와 같은 내용의 `.json` 을 만든다.
+- 요약 표에는 객체 유형별로 원본·대상 개수와 결과를 적는다. 이어서 표 불일치 목록(원본 건수 · 대상 건수 · 차이 · 체크섬 · 사유)과 모듈 불일치 목록(원본 줄 · 대상 줄 · 해시)을 붙인다.
+- 사유는 셋 중 하나로 적는다: **규칙상 차이**(`exclude`·`structure_only`·`keep_rows`·보고만 설정) · **export 중 변동**(V1 표시) · **불일치**.
+- 종료 코드: `0` 완전 일치 · `1` 규칙상 차이나 변동, 미분류 표·자동 omit 칸 경고만 있음 · `2` 불일치. 작업 스케줄러와 사람이 이 값으로 성공 여부를 판단한다.
+
+---
+
+## 7. 안전장치
+
+| 장치 | 내용 |
+|---|---|
+| 서버 확인 | 접속할 때마다 `@@SERVERNAME`·DB 이름·포트가 규칙 파일의 `expect_server` 와 같은지 확인. 다르면 멈춤 (1433 은 다른 DB 다 — 판 3 실측) |
+| 원본 읽기 전용 | export 연결로는 SELECT 외 문장을 보내지 않음(실행 직전 검사). hmp 계정에는 쓰기 권한도 있기 때문 |
+| 쓰기 대상 제한 | `role: target` 인 DB 에만 `apply`·`restore` |
+| 파괴 작업 | DROP·DELETE·통째 교체는 기본 보고만. 승인 파일에 항목별로 적어야 실행 |
+| 적용 전 백업 | `apply`·`restore` 전에 대상의 현재 상태를 자동 `backup` (commit) |
+| 자격증명 | DB 계정과 git 토큰은 hcc 와 같은 DPAPI 암호 파일(`%USERPROFILE%\.hmp\hmpdb-*.dat`)이나 Windows 자격 증명 관리자에 둔다. 규칙 파일·로그·저장소·git 원격 주소에 넣지 않음 |
+| 민감 칸 | §3-3 규칙 · 저장소 비공개 |
+
+---
+
+## 8. 프로그램 구성
+
+```text
+hmpdb/
+  hmpdb.py         명령 해석 (§4)
+  conn.py          접속 · 서버 확인 · 읽기 전용 강제 · 자격증명(DPAPI)
+  catalog.py       카탈로그 → 객체 모델
+  ddl.py           객체 모델 → 결정적 CREATE 문 (객체당 파일)
+  data.py          결정적 데이터 export · 리터럴 · 해시 버킷
+  model_load.py    스크립트 폴더 → 객체 모델·행 집합 (diff·plan 의 원본 쪽)
+  diff.py          DDL·데이터 비교 → 차이 목록
+  plan.py          차이 → sync/rollback 스크립트
+  runner.py        GO 분할 실행 · 트랜잭션 · 적용 전 재확인
+  verify.py        manifest 기준값 생성 · V1(export 직후) · V2(import 뒤) 검증 (§6-3)
+  gitops.py        commit · tag · push · CHANGES.md
+  report.py        보고서
+```
+
+- 실행 환경: 이 PC 의 Python 3.14 + pymssql 2.4.2(설치 확인) · git 2.53 · Gitea 1.24.7(git.hmplus.io 접속 확인).
+- 외부 패키지는 pymssql 과 PyYAML(규칙 파일용 · 설치 필요) 둘이다.
+- 주기 실행: Windows 작업 스케줄러가 `backup sqlh-1434`, `backup devsrv-23302` 를 하루 1회 실행한다(시각은 결정 6).
+
+---
+
+## 9. 작업 단계와 일정(추정)
+
+| 단계 | 할 일 | 추정 |
+|---|---|---|
+| 0 | 결정(§10) 반영 · 규칙 파일 초안 · 분류 문서 CSV 에서 `types_file` 생성 · 민감 칸 목록 확정 · Gitea 저장소 생성 · 시험용 빈 스키마 확보 | 0.5일 |
+| 1 | 접속·서버 확인·카탈로그 (`conn`·`catalog`) | 1일 |
+| 2 | 결정적 DDL export (`ddl`) | 2일 |
+| 3 | 결정적 데이터 export · 버킷 · 민감 칸 처리 (`data`) | 1.5일 |
+| 4 | git 연동 · CHANGES.md · 태그 (`gitops`) | 1일 |
+| 5 | 스크립트 → 모델 읽기 · 비교 · 증분/되돌리기 스크립트 (`model_load`·`diff`·`plan`) | 2.5일 |
+| 6 | 실행기 · 전체 복원 · 안전장치 (`runner`·`restore`) | 1.5일 |
+| 6a | 검증 · 보고서 · 종료 코드 (`verify`, §6-3) | 1일 |
+| 7 | 시험 (§9-1) | 2일 |
+| 8 | 작업 스케줄러 등록 · 사용 설명서 | 0.5일 |
+| | **합계** | **약 13.5일** |
+
+### 9-1. 시험
+
+| # | 시험 | 통과 기준 |
+|---|---|---|
+| T1 | 결정성: 같은 DB 를 두 번 export | 파일이 바이트 단위로 같음 (diff 0) |
+| T2 | 왕복: export → 빈 시험 스키마에 `restore --full` → 그 스키마를 다시 export | 스키마 이름만 빼고 T1 과 같음 |
+| T3 | 최소 diff: 시험 스키마에서 행 1개 수정·추가, 칸 1개 추가 | git diff 가 그 줄들만 |
+| T4 | 증분: 판 3 실측 차이(1434 → 23302 복사본) 재현 | `plan` 결과가 §6-1 실측 예와 같고, `apply` 뒤 `verify` 종료 코드 0 또는 1(규칙상 차이만) |
+| T5 | 되돌리기 | rollback 실행 뒤 적용 전과 같음 |
+| T6 | 안전장치: 1433 지정, `role` 없는 DB 에 apply, 원본 연결로 UPDATE | 모두 거부 |
+| T7 | 민감 칸 | `omit` 칸 값이 저장소 어디에도 없음 (저장소 전체 grep) |
+| T8 | 리터럴 | NULL·`'`·줄바꿈·한글·이모지·datetime2(7)·float·varbinary 왕복 일치 |
+| T9 | 성능 | 1434 `backup` 전체 시간, 증분 `plan` 시간, 저장소 크기 기록 |
+| T10 | 검증이 잡아내는가: 시험 스키마에서 ① 행 1개 삭제 ② 프로시저 본문의 조건 1개 변경(줄 수 같음) ③ 함수 1개 삭제 ④ `keep_rows` 대상 행 변경 ⑤ export 중 다른 연결로 행 추가 | ①②③ 은 종료 코드 2 와 해당 항목 표시(②는 줄 수 같고 해시 다름으로 표시) · ④ 는 「규칙상 차이」로 종료 코드 1 · ⑤ 는 재읽기 후 일치하거나 「변동」 표시 |
+| T11 | 미분류 처리(§5): 시험 스키마에 ① `password` 칸이 있는 작은 새 표 ② 6만 행 새 표 ③ 기존 분류 표에 `api_key` 칸 추가 | ① 구조+데이터, `password` 값 없음 ② 구조만 ③ 그 칸만 빠짐 · 셋 다 경고와 종료 코드 1 |
+
+시험 대상은 23302 서버에 만든 시험용 스키마(예: `HMP_T`)나 시험 DB 를 쓴다. hmp 계정에 CREATE SCHEMA 권한이 있는지는 0단계에서 확인한다(§10 결정 7).
+
+---
+
+## 10. 결정할 것 (사용자)
+
+| # | 질문 | 제안 |
+|---|---|---|
+| 1 | **민감 데이터를 git 에 어떻게 둘까** (§3-3) | 비밀값·인증 정보 칸은 `omit`. 개인정보 표(`partner`·`partner_bank_account`·`partner_rrno_archive`·`business_place` 등)는 데이터를 넣되 저장소를 비공개로 하고 접근자 제한. 또는 `data: none` |
+| 2 | 로그·시험 데이터(7GB)와 재해 대비 | git 에는 구조만. 로그 데이터가 필요하면 .bak 을 별도 주기로 병행 |
+| 3 | 시점 일관성 | 새벽 export 로 시작. 정확한 시점이 필요하면 DB 관리자에게 `ALLOW_SNAPSHOT_ISOLATION ON` 요청 |
+| 4 | 저장소 위치와 두 번째 사본 | Gitea 비공개 저장소 하나(DB 별 폴더) + 이 PC 로컬 클론. 다른 서버의 원격을 하나 더 둘지 |
+| 5 | 어느 DB 를 쓰기 대상(`role: target`)으로 열까 | 처음에는 23302 만 target. 1434 는 source 만 |
+| 6 | 주기와 시각 | 하루 1회 새벽, 두 DB 모두 |
+| 7 | 시험 장소 | 23302 서버의 시험용 스키마 또는 시험 DB |
+| 8 | 도구 소스 위치 | 같은 저장소의 `tools/` 또는 별도 저장소 |
+| 9 | 새로 생긴 미분류 표의 기본 처리 (§5) | **결정됨(2026-12-09)**: 구조+데이터, 단 5만 행 초과는 구조만. 민감 이름 칸은 자동 omit. 경고를 보고 사람이 `types_file` 에 등록 |
+
+---
+
+## 11. 위험과 대응
+
+| 위험 | 영향 | 대응 |
+|---|---|---|
+| 민감 데이터가 git 이력에 남음 | 저장소 접근자에게 비밀값·개인정보 노출. 이력에서 지우기 어려움 | §3-3 규칙 · 첫 push 전에 T7 통과 필수 · 비공개 저장소 |
+| 저장소 비대 | push·clone 이 느려짐 | 로그·백업 표 제외 · 해시 버킷 · 결정적 출력 · 크기를 매 commit 기록(T9) |
+| 출력이 결정적이지 않음 | 바뀐 게 없어도 diff 가 생겨 이력이 쓸모없어짐 | T1 을 매 판 시험 · 정렬·형식 고정 · 자동 생성 이름 정규화 |
+| export 중 쓰기 | 테이블 사이 시점 어긋남 | 새벽 실행 · 스냅샷 격리(결정 3) |
+| DDL 생성 누락 · 데이터 빠짐 | 복원한 구조·데이터가 원본과 다름 | export 직후 V1 · import 뒤 V2 (§6-3) · T2 왕복 · T10 |
+| 서버마다 달라야 하는 행을 덮음 (예: `datasource` local 행) | 그 DB 를 쓰는 앱이 잘못 연결됨 | `keep_rows` 지정 · 첫 diff 보고서가 후보를 모아 보여 줌 · DELETE 는 기본 보고만 |
+| 다른 DB 를 대상으로 착각 (1433 ↔ 1434) | 엉뚱한 DB 를 덮음 | `expect_server` 확인 · `role: target` 제한 |
+| 원본 계정의 쓰기 권한 | 도구 결함으로 원본 변경 | export 연결 SELECT 강제 · T6 |
+| git 서버와 DB 가 같은 기계 | 기계 장애 때 백업도 함께 잃음 | 로컬 클론 + 결정 4 |
