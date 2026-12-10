@@ -1,0 +1,15 @@
+{
+  "db": {
+    "host": "192.168.1.21", "port": 23302, "database": "ERPH202611A", "schema": "HMP",
+    "user": "hmp", "expectServer": "VPC033\\MSSQL2022DEV"
+  },
+  "secret": { "provider": "env", "ref": "HMPDB_PW_23302" },
+  "path": "D:\\backup\\hmp-schema\\sqlh-1434-ERP\\HMP",
+  "reportPath": "D:\\backup\\hmp-schema\\report",
+  "import": {
+    "allowWrite": true,
+    "preExport": "D:\\backup\\hmpdb-pre-import",
+    "keepRows": [],
+    "dropTargetOnlyObjects": false
+  }
+}

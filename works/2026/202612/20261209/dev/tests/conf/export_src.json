@@ -1,0 +1,9 @@
+{
+  "db": {
+    "host": "192.168.1.170", "port": 1434, "database": "ERP", "schema": "HMP",
+    "user": "hmp", "expectServer": "sql-h"
+  },
+  "secret": { "provider": "env", "ref": "HMPDB_PW_SRC" },
+  "path": "../../_run/src_export",
+  "rules": "../../examples/HMP.rules.yml"
+}

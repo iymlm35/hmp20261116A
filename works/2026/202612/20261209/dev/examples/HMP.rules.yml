@@ -1,0 +1,30 @@
+# hmpdb 규칙 파일 (계획서 §5-2) — 0단계 초안
+# 표 처리 순서: table_action -> types_file -> patterns -> unclassified
+# 칸 처리 순서: omit -> allow -> auto_omit_patterns · export 하는 칸 중 personal_patterns 에 걸리면 개인정보로 표시만 함
+tables:
+  # 표 하나하나의 처리(types_file 보다 먼저). 0단계 결정: 행이 있는 NOT NULL 민감 칸 표는 structure_only (§3-3)
+  table_action:
+    datasource: structure_only          # db_password NOT NULL·DEFAULT 없음 · 서버마다 값이 다름
+    password_history: structure_only    # password_hash NOT NULL·DEFAULT 없음
+    external_api_key: structure_only    # api_key NOT NULL·DEFAULT 없음 · 서버마다 값이 다름
+  types_file: HMP.table_types.csv       # 표 -> 유형 (table,type_code). 규칙 파일 기준 상대 경로
+  type_action:
+    { REF: data, CONF: data, DEF: data, ORG: data, BIZ: data, KNOW: data, DEV: data, TDEF: data,
+      LOG: structure_only, RUN: structure_only, TEST: structure_only, BAK: exclude }
+  patterns:                             # 목록에 없는 표에만, 위에서부터 먼저 맞는 것
+    - { match: ["_bak_*", "bak_*", "zz_bak_*", "*_bak_*", "_legacy_*"], type: BAK }
+    - { match: ["log_*", "*_log", "ACT_HI_*", "ACT_EVT_LOG"], type: LOG }
+    - { match: ["ACT_RU_*", "FLW_RU_*"], type: RUN }
+  unclassified:                         # 목록·패턴 어디에도 없는 표 (결정 9)
+    action: data
+    max_rows: 50000                     # 넘으면 structure_only
+  bucket_over_rows: 50000
+columns:
+  omit: ["datasource.db_password", "auth_policy.jwt_secret_key", "*.password_hash"]
+  auto_omit_patterns:                   # 비밀값·인증 정보: omit·allow 에 없는 칸 중 이름이 걸리면 자동 omit + 경고
+    ["(?i)passw", "(?i)secret", "(?i)api_?key", "(?i)credential_(json|config|key)", "(?i)private_key|key_pem",
+     "(?i)(^|_)token(_value|_data)?_?$"]
+  personal_patterns:                    # 개인정보: 일반 데이터와 같이 export 하고 보고서·manifest 에 표시만 (2026-12-10 결정)
+    ["(?i)rrno|rsdn", "(?i)account_no", "(?i)birth_date", "(?i)phone|mobile$|tel_no|(^|_)mp(_no)?$", "(?i)email",
+     "(?i)representative_(address|zip)|rdrtr_(addr|zpcd)"]
+  allow: ["security_policy.password_*", "http_policy.cors_allow_credentials", "service.mobile_mode"]
