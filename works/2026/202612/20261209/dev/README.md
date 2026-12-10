@@ -26,7 +26,7 @@ pip install pymssql PyYAML
 |---|---|
 | `db.host` · `db.port` · `db.database` · `db.schema` · `db.user` | 접속과 대상 스키마 |
 | `db.expectServer` | 접속한 서버의 `@@SERVERNAME`. 다르면 멈춤 |
-| `secret.provider` | `env`(`secret.ref` = 환경변수 이름) · `prompt`(실행 때 입력) · `json`(`secret.password`, 임시용) |
+| `secret.provider` | `json`(`secret.password` = 비밀번호 — 비밀 저장소가 정해질 때까지 이것을 씀) · `env`(`secret.ref` = 환경변수 이름) · `prompt`(실행 때 입력) |
 | `path` | export 폴더. export 는 여기에 쓰고 import·verify 는 여기서 읽음 |
 | `rules` | export 규칙 파일(YAML). 예: `examples/HMP.rules.yml` |
 | `reportPath` | import·verify 보고서 폴더(없으면 현재 폴더의 `report`) |
@@ -35,7 +35,16 @@ pip install pymssql PyYAML
 | `import.keepRows` | 남길 대상 행 `[{"table": …, "where": …}]`(PK 있는 data 표만) |
 | `import.dropTargetOnlyObjects` | export 에 없는 대상 고유 객체를 지울지 |
 
-비밀번호는 설정 파일·보고서·화면 어디에도 쓰지 않습니다. 환경변수(`env`)나 실행 때 입력(`prompt`)을 쓰세요.
+비밀번호는 비밀 저장소(1Password · Proton Pass · Vaultwarden 등)가 정해질 때까지 설정 JSON 에 적습니다(`"secret": { "provider": "json", "password": "…" }`). 도구는 비밀번호를 보고서·화면·manifest 에 쓰지 않습니다. 설정 파일이 새면 비밀번호도 새므로 아래를 지키세요.
+
+- 설정 파일은 export 폴더·preExport 폴더 밖에 둡니다.
+- 설정 파일은 실행하는 Windows 사용자만 읽게 합니다. 상속 권한을 끊고 자기 계정에만 읽기·쓰기를 줍니다(명령 프롬프트 · PowerShell 에서는 `%USERNAME%` 대신 `$env:USERNAME`).
+
+  ```
+  icacls import.json /inheritance:r /grant:r "%USERNAME%:(R,W)"
+  ```
+
+- 설정 파일을 메일·메신저·저장소로 넘기지 않습니다. 넘길 때는 `secret.password` 를 지운 사본을 넘깁니다.
 
 ## 규칙 파일(YAML)
 
@@ -53,9 +62,20 @@ python -m hmpdb verify --config import.json [--path 폴더] [--target-schema 스
 ```
 
 - import 는 시작 전에 대상 DB 이름을 직접 입력받고, source·target 정보와 필요 용량을 담은 확인 메시지를 보여 줍니다. `y` 일 때만 진행합니다.
+  - 필요 용량은 트랜잭션 하나가 COMMIT 까지 쓰는 양입니다. 데이터 파일은 import 파일 크기의 6배, 로그 파일은 10배로 어림합니다(2026-12-10 실측 5.4배·9.3배를 올림).
+  - hmp 계정은 대상 디스크 빈 공간을 볼 수 없어 「확인하지 못함」으로 나옵니다. 대상 서버의 디스크는 실행 담당자가 확인하세요.
 - 대상 스키마 이름이 원본과 다르면 정의 안의 스키마 이름을 바꿉니다(리터럴·주석 밖 식별자만).
 - import 하는 동안 대상 스키마의 표는 트랜잭션에 잠깁니다. 그 DB 를 쓰는 앱을 멈추는 일은 실행 담당자가 합니다.
 - 끝나지 않은 import(프로세스 강제 종료 등)는 설정 파일 폴더의 `import_<DB>_<스키마>.running` 표지 파일로 남고, 다음 실행이 알리고 지웁니다. 트랜잭션은 연결이 끊길 때 서버가 되돌립니다.
+
+실측(2026-12-10, 1434 `ERP` → 23302 `ERPH202611B`, 스키마 하나 · 표 894 · import 파일 697MB):
+
+| 작업 | 시간 |
+|---|---|
+| export(원본) | 77초 |
+| import(확인·preExport 포함 · COMMIT) | 약 24분 |
+| import 실패 뒤 ROLLBACK | 약 10분(실패 시점에 따라 다름) |
+| verify | 약 30초 |
 
 종료 코드: `0` 정상 · `1` 경고(규칙상 차이 · 자동 omit · 변동 등, 보고서 참고) · `2` 실패(쓰지 않았거나 ROLLBACK 함).
 
@@ -79,10 +99,23 @@ report/                export 보고서(md · json)
 
 ## 시험
 
+준비: 기준 export 두 개를 먼저 만듭니다(시험이 만들지 않음).
+
+```
+python -m hmpdb export --config tests/conf/export_src.json   # 원본 → _run/src_export
+python -m hmpdb export --config tests/conf/export_tgt.json   # 대상(import 전) → _run/tgt_before
+```
+
+순서는 `test_unit` → `test_10` → `test_20` → `test_30` 입니다. `test_20` 은 끝에 대상을 다시 export 해 `_run/tgt_before` 와 바이트 단위로 같은지 봅니다. `test_30` 은 대상을 바꾸므로, 그 뒤에 `test_20` 을 다시 돌리려면 `_run/tgt_before` 를 지우고 대상 export 를 다시 만드세요.
+
 ```
 python -m pytest tests/test_unit.py            # DB 없이
 python -m pytest tests/test_10_safety.py       # 원본 읽기 · 대상에 쓰지 않음
 python -m pytest tests/test_20_failures.py     # 대상 import 실패 경로(모두 ROLLBACK)
+python -m pytest tests/test_30_commit.py -s    # 실제 import(COMMIT) · T21 ① · T9 측정
 ```
 
-DB 시험은 `tests/conf/*.json` 의 접속 정보와 스키마 이름을 쓰고, 비밀번호는 그 설정이 가리키는 환경변수에서 읽습니다. 시험 hook 은 시험 코드만 넘기며, hook 을 받은 import 는 COMMIT 하지 않습니다.
+- DB 시험은 `tests/conf/*.json` 의 접속 정보와 스키마 이름을 쓰고, 비밀번호는 그 설정이 가리키는 환경변수(`HMPDB_PW_SRC` · `HMPDB_PW_TGT`)에서 읽습니다.
+- 시험 hook 은 시험 코드만 넘기며, hook 을 받은 import 는 COMMIT 하지 않습니다.
+- `test_30_commit.py` 는 대상 스키마를 실제로 바꿉니다. 환경변수 `HMPDB_T2_COMMIT` 에 `tests/conf/import_tgt.json` 의 대상 DB 이름을 넣었을 때만 돌고, 아니면 건너뜁니다.
+- 시험은 `_run/`(export 사본 · preExport · 보고서)에 씁니다. 개인정보 칸이 들어 있으니 시험이 끝나면 `_run/` 을 지우세요.

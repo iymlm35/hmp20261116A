@@ -156,6 +156,12 @@
       - 「hmp스키마동기화프로그램 담당자, DBA 모두 개인정보 담당자이므로 개인정보임을 표시는 하지만 일반데이터와 동일하게 취급한다」 · T7 「칸 단위 판정으로 변경」(사용자 선택) → 1434 시험 export 에서 규칙 패턴이 못 잡는 우리말 약어 개인정보 칸(`partner_ext.rdrtr_rsdn_no` · `rdrtr_mp_no` · `chg_psn_mp` · `rdrtr_addr1`·`rdrtr_addr2`·`rdrtr_zpcd` 등)이 드러난 데 따른 결정. 개인정보 칸은 `omit` 하지 않고 export 하며 보고서·manifest 에 「개인정보 칸」으로 표시만 한다(경고 아님 · 종료 코드에 넣지 않음). 비밀값·인증 정보 칸은 그대로 `omit`. 규칙 파일에 `columns.personal_patterns` 를 두고 자동 omit 패턴에서 개인정보 패턴을 옮겼다(§3-3 · §5-2 · §6-3). T7 을 칸 단위 판정으로 바꿨다(§9-1).
       - 시험 중 확인: 23302 `HMP` 를 쓰는 앱이 가동 중(몇 초마다 행을 씀)이라 「`HMP` 그대로」(바이트 단위 비교)를 지킬 수 없고 import 동안 앱이 막힘 → 사용자 선택 「앱 멈춘 뒤 진행」. 대상에 쓰는 시험은 앱을 멈춘 뒤 한다(§9-1).
       - 앱이 다른 PC 두 곳(192.168.1.23 · 192.168.1.151)에서 돌아 멈출 수 없음 → 사용자 「중단하고 192.168.1.21:23302;databaseName=ERPH202611A 와 hmp 계정을 대치할 것을 준비완료되면 재개 한다」. 시험 대상(§8-2 · §9-1 의 23302 / `ERPH202611A` / hmp 계정)은 대신할 DB·계정이 정해지면 바꾼다. 그때까지 대상에 쓰는 시험(T2 · T4 · T5 · T16 · T17 ① · T18 · T20 · T21)은 멈춘다.
+      - 「192.168.1.21:23302;databaseName=ERPH202611A 를 대신하는 192.168.1.21:23302;databaseName=ERPH202611B 를 준비하였다」(12/10) → 시험·개발 대상을 23302 / `ERPH202611B` 의 `HMP`(hmp 계정 그대로)로 바꿨다(§2 · §8-2 · §9-1 · 결정 7). 확인: 서버 `VPC033\MSSQL2022DEV` · 판 16 · 정렬·호환성 160 이 예전 대상과 같음 · `HMP` 표 894 · 60초 동안 행 수가 바뀐 표 0(쓰는 앱 없음) · hmp 가 `HMP` 스키마 ALTER·CONTROL·SELECT·INSERT·UPDATE·DELETE 와 CREATE TABLE·VIEW·PROCEDURE·FUNCTION·TYPE 권한을 가짐. 12/09 실측 표(§1-1 · §5-3)는 `ERPH202611A` 를 잰 기록이라 그대로 둔다.
+      - T2 시험 코드 교차 검토(12/10)에서 T2 기대 결과의 「IDENTITY 다음 값 ≥ 원본」이 §6-1 ⑧(다시 만든 표만 IDENTITY 를 맞춤)·§6-3 보다 넓게 적혀 있음을 확인 → T2 줄을 「다시 만든 표의 IDENTITY」로 맞추고, 그대로 둔 `structure_only` 표의 IDENTITY 는 import 전 그대로임을 적었다(동작 변경 없음).
+      - 「비밀 저장소은 아직 미정이다」 · 「비밀 저장소의 확정될 때까지 json 을 이용한다」(12/11) → 결정 10 에 적고, §5-1 에 「확정 전까지 `json`」 줄 · §11 대응을 「`env` 권장」에서 파일 위치·권한·넘길 때 비밀번호 지운 사본으로 바꿈. README(설정 키 · 파일 권한 `icacls` 안내 — §5-1 이 정한 「README 에 방법 안내」) · 예시 설정 2개(`json` · `<비밀번호>` 자리) · 단위 시험 `test_secret_json_provider`(13/13). 시험 설정(`tests/conf`)은 실제 비밀번호를 파일에 남기지 않으려고 `env` 그대로 둠.
+      - 결과 보고서를 쓰며 비밀번호 누출을 검사하다 찾음(12/11): 1434 `HMP.ai_column_value`(AI 칸 분석 데이터)의 `values_json` 에 비밀값 칸의 실제 값이 들어 있다(`datasource.db_password` · `hmp_user.password_hash` · `password_history.password_hash` · `msg_channel.api_key` · 토큰 등). 이 표가 `data` 라 export 파일에 그대로 실린다. T7 은 `data` 표의 omit 값만, 리터럴 전체가 같을 때만 찾아서 놓쳤다 → T7 을 `structure_only` 표의 omit 값과 JSON 안의 문자열까지 보게 고쳤다. 사용자 결정(12/11): **「그대로 둠(허용 목록에 추가)」** — `ai_column_value` 는 지금처럼 `data` 로 export 하고 `ai_column_value.values_json` 을 T7 허용 목록에 넣는다. 그래서 export 폴더(와 preExport 폴더)에는 DB 비밀번호·비밀번호 해시·API 키가 평문으로 들어 있다. 접근 제한은 §3-3 대로 실행 담당자가 한다. 이름 패턴으로 자동 omit 된 `external_api_key.api_key_id`·`test_created_row.token` 과 값이 같은 ID·코드·시험 데이터 칸 12개도 허용 목록에 넣었다(사용자 「허용 목록에 넣음」).
+      - 시험 구현에 맞춰 시험 옵션 ④ · T5 ① 을 「행 하나를 지움」으로, 「시험하지 않음」의 「행 삭제」를 「값만 바뀐 행」으로 고쳤다(시험은 처음부터 `DELETE TOP (1)` · 결과 보고서 교차 검증에서 확인).
+      - 시험 결과(12/10): test_10 · test_20 25/25 통과(대상 그대로) · T2(COMMIT) · T21 ① · T9 7/7 통과. T9 에서 트랜잭션 동안 쓰는 공간이 데이터 5.4배 · 로그 9.3배(import 파일 크기 기준)로 나와, §6-2 「필요 용량」 어림을 2배(데이터·로그 각 1배)에서 데이터 6배 · 로그 10배로 고치고 확인 메시지 두 줄에 필요량을 넣었다(importer `DATA_FACTOR`·`LOG_FACTOR` · T16 ① 확인 항목 추가). 마지막 코드로 전체를 다시 돌려 37개 통과(단위 12 · test_10 11 · test_20 14 · test_30 7 은 `HMPDB_T2_COMMIT` 없어 건너뜀). 결과는 [HMP_스키마_동기화_결과보고서.md](HMP_스키마_동기화_결과보고서.md).
 
 ## 0. 한 줄 요약
 
@@ -164,7 +170,7 @@
 | 구분 | 내용 |
 |---|---|
 | 프로그램 | Python 명령 `hmpdb` 하나. `export` 와 `import` 는 서로 독립이다. 다른 PC·다른 때에 따로 실행한다 |
-| 대상 DB | 접속할 수 있는 **SQL Server 2022(버전 16)** DB 는 무엇이든. 판·정렬이 다른 대상은 지금은 고려하지 않는다(§5-3 · 결정 12). 처음 쓸 것: `192.168.1.170:1434` / `ERP` (서버 이름 `sql-h`, **읽기 전용** — export 만) · `192.168.1.21:23302` / `ERPH202611A` (서버 이름 `VPC033\MSSQL2022DEV`, 개발·시험 대상 — 오류·예외면 rollback) (§8-2) |
+| 대상 DB | 접속할 수 있는 **SQL Server 2022(버전 16)** DB 는 무엇이든. 판·정렬이 다른 대상은 지금은 고려하지 않는다(§5-3 · 결정 12). 처음 쓸 것: `192.168.1.170:1434` / `ERP` (서버 이름 `sql-h`, **읽기 전용** — export 만) · `192.168.1.21:23302` / `ERPH202611B` (서버 이름 `VPC033\MSSQL2022DEV`, 개발·시험 대상 — 오류·예외면 rollback) (§8-2) |
 | 대상 스키마 | 고정하지 않음 — `HMP`·`hmp20`·`hmp55`·`hmpty` 등. 다른 이름의 스키마로 import 할 수 있음 |
 | 접속 정보·작업 경로 | 작업마다 JSON 설정 파일로 주고, 파라미터로 덮어쓸 수 있음. JSON 은 **임시 구성**이며, 비밀 저장소(1Password·Proton Pass·Vaultwarden 등)가 정해지면 바꾼다(§5-1) |
 | 실행 담당자 | export·import 를 실행하는 담당자가 판단한다 — **import 대상**(어느 DB·스키마에 쓸지, §5-1 `allowWrite`) · **민감 데이터**(민감 칸·표 처리 결정, 경고 확인, export 결과를 넘기기 전 확인, §3-3) · **import 직전 export**(`preExport` 를 둘지 · 되돌릴 때 되돌림용 import 설정 · P 폴더 접근 제한, §6-2) · **대상 용량**(import 전 용량 확인 메시지를 보고 대상 서버의 디스크 여유를 확인한 뒤 `y` 로 진행, §6-2). 도구의 확인은 그 판단을 도울 뿐이다. 잘못 고른 export 를 import 한 일, 다른 DB 를 대상으로 착각한 일, 서버마다 달라야 하는 행을 덮어 그 DB 를 쓰는 앱이 잘못 연결된 일, 용량 확인 메시지에 `y` 로 진행해 공간이 모자라 실패한 일은 실행 담당자 책임이다(실패한 import 는 ROLLBACK 된다). **import 는 성공했는데 다른 사용자가 객체를 쓰지 못하는 일**(다시 만든 객체의 권한이 없어짐 — 도구는 객체 권한을 다루지 않는다, §6-1)은 DBA·실행 담당자 책임이다. 예: 두 DB 에는 `vplus40` 에게 준 GRANT 13건이 있다(§5-3 실측) |
@@ -516,7 +522,7 @@ flowchart TD
 ```json
 {
   "db": {
-    "host": "192.168.1.21", "port": 23302, "database": "ERPH202611A", "schema": "hmp20",
+    "host": "192.168.1.21", "port": 23302, "database": "ERPH202611B", "schema": "hmp20",
     "user": "hmp", "expectServer": "VPC033\\MSSQL2022DEV"
   },
   "secret": { "provider": "env", "ref": "HMPDB_PW_23302" },
@@ -559,6 +565,8 @@ flowchart TD
 | `json` | 설정 파일의 `secret.password` | **임시**. 가장 간단하지만 파일이 새면 비밀번호도 샌다 |
 | `env` | `secret.ref` 이름의 환경변수 | 파일에 비밀번호가 남지 않음 |
 | `prompt` | 실행할 때 입력 | 실행 중에 사람이 입력해야 함 |
+
+- **비밀 저장소가 확정될 때까지 `json` 을 쓴다(2026-12-11 사용자 · 결정 10).** `env`·`prompt` 도 그대로 쓸 수 있다. 예시 설정(`examples/*.example.json`)도 `json` 으로 적는다.
 
 - **비밀 저장소가 정해지면**(1Password · Proton Pass · Vaultwarden 등, §10 결정 10) 그 공급자를 하나 더 만든다. 설정에는 `"secret": { "provider": "1password", "ref": "op://<보관함>/<항목>/password" }` 처럼 저장소 안 항목의 참조만 남긴다. 그때 접속 정보(`db.*`)도 저장소 항목으로 옮기고 설정 JSON 에는 참조와 작업 경로만 남길 수 있다. JSON 설정 파일은 그 전까지 쓰는 임시 구성이다.
 - 지금의 안전장치:
@@ -737,7 +745,11 @@ columns:
       - tempdb 사용량(`sys.dm_db_file_space_usage`)과 로그 사용량 DMV(`sys.dm_db_log_space_usage`): 오류 297.
       - 이것들은 서버 상태 보기 권한(2022 는 VIEW SERVER PERFORMANCE STATE)이 있어야 보인다.
       - 대상 서버는 도구를 실행하는 PC 와 다른 컴퓨터일 수 있으므로, 도구가 운영체제에서 대상 디스크를 직접 볼 수도 없다.
-    - **필요 용량**: 데이터 파일에 import 파일 크기만큼, 로그 파일에 import 파일 크기만큼, 합해서 import 파일 크기의 2배로 어림한다. 데이터는 새로 넣는 만큼 데이터 파일을 쓰고, 트랜잭션 하나라서 같은 만큼의 로그가 COMMIT 까지 남기 때문이다. SQL 텍스트 크기와 실제 증가량의 차이는 T9 에서 재고, 그 결과로 이 배수를 고친다.
+    - **필요 용량**: 데이터 파일에 import 파일 크기의 6배, 로그 파일에 10배, 합해서 16배로 어림한다(T9 실측 배수를 올림).
+      - 처음에는 데이터·로그 각각 1배, 합해서 2배로 어림했다. 데이터는 새로 넣는 만큼 데이터 파일을 쓰고, 트랜잭션 하나라서 같은 만큼의 로그가 COMMIT 까지 남는다고 본 것이다.
+      - T9(2026-12-10, import 파일 696.6MB) 실측으로 고쳤다. 데이터 사용량은 트랜잭션 동안 3,773MB 늘었다(5.4배). COMMIT 전에는 지운 표의 공간을 다시 쓸 수 없고, 인덱스와 ① 보관 사본도 들기 때문이다. COMMIT 직후에는 그대로였고(11,651MB), COMMIT 약 10분 뒤에는 import 전 수준(7,879 → 7,822MB)으로 돌아왔다.
+      - 로그 사용량은 최대 6,512MB 늘었다(9.3배). 복구 모델이 SIMPLE 이어도 열린 트랜잭션의 로그는 COMMIT 전까지 남는다(COMMIT 직후 3,965MB · COMMIT 약 10분 뒤 약 19MB).
+      - T2 는 2배 어림으로 돌아서 확인 메시지에 데이터 「늘어나야 할 양 0.0MB」가 나왔다. 실제로는 앞선 dry-run 이 키워 둔 빈 공간 3,969MB 에 겨우 들어갔다.
     - **확인(confirm) 메시지**: import 할 때마다 BEGIN 전에 아래를 화면에 보여 주고 답을 받는다. source(원본) 정보는 import 폴더의 manifest 에서, target(대상) 정보는 지금 접속한 대상에서 읽는다. import 폴더는 이번에 import 파일들을 읽는 폴더다(② 에서 `--path` → 설정의 `path` 로 정해 푼 절대 경로 · 기준은 §5-1). manifest 에는 경로를 적지 않는다 — export 폴더는 옮기거나 복사해 import 할 수 있기 때문이다. 비밀번호는 보여 주지 않는다(§5-1).
       ```text
       source dbms: <서버 이름(@@SERVERNAME)> · SQL Server <판> · DB <DB 이름> · 스키마 <원본 스키마> · 정렬 <DB 정렬> · 호환성 수준 <값>
@@ -746,8 +758,8 @@ columns:
       target dbms: <host>:<port> · <서버 이름(@@SERVERNAME)> · SQL Server <판> · DB <DB 이름> · 스키마 <대상 스키마>(있음·새로 만듦) · 정렬 <DB 정렬> · 호환성 수준 <값> · 계정 <user>
       preExport: <기준 폴더의 절대 경로> (그 아래 새 폴더에 씀) · 이 PC 디스크 빈 공간 <…>   (두지 않으면 「없음」 · 대상 스키마가 없으면 「건너뜀」)
       import 전체용량 <import 파일 크기 합계>으로 target dbms 에 <필요 용량>의 용량을 필요로 합니다.
-        데이터 파일: 빈 공간 <…> · 최대 크기까지 늘 수 있는 양 <…> · 늘어나야 할 양 <…>
-        로그 파일:   빈 공간 <…> · 최대 크기까지 늘 수 있는 양 <…> · 늘어나야 할 양 <…>
+        데이터 파일: 빈 공간 <…> · 최대 크기까지 늘 수 있는 양 <…> · 늘어나야 할 양 <…> · 필요 <…>(import 파일 크기 × 6)
+        로그 파일:   빈 공간 <…> · 최대 크기까지 늘 수 있는 양 <…> · 늘어나야 할 양 <…> · 필요 <…>(import 파일 크기 × 10)
         tempdb:      파일 크기 <…> · 최대 크기 <…> (사용량은 볼 수 없음)
         디스크 빈 공간: <…> 또는 「확인하지 못함(권한 없음)」
         (필요 용량이 최대 크기까지 늘 수 있는 양보다 크면 「모자람」을 함께 적음)
@@ -925,7 +937,7 @@ D:\root\docs\DEV\vsc_workspaces\hmp202061112-hmpcoms\hmp20261116A\works\2026\202
 
 | DB | 개발 중 쓰임 | 규칙 |
 |---|---|---|
-| `192.168.1.21:23302` / `ERPH202611A` | import·verify 개발과 시험(§9-1)의 쓰기 대상 · export 시험 | **오류나 예외가 나면 rollback 한다.** 쓰기 대상 스키마는 `HMP` 하나다(시험용 스키마 없음 · 결정 7). 이 DB 에 쓰는 모든 일(import)을 트랜잭션 안에서 하고, SQL 오류(import 의 invalid 항목은 5회 다시 시도에도 남을 때, §6-1) · 프로그램 예외 · 검증 불일치 · 연결 끊김 · 중단 중 무엇이든 나면 ROLLBACK 해서 쓰기 전 상태로 둔다 |
+| `192.168.1.21:23302` / `ERPH202611B` | import·verify 개발과 시험(§9-1)의 쓰기 대상 · export 시험 | **오류나 예외가 나면 rollback 한다.** 쓰기 대상 스키마는 `HMP` 하나다(시험용 스키마 없음 · 결정 7). 이 DB 에 쓰는 모든 일(import)을 트랜잭션 안에서 하고, SQL 오류(import 의 invalid 항목은 5회 다시 시도에도 남을 때, §6-1) · 프로그램 예외 · 검증 불일치 · 연결 끊김 · 중단 중 무엇이든 나면 ROLLBACK 해서 쓰기 전 상태로 둔다 |
 | `192.168.1.170:1434` / `ERP` | export 개발과 시험의 원본 | **읽기 전용.** SELECT 만 보낸다. 이 DB 의 import 설정은 만들지 않고 `allowWrite` 를 주지 않는다. hmp 계정에 쓰기 권한이 있어도 쓰지 않는다 |
 
 - 시험 코드는 1434 연결을 늘 export(읽기 전용) 모드로만 연다. 시험이 끝나면 그 연결로 SELECT 외 문장이 0건이었는지 확인한다(T6).
@@ -960,7 +972,7 @@ D:\root\docs\DEV\vsc_workspaces\hmp202061112-hmpcoms\hmp20261116A\works\2026\202
 | ① 파일 해시 검사 끄기 | import ② | 일부러 고친 export 파일을 import 하게 함 | T4 · T18 |
 | ② 오류로 바꿔 돌려주기 | 지정한 단계·파일의 문장 실행 뒤 | 그 문장의 결과를 지정한 SQL Server 오류(예: 1105 · 229 · 2760)로 바꿔 도구에 돌려준다. T-SQL 의 `RAISERROR`·`THROW` 는 50000 미만 번호의 오류를 낼 수 없기 때문이다. 이어지는 ROLLBACK 은 실제로 보낸다 | T16 ② · T17 ① |
 | ③ 조회 끼워 넣기 | export 의 지정 단계 | SELECT 하나(예: `sys.dm_os_volume_stats`)를 실행해 실행 중 권한 오류를 냄. 읽기 전용 검사는 그대로 받음 | T17 ② |
-| ④ V2 직전 문장 실행 | import ⑧ 과 ⑨ 사이 | 같은 트랜잭션에서 대상 행 하나를 바꿔 V2 불일치를 만듦 | T5 ① |
+| ④ V2 직전 문장 실행 | import ⑧ 과 ⑨ 사이 | 같은 트랜잭션에서 대상 행 하나를 지워 V2 불일치(건수·체크섬)를 만듦 | T5 ① |
 | ⑤ 강제 종료 | 지정 단계(예: ④ 도중) | import 를 실행한 자식 프로세스를 `os._exit` 로 끝내 연결 끊김을 만듦(서버가 트랜잭션을 되돌림 · 진행 중 표지 파일이 남음) | T5 ② |
 
 - **지킬 것**:
@@ -971,26 +983,26 @@ D:\root\docs\DEV\vsc_workspaces\hmp202061112-hmpcoms\hmp20261116A\works\2026\202
 
 | # | 시험 | 통과 기준 |
 |---|---|---|
-| T2 | 실제 import(시험 중 대상을 바꾸는 유일한 COMMIT): 1434 `ERP` 의 `HMP` 를 0단계 규칙(행이 있는 NOT NULL 민감 칸 표는 `structure_only` · V1 통과)으로 export → 23302 `ERPH202611A` 의 `HMP` 에 import(`preExport` 둠 · `dropTargetOnlyObjects: false` · 확인 메시지에 `y` · 설정의 `path`·`reportPath` 는 상대 경로로 적고 다른 현재 폴더에서 실행) → 23302 `HMP` 를 같은 규칙으로 다시 export · 시간·용량은 이때 잰다(T9) | V2 통과 · COMMIT · 종료 코드 1(행 있는 `structure_only` 표 등 규칙상 차이) · 보고서에 `y` 답과 규칙상 차이가 종류별 건수·목록으로 나오고, 이어서 `verify` 를 하면 같은 건수·같은 종료 코드 · `structure_only` 표의 행 · `omit` 칸 값(PK 가 맞는 행) · `exclude` 표 · 대상 고유 객체가 import 전 그대로 · 남긴 시퀀스가 오류 없이 맞춰지고 시퀀스·IDENTITY 다음 값 ≥ 원본 다음 값과 import 전 대상 다음 값 · 모듈 파일(SET → GO → 정의)이 오류 111 없이 실행되고 V2 에서 모듈 SET 옵션이 원본과 같음(23302 에서 `QUOTED_IDENTIFIER OFF` 였던 모듈 3개 포함) · 1434 export 의 확장 속성 202건(표 8 · 칸 194)이 `HMP` 의 표·칸에 붙고, export 에 없는 대상 표·칸 속성은 지워져 보고서 목록에 나옴 · 다시 한 export 는 처음 export 와 `schema/`·`data/` 가 바이트 단위로 같고(모듈 머리말 포함) 다른 것은 규칙상 차이 항목(대상 고유 객체 파일 · 원본보다 큰 `state/` 다음 값)뿐 · 대상 표의 칸 순서(`column_id`)가 원본과 같음 |
+| T2 | 실제 import(시험 중 대상을 바꾸는 유일한 COMMIT): 1434 `ERP` 의 `HMP` 를 0단계 규칙(행이 있는 NOT NULL 민감 칸 표는 `structure_only` · V1 통과)으로 export → 23302 `ERPH202611B` 의 `HMP` 에 import(`preExport` 둠 · `dropTargetOnlyObjects: false` · 확인 메시지에 `y` · 설정의 `path`·`reportPath` 는 상대 경로로 적고 다른 현재 폴더에서 실행) → 23302 `HMP` 를 같은 규칙으로 다시 export · 시간·용량은 이때 잰다(T9) | V2 통과 · COMMIT · 종료 코드 1(행 있는 `structure_only` 표 등 규칙상 차이) · 보고서에 `y` 답과 규칙상 차이가 종류별 건수·목록으로 나오고, 이어서 `verify` 를 하면 같은 건수·같은 종료 코드 · `structure_only` 표의 행 · `omit` 칸 값(PK 가 맞는 행) · `exclude` 표 · 대상 고유 객체가 import 전 그대로 · 남긴 시퀀스가 오류 없이 맞춰지고 시퀀스·다시 만든 표의 IDENTITY 다음 값 ≥ 원본 다음 값과 import 전 대상 다음 값(그대로 둔 `structure_only` 표의 IDENTITY 는 import 전 그대로 · §6-1 ⑧) · 모듈 파일(SET → GO → 정의)이 오류 111 없이 실행되고 V2 에서 모듈 SET 옵션이 원본과 같음(23302 에서 `QUOTED_IDENTIFIER OFF` 였던 모듈 3개 포함) · 1434 export 의 확장 속성 202건(표 8 · 칸 194)이 `HMP` 의 표·칸에 붙고, export 에 없는 대상 표·칸 속성은 지워져 보고서 목록에 나옴 · 다시 한 export 는 처음 export 와 `schema/`·`data/` 가 바이트 단위로 같고(모듈 머리말 포함) 다른 것은 규칙상 차이 항목(대상 고유 객체 파일 · 원본보다 큰 `state/` 다음 값)뿐 · 대상 표의 칸 순서(`column_id`)가 원본과 같음 |
 | T4 | rollback — 실행 중 오류: 시험용 export 의 중간 data 파일(④)에 잘못된 문장을 넣고(해시 검사는 시험 옵션 ① 로 끔) 23302 `HMP` 에 import | 다시 시도 없이 즉시 ROLLBACK · 종료 코드 2 · `HMP` 가 import 전과 같음 |
-| T5 | rollback — 검증 불일치·연결 끊김(23302 `HMP` 에 import): ① 시험 옵션 ④ 로 V2 직전에 대상 행 하나를 바꿈 ② 시험 옵션 ⑤ 로 ④ 도중 import 프로세스를 강제 종료(연결 끊김) | ① 종료 코드 2 · `HMP` 그대로 ② `HMP` 그대로 · 진행 중 표지 파일이 남아 다음 실행에서 「끝나지 않은 import」(대상 · import 폴더 경로 · 시작 시각) 안내 |
+| T5 | rollback — 검증 불일치·연결 끊김(23302 `HMP` 에 import): ① 시험 옵션 ④ 로 V2 직전에 대상 행 하나를 지움 ② 시험 옵션 ⑤ 로 ④ 도중 import 프로세스를 강제 종료(연결 끊김) | ① 종료 코드 2 · `HMP` 그대로 ② `HMP` 그대로 · 진행 중 표지 파일이 남아 다음 실행에서 「끝나지 않은 import」(대상 · import 폴더 경로 · 시작 시각) 안내 |
 | T6 | 안전장치: 1433 을 1434 로 적은 설정, `allowWrite` 없는 대상에 import, 원본(export) 연결 함수에 UPDATE 를 직접 넘김 · 시험 전체에서 1434 / ERP 연결로 보낸 문장 확인 | 모두 거부 · 1434 / ERP 에 SELECT 외 문장 0건 |
-| T7 | 민감 칸(칸 단위 판정, 2026-12-10 사용자 선택) | ① `omit`·자동 omit 칸이 데이터 파일의 어느 INSERT 칸 목록에도 없음 ② `omit` 칸 값(8자 이상 문자 값)이 다른 칸에 있으면 그 표·칸과 건수를 보여 주고(값은 보이지 않음), 그 칸이 시험 설정의 허용 목록(`tests/conf/t7_allowed.json`)에 있어야 통과 · 개인정보 칸은 export 되고 manifest 의 `v1.personal` 에 표시됨 |
+| T7 | 민감 칸(칸 단위 판정, 2026-12-10 사용자 선택) | ① `omit`·자동 omit 칸이 데이터 파일의 어느 INSERT 칸 목록에도 없음 ② `data`·`structure_only` 표의 `omit` 칸 값(8자 이상 문자 값)이 다른 칸에 있으면(JSON 값이면 그 안의 문자열까지 봄) 그 표·칸과 건수를 보여 주고(값은 보이지 않음), 그 칸이 시험 설정의 허용 목록(`tests/conf/t7_allowed.json`)에 있어야 통과 · 개인정보 칸은 export 되고 manifest 의 `v1.personal` 에 표시됨 |
 | T9 | 성능(T2 에서 잼) | 1434 export 전체 시간 · import 전체 시간 · import 때 트랜잭션 로그 최대 사용량 · 데이터 파일·tempdb 증가량 · export 폴더 크기 기록 → §6-2 의 import 파일 크기와 실제 증가량의 차이 확인 |
 | T15 | 의존 순서(§5-3): hmp 계정으로 export | manifest 의 의존 순서가 비어 있지 않음 · `v_code` 가 `fn_code` 뒤에 만들어짐(실측: `v_code` 는 `fn_code` 를 부름) |
-| T16 | 용량 확인·공간 부족(§6-2): ① T2 와 같은 import 를 확인 메시지에 `n`·빈 입력·표준 입력 없음으로 실행(`y` 는 T2) ② 시험 옵션 ② 로 ③ schema 단계의 문장 결과를 오류 1105(파일 그룹 공간 부족)로 바꿈 | ① BEGIN 전에 source dbms(1434 `sql-h` · ERP · HMP · export 시각·PC) · import 폴더(시험에 쓴 export 폴더의 절대 경로) · target dbms(192.168.1.21:23302 · `VPC033\MSSQL2022DEV` · ERPH202611A · `HMP`) 정보와 「import 전체용량 … 의 용량을 필요로 합니다. 진행하시겠습니까?」와 대상 파일 빈 공간·최대 크기·(모자라면) 늘어나야 할 양·「디스크 빈 공간 확인하지 못함」이 나옴 · 쓰지 않고 멈춤(종료 코드 2 · `HMP` 그대로 · 표지 파일 없음) ② 다시 시도하지 않음(보고서의 시도 횟수 1) · ROLLBACK · 종료 코드 2 · `HMP` 가 import 전과 같음 |
+| T16 | 용량 확인·공간 부족(§6-2): ① T2 와 같은 import 를 확인 메시지에 `n`·빈 입력·표준 입력 없음으로 실행(`y` 는 T2) ② 시험 옵션 ② 로 ③ schema 단계의 문장 결과를 오류 1105(파일 그룹 공간 부족)로 바꿈 | ① BEGIN 전에 source dbms(1434 `sql-h` · ERP · HMP · export 시각·PC) · import 폴더(시험에 쓴 export 폴더의 절대 경로) · target dbms(192.168.1.21:23302 · `VPC033\MSSQL2022DEV` · ERPH202611B · `HMP`) 정보와 「import 전체용량 … 의 용량을 필요로 합니다. 진행하시겠습니까?」와 대상 파일 빈 공간·최대 크기·(모자라면) 늘어나야 할 양·「디스크 빈 공간 확인하지 못함」이 나옴 · 쓰지 않고 멈춤(종료 코드 2 · `HMP` 그대로 · 표지 파일 없음) ② 다시 시도하지 않음(보고서의 시도 횟수 1) · ROLLBACK · 종료 코드 2 · `HMP` 가 import 전과 같음 |
 | T17 | 권한 부족 오류(§5-3): ① 시험 옵션 ② 로 ③ schema 단계의 문장 결과를 오류 229(권한 거부)로, 따로 2760(스키마 권한 없음)으로 바꿔 23302 `HMP` 에 import ② 시험 옵션 ③ 으로 export 중간에 서버 상태 보기 권한이 필요한 조회(`sys.dm_os_volume_stats`)를 넣음 | ① 「권한 부족」과 오류 번호·메시지·실패한 파일·문장·객체가 화면과 보고서에 표시됨 · 다시 시도하지 않음(시도 횟수 1) · ROLLBACK · 종료 코드 2 · `HMP` 가 import 전과 같음 ② 「권한 부족」과 오류 297(또는 300)·메시지·실패한 문장이 화면과 보고서에 표시되고 종료 코드 2 · manifest 에 실패 기록 · 그 export 를 import 하면 거부됨 |
 | T18 | invalid 항목 다시 시도(§6-1): 시험용 export 에 없는 표를 참조하는 뷰 파일을 하나 넣고(해시 검사는 시험 옵션 ① 로 끔) 23302 `HMP` 에 import | 다시 시도 5회 뒤에도 invalid → 보고서에 그 뷰의 객체·파일·시도 횟수(1+5)·마지막 오류(예: 208) · ROLLBACK · 종료 코드 2 · `HMP` 가 import 전과 같음 |
 | T19 | 설정 검사(§5-1): ① `import.keepRow`(오타)처럼 모르는 키 ② `db.expectServer` 가 빠진 설정 ③ 상대 경로 `path`·`rules` 를 적은 export 설정을 다른 현재 폴더에서 실행(import 설정의 상대 경로는 T2 에서 확인) ④ PK 없는 표에 `keepRows` 를 준 import ⑤ 규칙 파일에 `columns.hash` 를 둔 export | ① 그 키 이름을 알리고 쓰기 전에 멈춤 ② 빠진 키 이름을 알리고 멈춤 ③ 설정 파일 폴더 기준으로 풀림(현재 폴더에는 아무것도 만들지 않음) · 화면과 보고서의 export 폴더·import 폴더 경로가 설정 파일 폴더 기준 절대 경로로 나옴 ④ import ② 에서 그 표 이름을 알리고 멈춤(X10) · `HMP` 그대로 ⑤ 데이터 파일을 쓰기 전에 `columns.hash` 를 알리고 멈춤(hash 처리는 없음, §5-2) |
 | T20 | NOT NULL 민감 칸(§3-3): T2 의 규칙에서 `datasource`·`password_history`·`external_api_key` 를 `data` 로 되돌린 규칙(`datasource.db_password`·`password_history.password_hash` 는 `columns.omit`, `external_api_key.api_key` 는 자동 omit)으로 1434 `HMP` 를 export → 그 export 를 23302 `HMP` 에 import | export: 세 표(행 4 · 7 · 18)의 경고(표 · 칸 · 행 수 · 「④ 가 오류 515 로 실패」) · 종료 코드 1 · import: ④ 에서 오류 515 · ROLLBACK · 종료 코드 2 · `HMP` 그대로 |
-| T21 | preExport(§6-2): ① T2 의 import ② T20 의 export 를 `preExport` 를 둔 설정으로 import | ① 기준 폴더 아래 새 폴더(`ERPH202611A_HMP_<시각>`)가 생기고 그 경로가 화면·보고서에 나옴 · P 는 import 한 export 의 manifest 처리대로(`structure_only` 표 데이터 없음 · `omit` 칸 값 없음 · 대상 고유 표는 `structure_only`) · 보고서에 「되돌려지지 않는 것」 목록 ② P 의 처리로 `datasource`·`external_api_key` 가 `data` 가 되어(23302 에 행 4 · 14 · 그 칸이 NOT NULL·DEFAULT 없음 · `password_history` 는 23302 에 없어 판정하지 않음) preExport V1 경고 → preExport 실패 · 흐름도 X9 에서 BEGIN 전에 멈춤(④ 까지 가지 않음 · 진행 중 표지 파일 없음) · 종료 코드 2 · `HMP` 그대로 · 이번 폴더는 manifest 에 「실패」(그 폴더를 import 하면 거부) · ① 의 폴더는 그대로 |
+| T21 | preExport(§6-2): ① T2 의 import ② T20 의 export 를 `preExport` 를 둔 설정으로 import | ① 기준 폴더 아래 새 폴더(`ERPH202611B_HMP_<시각>`)가 생기고 그 경로가 화면·보고서에 나옴 · P 는 import 한 export 의 manifest 처리대로(`structure_only` 표 데이터 없음 · `omit` 칸 값 없음 · 대상 고유 표는 `structure_only`) · 보고서에 「되돌려지지 않는 것」 목록 ② P 의 처리로 `datasource`·`external_api_key` 가 `data` 가 되어(23302 에 행 4 · 14 · 그 칸이 NOT NULL·DEFAULT 없음 · `password_history` 는 23302 에 없어 판정하지 않음) preExport V1 경고 → preExport 실패 · 흐름도 X9 에서 BEGIN 전에 멈춤(④ 까지 가지 않음 · 진행 중 표지 파일 없음) · 종료 코드 2 · `HMP` 그대로 · 이번 폴더는 manifest 에 「실패」(그 폴더를 import 하면 거부) · ① 의 폴더는 그대로 |
 
-시험의 쓰기 대상은 `192.168.1.21:23302` / `ERPH202611A` 의 `HMP` 스키마 하나다. 시험용 스키마는 두지 않는다(결정 7). 대상을 바꾸는 시험은 T2 의 import 한 번(COMMIT)뿐이다. 나머지 import 시험은 실패해 ROLLBACK 하거나(T4 · T5 · T16 ② · T17 ① · T18 · T20), 쓰기 전에 멈추거나(T6 · T16 ① · T19 · T21 ②), hook 을 받아 COMMIT 하지 않는다. 「`HMP` 그대로」는 import 전·후에 23302 `HMP` 를 같은 규칙으로 export 해 `schema/`·`data/`·`state/` 가 바이트 단위로 같은지로 확인한다. 시험의 모든 쓰기는 트랜잭션 안에서 하고, 오류나 예외가 나면 rollback 한다. `192.168.1.170:1434` / `ERP` 는 export 원본으로만 읽는다(§8-2). 시험 코드도 source·target 접속 정보와 스키마 이름을 시험용 설정 JSON 에서 읽는다(이 절의 `HMP` 는 지금 설정값일 뿐, 시험 코드에 넣지 않음).
+시험의 쓰기 대상은 `192.168.1.21:23302` / `ERPH202611B` 의 `HMP` 스키마 하나다. 시험용 스키마는 두지 않는다(결정 7). 대상을 바꾸는 시험은 T2 의 import 한 번(COMMIT)뿐이다. 나머지 import 시험은 실패해 ROLLBACK 하거나(T4 · T5 · T16 ② · T17 ① · T18 · T20), 쓰기 전에 멈추거나(T6 · T16 ① · T19 · T21 ②), hook 을 받아 COMMIT 하지 않는다. 「`HMP` 그대로」는 import 전·후에 23302 `HMP` 를 같은 규칙으로 export 해 `schema/`·`data/`·`state/` 가 바이트 단위로 같은지로 확인한다. 시험의 모든 쓰기는 트랜잭션 안에서 하고, 오류나 예외가 나면 rollback 한다. `192.168.1.170:1434` / `ERP` 는 export 원본으로만 읽는다(§8-2). 시험 코드도 source·target 접속 정보와 스키마 이름을 시험용 설정 JSON 에서 읽는다(이 절의 `HMP` 는 지금 설정값일 뿐, 시험 코드에 넣지 않음).
 
 **시험하지 않음** — 아래는 시험 스키마나 23302 `HMP` 의 추가 변경(두 번째 COMMIT)이 있어야 만들 수 있는 상태라 실행 시험을 하지 않는다(2026-12-10 사용자 선택 3번).
 - 최소 diff — 행·칸을 바꾼 뒤 다시 export 했을 때 차이가 그 줄뿐인지
 - 리터럴 경계값(줄바꿈·CR·탭·이모지·5,000자 값 등)과 표에 없는 형식 칸에서 export 가 멈추는지 — 1434 실제 데이터의 왕복은 T2 가 본다
-- V2·`verify` 가 잡아내는 불일치 중 T5 ① 밖의 것(행 삭제 · 본문 변경 · 객체 삭제 · `keepRows` 행 변경 · export 중 변동 · 칸 순서만 다른 표)
+- V2·`verify` 가 잡아내는 불일치 중 T5 ① 밖의 것(건수는 같고 값만 바뀐 행 · 본문 변경 · 객체 삭제 · `keepRows` 행 변경 · export 중 변동 · 칸 순서만 다른 표)
 - 미분류 표·칸 처리(§5-2)
 - 다른 서버 · 다른 이름의 스키마로 import(스키마 이름 바꾸기, §5-3) · 판·정렬이 다르거나 권한이 모자란 대상
 - `keepRows` 행 보존과 IDENTITY 칸 표의 보관 행 id
@@ -1010,10 +1022,10 @@ D:\root\docs\DEV\vsc_workspaces\hmp202061112-hmpcoms\hmp20261116A\works\2026\202
 | 4 | export·import 경로 | **결정됨(2026-12-09)**: 고정하지 않는다(§5-1 `path`). export 결과의 보관(git 등)은 도구 영역이 아니다 |
 | 5 | 어느 DB 에 import 를 허용할까 (`allowWrite`) | **결정됨(2026-12-09)**: import 대상은 실행 담당자가 판단한다(§6-2). 단 `192.168.1.170:1434` / `ERP` 는 읽기 전용이라 import 대상이 아니다(§8-2) |
 | 6 | (삭제) | — |
-| 7 | 시험 장소 | **결정됨(2026-12-09)**: 개발·시험은 `192.168.1.21:23302` / `ERPH202611A`. 오류나 예외가 나면 rollback (§8-2). **결정됨(2026-12-10)**: 시험용 스키마는 두지 않는다(만들어 줄 사람 없음 — 사용자). source 는 `192.168.1.170:1434` / `ERP`, target 은 `192.168.1.21:23302` / `ERPH202611A` 의 `HMP` 다. source 에서 export 해 target 에 import 하고, import 가 실패하면 rollback 한다. 시험은 실제 import 1회(COMMIT)와 실패 경로(ROLLBACK)만 하고, 특수 상태가 필요한 시험은 「시험하지 않음」으로 적었다(사용자 선택 3번, §9-1). `00_schema.sql` 경로도 시험하지 않는다 |
+| 7 | 시험 장소 | **결정됨(2026-12-09)**: 개발·시험은 `192.168.1.21:23302` / `ERPH202611B`(12/10 `ERPH202611A` 에서 바꿈 — 앱이 붙은 DB 대신 준비한 복사본). 오류나 예외가 나면 rollback (§8-2). **결정됨(2026-12-10)**: 시험용 스키마는 두지 않는다(만들어 줄 사람 없음 — 사용자). source 는 `192.168.1.170:1434` / `ERP`, target 은 `192.168.1.21:23302` / `ERPH202611B` 의 `HMP` 다. source 에서 export 해 target 에 import 하고, import 가 실패하면 rollback 한다. 시험은 실제 import 1회(COMMIT)와 실패 경로(ROLLBACK)만 하고, 특수 상태가 필요한 시험은 「시험하지 않음」으로 적었다(사용자 선택 3번, §9-1). `00_schema.sql` 경로도 시험하지 않는다 |
 | 8 | 도구 소스 위치 | **결정됨(2026-12-09)**: `…\works\2026\202612\20261209\dev` (§8-1) |
 | 9 | 새로 생긴 미분류 표의 기본 처리 (§5-2) | **결정됨(2026-12-09)**: 구조+데이터, 단 5만 행 초과는 구조만. 민감 이름 칸은 자동 omit. 경고를 보고 실행 담당자가 `types_file` 에 등록 |
-| 10 | 비밀 저장소 (§5-1) | **방향 결정됨(2026-12-09)**: 지금은 JSON 설정 파일이 임시 구성. 1Password · Proton Pass · Vaultwarden 등이 정해지면 비밀 공급자를 바꾼다. 남은 것은 어느 것으로 할지 |
+| 10 | 비밀 저장소 (§5-1) | **방향 결정됨(2026-12-09)**: 지금은 JSON 설정 파일이 임시 구성. 1Password · Proton Pass · Vaultwarden 등이 정해지면 비밀 공급자를 바꾼다. 남은 것은 어느 것으로 할지. **결정됨(2026-12-11)**: 비밀 저장소가 확정될 때까지 `json` 공급자(설정 JSON 의 `secret.password`)를 쓴다(사용자). 저장소는 아직 미정 |
 | 11 | import 설정에 import 직전 export 폴더(`preExport`)를 둘까 (§6-2) | **결정됨(2026-12-09)**: 실행 담당자가 판단한다. 참고: rollback 은 실패만 되돌리므로, 잘못 고른 export 를 import 한 경우의 되돌림용이다. **결정됨(2026-12-10)**: preExport 는 import 할 export 의 manifest 처리를 규칙으로 쓴다(따로 규칙 파일을 두지 않음 · 대상 고유 표는 `dropTargetOnlyObjects` 에 따라 `structure_only`/`data` · `data` 로 담는 행 있는 표(대상 기준)의 NOT NULL 민감 칸 경고는 실패). 실행마다 새 폴더에 쓰고, 되돌림은 되돌림용 import 설정으로 하며, 되돌려지지 않는 것은 보고서에 적는다(사용자 선택 1번, §6-2) |
 | 12 | 지원할 SQL Server 판·정렬 (§5-3) | **결정됨(2026-12-09)**: SQL Server 2022(버전 16)만 대상으로 한다. 판·정렬이 다른 대상은 지금은 고려하지 않으며, 그런 대상은 export·import ① 에서 멈춘다 |
 
@@ -1023,7 +1035,7 @@ D:\root\docs\DEV\vsc_workspaces\hmp202061112-hmpcoms\hmp20261116A\works\2026\202
 
 | 위험 | 영향 | 대응 |
 |---|---|---|
-| 설정 JSON 의 비밀번호 유출 (임시 구성) | DB 계정 노출 | 설정 파일을 export 폴더 밖에 둠 · `env` 공급자 권장 · 파일 권한을 그 사용자만 · 비밀 저장소로 교체(결정 10) |
+| 설정 JSON 의 비밀번호 유출 (임시 구성) | DB 계정 노출 | 설정 파일을 export·preExport 폴더 밖에 둠 · 파일 권한을 그 사용자만(README 의 `icacls`) · 넘길 때는 `secret.password` 를 지운 사본 · 비밀 저장소로 교체(결정 10) |
 | 트랜잭션이 커서 로그·데이터 파일이 모자람 | import 실패 · 로그·데이터 파일이 늘어 디스크를 채움(ROLLBACK 해도 늘어난 파일은 남음) | import 전 import 파일 크기와 대상 DB 용량(로그·데이터 파일 빈 공간 · 최대 크기)을 비교한 확인(confirm) 메시지를 보여 주고 `y` 일 때만 진행(tempdb 파일 크기·최대 크기도 함께 적음) · `y` 로 진행해 실패한 것은 실행 담당자 책임(§0) · 공간 부족으로 실패하면 ROLLBACK (§6-2) · 최대 사용량 실측(T9) · T16 |
 | 지원하지 않는 판·정렬의 대상 | 실행 중 실패 · 정렬 충돌 · 값이 깨짐 | export·import ① 에서 SQL Server 2022(판 16)인지, import ① 에서 원본과 같은 정렬인지 확인하고 아니면 멈춤 (§5-3 · 결정 12) · 시험하지 않음(§9-1) |
 | 도구 계정의 권한이 모자람 | 스키마를 만들지 못함 · 실행 중 권한 오류로 실패 · 의존 관계가 조용히 0행이라 모듈을 잘못된 순서로 만듦 · 디스크 여유를 못 봄 | 권한 검사를 스키마 있음/없음으로 나눠 없는 권한을 알리고 멈춤 · **실행 중 권한 부족 오류가 나면 오류내용(번호·메시지·파일·문장·객체)을 표시하고 종료**(import 는 ROLLBACK · 종료 코드 2) · 의존 관계는 `sys.dm_sql_referenced_entities` 로 읽음 · 디스크 여유를 못 보면 용량 확인 메시지에 적음(예외) (§5-3 · §6-2) · T15 · T17 |

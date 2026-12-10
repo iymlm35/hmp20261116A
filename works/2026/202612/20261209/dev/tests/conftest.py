@@ -5,6 +5,7 @@ Connection info and schema names come ONLY from the test settings JSON in tests/
 Passwords come from environment variables named in those files (provider env)."""
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -47,6 +48,19 @@ def _remove_variant_confs():
     for p in WRITTEN:
         if os.path.exists(p):
             os.remove(p)
+
+
+def rules_text():
+    """Text of the rules file named by export_src.json, with types_file made absolute (for variant copies in tests/conf)."""
+    p = load("export_src.json", "export").rules
+    src = open(p, encoding="utf-8").read()
+
+    def fix(m):
+        v = m.group(2).split("#")[0].strip().strip("\"'")
+        return m.group(1) + json.dumps(os.path.normpath(os.path.join(os.path.dirname(p), v)))
+    src, k = re.subn(r"(?m)^(\s*types_file:\s*)(\S.*)$", fix, src)
+    assert k == 1, "규칙 파일에서 types_file 을 찾지 못함"
+    return src
 
 
 def write_conf(name, base, **changes):

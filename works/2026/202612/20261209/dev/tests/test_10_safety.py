@@ -7,7 +7,7 @@ import shutil
 
 import pytest
 
-from conftest import RUN, WRITTEN, cli, conf, load, need_env, write_conf
+from conftest import RUN, WRITTEN, cli, conf, load, need_env, rules_text, write_conf
 from hmpdb import exporter, verify
 from hmpdb.conn import Conn
 from hmpdb.hooks import Hooks
@@ -74,9 +74,7 @@ def test_t19_keeprows_on_table_without_pk_stops():
 
 
 def test_t19_hash_rule_stops():
-    src = open(os.path.join(os.path.dirname(conf("x")), "..", "..", "examples", "HMP.rules.yml"), encoding="utf-8").read()
-    types = os.path.abspath(os.path.join(conf("x"), "..", "..", "..", "examples", "HMP.table_types.csv"))
-    src = src.replace("types_file: HMP.table_types.csv", "types_file: " + json.dumps(types))
+    src = rules_text()
     src = src.replace("columns:\n", "columns:\n  hash: [\"member.phone\"]\n", 1)
     with open(conf("t19_hash.rules.yml"), "w", encoding="utf-8") as f:
         f.write(src)
@@ -149,6 +147,25 @@ def _split_values(s):
     return out
 
 
+def _candidates(s):
+    """A literal and, when it is JSON, every string inside it (omit values copied into JSON columns)."""
+    out = {s}
+    if s[:1] in "[{":
+        try:
+            stack = [json.loads(s)]
+        except ValueError:
+            return out
+        while stack:
+            x = stack.pop()
+            if isinstance(x, str):
+                out.add(x)
+            elif isinstance(x, dict):
+                stack.extend(x.values())
+            elif isinstance(x, list):
+                stack.extend(x)
+    return out
+
+
 def test_t7_omit_columns_and_values():
     """T7 (column level, 2026-12-10): (1) omit columns are in no INSERT; (2) omit values found in other
     columns are reported by table.column and count (values never shown) and must be in the allowed list
@@ -176,7 +193,7 @@ def test_t7_omit_columns_and_values():
     origin = {}
     try:
         for n, t in sorted(m["tables"].items()):
-            if t["action"] != "data":
+            if t["action"] not in ("data", "structure_only"):  # structure_only secrets must not leak through other tables either
                 continue
             for col in t.get("omit", []) + t.get("auto_omit", []):
                 typ = c.scalar("SELECT TYPE_NAME(system_type_id) FROM sys.columns WHERE object_id = OBJECT_ID(%s)"
@@ -210,9 +227,9 @@ def test_t7_omit_columns_and_values():
                         pairs = [(rel, line)]
                     for where, v in pairs:
                         for x in lit.finditer(v):
-                            s = x.group(1).replace("''", "'")
-                            for o in origin.get(s, ()):
-                                hits[(o, where)] = hits.get((o, where), 0) + 1
+                            for s in _candidates(x.group(1).replace("''", "'")):
+                                for o in origin.get(s, ()):
+                                    hits[(o, where)] = hits.get((o, where), 0) + 1
     print("omit 값이 다른 칸에 있음(값은 표시 안 함):")
     for (o, where), k in sorted(hits.items()):
         print(f"  {o} -> {where}: {k}")

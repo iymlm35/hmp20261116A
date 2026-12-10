@@ -1,6 +1,5 @@
 """Unit checks without a database: rename, read-only check, literals, GO split, module header."""
 import decimal
-import os
 
 import pytest
 
@@ -107,8 +106,8 @@ def test_rules_order(tmp_path):
 
 def test_rules_personal_marked_not_omitted():
     """Personal data columns are exported and only marked (2026-12-10); secrets are still omitted."""
-    here = os.path.dirname(os.path.abspath(__file__))
-    r = rules_mod.load(os.path.join(here, "..", "examples", "HMP.rules.yml"))
+    from conftest import load
+    r = rules_mod.load(load("export_src.json", "export").rules)  # the rules file named by the test settings
     for t, c in (("partner_ext", "rdrtr_rsdn_no"), ("partner_ext", "rdrtr_mp_no"), ("partner_ext", "chg_psn_mp"),
                  ("partner_ext", "rdrtr_addr1"), ("partner_ext", "rdrtr_zpcd"), ("member", "email"),
                  ("employee", "birth_date"), ("partner_bank_account", "account_no_enc")):
@@ -118,3 +117,33 @@ def test_rules_personal_marked_not_omitted():
         assert r.column(t, c) == h and not r.personal(c), (t, c)
     assert not r.personal("mobile_mode") and not r.personal("address")
     assert "personal_patterns" in r.columns_rules()
+
+
+def test_manifest_rules_has_every_rules_method():
+    """V2 rebuilds target files with _ManifestRules: it must answer every call build_files makes on Rules."""
+    import inspect
+    import re
+    from hmpdb import exporter
+    from hmpdb.verify import _ManifestRules
+    used = set(re.findall(r"\brules\.(\w+)", inspect.getsource(exporter.build_files)))
+    assert used and all(callable(getattr(_ManifestRules, n, None)) for n in used), used
+    m = {"tables": {"t": {"action": "data", "omit": ["a"], "auto_omit": ["b"]}},
+         "columns_rules": {"personal_patterns": ["(?i)phone"]}}
+    r = _ManifestRules(m)
+    assert r.table("t", 0) == ("data", "manifest") and r.column("t", "a") == "omit" and r.column("t", "b") == "auto"
+    assert r.personal("mobile_phone") and not r.personal("name")
+    assert not _ManifestRules({"tables": {}}).personal("phone")
+
+
+def test_secret_json_provider(tmp_path):
+    """Until a secret store is chosen the password is read from the settings JSON (2026-12-11)."""
+    import json
+    from hmpdb import config, secrets
+    base = {"db": {"host": "h", "port": 1, "database": "d", "schema": SRC, "user": "u", "expectServer": "s"},
+            "path": "out", "rules": "r.yml"}
+    p = tmp_path / "c.json"
+    p.write_text(json.dumps({**base, "secret": {"provider": "json", "password": "dummy-pw"}}), encoding="utf-8")
+    assert secrets.get_password(config.load(str(p), "export")) == "dummy-pw"
+    p.write_text(json.dumps({**base, "secret": {"provider": "json"}}), encoding="utf-8")
+    with pytest.raises(Stop, match="secret.password"):
+        config.load(str(p), "export")

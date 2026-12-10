@@ -14,6 +14,9 @@ from .util import SqlError, Stop, fmt_mb, iso, now, qn, read_sql, ts
 SP = "hmpdb_sp"
 RETRIES = 5
 DATA_BATCH = 1000
+# Space one import transaction needs, as multiples of the import file size (T9 2026-12-10: data 5.4x, log 9.3x, rounded up)
+DATA_FACTOR = 6
+LOG_FACTOR = 10
 
 
 class InvalidLeft(Exception):
@@ -262,7 +265,8 @@ def _capacity(conn, cfg, m):
             raise
         disk_txt = "확인하지 못함(권한 없음)"
     largest = sorted(per.items(), key=lambda x: -x[1])[:10]
-    return {"size": size, "need": size * 2, "data": agg[0], "log": agg[1], "tempdb": tmp[0], "disk": disk_txt,
+    return {"size": size, "data_need": size * DATA_FACTOR, "log_need": size * LOG_FACTOR,
+            "need": size * (DATA_FACTOR + LOG_FACTOR), "data": agg[0], "log": agg[1], "tempdb": tmp[0], "disk": disk_txt,
             "largest": largest}
 
 
@@ -304,8 +308,8 @@ def _confirm_lines(cfg, ident, m, tgt, exists, cap):
         f"계정 {cfg.user}",
         f"preExport: {pre}",
         f"import 전체용량 {fmt_mb(cap['size'])}으로 target dbms 에 {fmt_mb(cap['need'])}의 용량을 필요로 합니다.",
-        f"  데이터 파일: {_free_txt(cap['data'], cap['size'])}",
-        f"  로그 파일:   {_free_txt(cap['log'], cap['size'])}",
+        f"  데이터 파일: {_free_txt(cap['data'], cap['data_need'])} · 필요 {fmt_mb(cap['data_need'])}(import 파일 크기 × {DATA_FACTOR})",
+        f"  로그 파일:   {_free_txt(cap['log'], cap['log_need'])} · 필요 {fmt_mb(cap['log_need'])}(import 파일 크기 × {LOG_FACTOR})",
         f"  tempdb:      파일 크기 {fmt_mb(cap['tempdb'][0])} · 최대 크기 {tmp_max} (사용량은 볼 수 없음)",
         f"  디스크 빈 공간: {cap['disk']}",
     ]
@@ -382,11 +386,11 @@ class _Import:
             e.context = {"단계": self.stage[0], **({"객체": where} if where else {})}
             raise
 
-    def _hook_error(self, key):
+    def _hook_error(self, key, sql=None):
         if self.hooks is not None and self.hooks.error_after:
             num = self.hooks.error_after(self.stage[0], key)
             if num:
-                raise SqlError(num, f"시험 hook: 문장 결과를 오류 {num} 로 바꿔 돌려줌", key)
+                raise SqlError(num, f"시험 hook: 문장 결과를 오류 {num} 로 바꿔 돌려줌", sql or key)
 
     def _kill(self):
         if self.hooks is not None and self.hooks.kill_at and self.hooks.kill_at(self.stage[0], self.batches):
@@ -409,7 +413,7 @@ class _Import:
                 try:
                     for b in batches:
                         self.c.execute(b)
-                    self._hook_error(key)
+                    self._hook_error(key, batches[-1] if batches else None)
                 except SqlError as e:
                     e.context = {"단계": stage, "파일": key, "객체": label, "시도": attempts[key]}
                     if e.is_permission or e.is_space:
@@ -622,11 +626,13 @@ class _Import:
                     sa, sb = f"SET IDENTITY_INSERT {qn(self.src)}.", f"SET IDENTITY_INSERT {qn(self.tgt)}."
                     lines = [b + ln[len(a):] if ln.startswith(a) else (sb + ln[len(sa):] if ln.startswith(sa) else ln)
                              for ln in lines]
+                batch = None
                 for j in range(0, len(lines), DATA_BATCH):
                     self.batches += 1
                     self._kill()
-                    self.run("\r\n".join(lines[j:j + DATA_BATCH]), f"{n} ({rel})")
-                self._hook_error(rel)
+                    batch = "\r\n".join(lines[j:j + DATA_BATCH])
+                    self.run(batch, f"{n} ({rel})")
+                self._hook_error(rel, batch)
         # (5) restore held values
         self.stage[0] = "⑤ 되돌림"
         for n, tmp in sorted(self.keep_tmp.items()):

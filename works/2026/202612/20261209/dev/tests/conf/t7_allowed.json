@@ -1,1 +1,9 @@
-{"allowed": []}
+{"allowed": [
+  "ai_column_value.values_json",
+  "dept.dept_code", "dept.dept_id",
+  "domain_extension_data.entity_id",
+  "hmp_user.login_id", "hmp_user.user_id",
+  "org_unit.org_unit_id", "org_unit.unit_code",
+  "test_dataset.row_values", "test_step.input",
+  "user_role.dept_id", "user_role.org_id", "user_role.user_id"
+]}

@@ -3,7 +3,7 @@
     "host": "192.168.1.170", "port": 1434, "database": "ERP", "schema": "HMP",
     "user": "hmp", "expectServer": "sql-h"
   },
-  "secret": { "provider": "env", "ref": "HMPDB_PW_1434" },
+  "secret": { "provider": "json", "password": "<비밀번호>" },
   "path": "D:\\backup\\hmp-schema\\sqlh-1434-ERP\\HMP",
   "rules": "HMP.rules.yml"
 }

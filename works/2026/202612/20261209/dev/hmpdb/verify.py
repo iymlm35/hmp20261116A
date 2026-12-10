@@ -1,6 +1,7 @@
 """V2: compare the target with the manifest (plan 6-3). Used inside the import transaction and by
 the `verify` command. Rule differences (what the rules actually kept in the target) are counted apart."""
 import os
+import re
 
 from . import catalog as catalog_mod
 from . import ddl, secrets
@@ -16,6 +17,7 @@ class _ManifestRules:
 
     def __init__(self, manifest):
         self.m = manifest
+        self.personal_re = [re.compile(x) for x in (manifest.get("columns_rules") or {}).get("personal_patterns", [])]
 
     def table(self, name, rows):
         t = self.m["tables"].get(name)
@@ -30,6 +32,9 @@ class _ManifestRules:
         if col in t.get("auto_omit", []):
             return "auto"
         return "keep"
+
+    def personal(self, col):
+        return any(r.search(col) for r in self.personal_re)
 
 
 def renamed_catalog(tcat, tgt, src):

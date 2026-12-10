@@ -11,13 +11,21 @@ import sys
 
 import pytest
 
-from conftest import DEV, RUN, WRITTEN, cli, conf, copy_export, fingerprint, fp_diff, load, need_env, write_conf, answers
-from hmpdb import exporter, importer
+from conftest import DEV, RUN, WRITTEN, cli, conf, copy_export, fingerprint, fp_diff, load, need_env, rules_text, write_conf, answers
+from hmpdb import importer, verify
 from hmpdb.hooks import Hooks
-from hmpdb.util import qn, read_json, read_sql, write_json, write_sql
+from hmpdb.util import Stop, qn, read_json, read_sql, sha256_file, write_json, write_sql
 
 SRC_EXPORT = os.path.join(RUN, "src_export")
 TGT_BEFORE = os.path.join(RUN, "tgt_before")
+SCRATCH = ("t4", "t18", "t20_export", "tgt_after_fail")  # copies with data (personal columns): removed at the end
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _cleanup_run():
+    yield
+    for d in SCRATCH:
+        shutil.rmtree(os.path.join(RUN, d), ignore_errors=True)
 
 
 @pytest.fixture(scope="module")
@@ -26,6 +34,8 @@ def tgt():
     assert os.path.isfile(os.path.join(SRC_EXPORT, "manifest.json"))
     assert os.path.isfile(os.path.join(TGT_BEFORE, "manifest.json"))
     cfg = load("import_tgt.json", "import")
+    mk = importer.marker_path(cfg)
+    assert not os.path.exists(mk), f"진행 중 표지 파일이 있음({mk}) — 다른 import 가 돌고 있지 않은지 확인하고 지운 뒤 실행"
     fp = fingerprint(cfg)
     return {"cfg": cfg, "fp": fp}
 
@@ -99,7 +109,8 @@ def test_t5_v2_mismatch(tgt):
 
     r = importer.run(_cfg(), hooks=Hooks(before_v2=touch), ask=_yes(tgt["cfg"]))
     md = _rolled_back(r)
-    assert "V2 불일치" in md and n in md, md[-3000:]
+    mm = [x["불일치"] for x in _js(r)["mismatch"]]
+    assert "V2 불일치" in md and any(x.startswith(f"표 건수·체크섬 다름: {n} (") for x in mm), mm
     _same(tgt)
 
 
@@ -122,18 +133,23 @@ def test_t5_killed(tgt):
     marker = importer.marker_path(cfg)
     assert not os.path.exists(marker)
     env = dict(os.environ, PYTHONIOENCODING="utf-8")
-    p = subprocess.run([sys.executable, "-c", KILL_CHILD, DEV, conf("import_tgt.json")], env=env, cwd=RUN,
-                       stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=3600)
-    out = p.stdout.decode("utf-8", "replace")
-    assert p.returncode == 9 and "NOT KILLED" not in out, out[-2000:]
-    assert os.path.exists(marker), "진행 중 표지 파일이 남아야 함"
-    info = json.load(open(marker, encoding="utf-8"))
-    assert info["path"] == cfg.path and cfg.database in info["target"] and info["started"]
-    _same(tgt)  # the server rolled the transaction back when the connection dropped
-    # next run tells about it (and stops at the DB name question: no stdin)
-    code, out = cli(["import", "--config", conf("import_tgt.json")])
-    assert "끝나지 않은 import" in out and cfg.path in out and info["started"] in out, out
-    assert code == 2 and not os.path.exists(marker)
+    try:
+        p = subprocess.run([sys.executable, "-c", KILL_CHILD, DEV, conf("import_tgt.json")], env=env, cwd=RUN,
+                           stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=3600)
+        out = p.stdout.decode("utf-8", "replace")
+        assert p.returncode == 9 and "NOT KILLED" not in out, out[-2000:]
+        assert os.path.exists(marker), "진행 중 표지 파일이 남아야 함"
+        info = json.load(open(marker, encoding="utf-8"))
+        assert info["path"] == cfg.path and cfg.database in info["target"] and info["started"]
+        _same(tgt)  # the server rolled the transaction back when the connection dropped
+        # next run tells about it (and stops at the DB name question: no stdin)
+        code, out = cli(["import", "--config", conf("import_tgt.json")])
+        assert ("끝나지 않은 import" in out and info["target"] in out and cfg.path in out
+                and info["started"] in out), out
+        assert code == 2 and not os.path.exists(marker)
+    finally:
+        if os.path.exists(marker):
+            os.remove(marker)
 
 
 # ---- T16 (1): confirmation answered n / empty / no stdin ---------------------------
@@ -146,11 +162,14 @@ def test_t16_no_confirm(tgt, stdin, expect):
                     stdin=None if stdin is None else stdin.format(db=cfg.database))
     assert code == 2 and expect in out, out
     if stdin is not None:  # the confirmation message was shown before BEGIN
-        src = read_json(os.path.join(cfg.path, "manifest.json"))["source"]
-        for s in (src["server"], src["database"], src["schema"], cfg.path, f"{cfg.host}:{cfg.port}", cfg.database,
-                  "import 전체용량", "진행하시겠습니까"):
+        man = read_json(os.path.join(cfg.path, "manifest.json"))
+        src = man["source"]
+        for s in (src["server"], src["database"], src["schema"], man["exported_at"], man["tool"]["pc"], cfg.path,
+                  f"{cfg.host}:{cfg.port}", cfg.expect_server, cfg.database, f"스키마 {cfg.schema}(",
+                  "import 전체용량", "  데이터 파일: 빈 공간", "  로그 파일:   빈 공간", "최대 크기까지 늘 수 있는 양",
+                  "늘어나야 할 양", "(import 파일 크기 × ", "  디스크 빈 공간: ", "진행하시겠습니까"):
             assert str(s) in out, (s, out)
-        assert "디스크 빈 공간" in out
+            assert out.index(str(s)) <= out.index("진행하시겠습니까"), s  # shown before the question
     assert "BEGIN" not in out and not os.path.exists(marker)
     _same(tgt)
 
@@ -166,11 +185,16 @@ def test_t16_t17_error_in_schema_stage(tgt, num, label):
             return num
         return None
 
-    r = importer.run(_cfg(), hooks=Hooks(error_after=err), ask=_yes(tgt["cfg"]))
+    screen = []
+    r = importer.run(_cfg(), hooks=Hooks(error_after=err), ask=_yes(tgt["cfg"]), out=screen.append)
     md = _rolled_back(r)
+    scr = "\n".join(screen)
     e = _js(r)["errors"][0]
     assert e["kind"] == label and e["number"] == num and e["파일"] == hit[0] and e["시도"] == 1, e
-    assert f"[{label}] 오류 {num}" in md
+    assert e["message"] and e["객체"] and e["statement"].strip() and e["statement"] != hit[0], e
+    for s in (f"[{label}] 오류 {num}: {e['message']}", f"  파일: {hit[0]}", f"  객체: {e['객체']}", "  시도: 1",
+              "  문장: ", "  위치: ③ schema"):
+        assert s in scr and s in md, (s, scr[-2000:])
     _same(tgt)
 
 
@@ -192,16 +216,15 @@ def test_t18_invalid_view(tgt):
     md = _rolled_back(r)
     bad = _js(r)["invalid_failed"]
     assert len(bad) == 1, bad
-    assert bad[0]["파일"] == rel and bad[0]["시도 횟수"] == 6 and bad[0]["오류 번호"] == 208, bad
+    assert (bad[0]["객체"] == f"view {name}" and bad[0]["파일"] == rel and bad[0]["시도 횟수"] == 6
+            and bad[0]["오류 번호"] == 208 and bad[0]["메시지"]), bad
+    assert f"view {name}" in md
     _same(tgt)
 
 
 # ---- T20 / T21 (2): NOT NULL sensitive columns -------------------------------------
 def _t20_rules():
-    ex = os.path.join(DEV, "examples")
-    src = open(os.path.join(ex, "HMP.rules.yml"), encoding="utf-8").read()
-    src = src.replace("types_file: HMP.table_types.csv",
-                      "types_file: " + json.dumps(os.path.join(ex, "HMP.table_types.csv")))
+    src = rules_text()
     # back to data: drop the table_action block (the three tables then follow types_file)
     src, k = re.subn(r"(?m)^  table_action:\n(?:    \S.*\n)+", "", src)
     assert k == 1, "table_action 블록을 찾지 못함"
@@ -233,7 +256,7 @@ def test_t20_export_warns(t20_export):
     for (t, c) in (("datasource", "db_password"), ("password_history", "password_hash"), ("external_api_key", "api_key")):
         assert m["tables"][t]["action"] == "data"
         assert nn.get((t, c), 0) > 0, (t, c, nn)
-    assert "515" in text
+        assert f"경고: {t}.{c} ({nn[(t, c)]}행) — 이대로 import 하면 ④ 가 오류 515 로 실패" in text, (t, c, text[-3000:])
 
 
 def test_t20_import_fails_515(tgt, t20_export):
@@ -249,18 +272,31 @@ def test_t21_preexport_fails(tgt, t20_export):
     _, _, out = t20_export
     cfg = _cfg(out, pre=True)
     before = set(os.listdir(cfg.pre_export)) if os.path.isdir(cfg.pre_export) else set()
+    old_hash = {d: sha256_file(os.path.join(cfg.pre_export, d, "manifest.json")) for d in before}
     r = importer.run(cfg, hooks=Hooks(), ask=_yes(tgt["cfg"]))
-    md = _md(r)
-    assert r["code"] == 2 and "preExport 실패" in md, md[-3000:]
-    assert "④ data" not in md and "BEGIN" not in md
-    assert not os.path.exists(importer.marker_path(cfg))
     new = sorted(set(os.listdir(cfg.pre_export)) - before)
-    assert len(new) == 1 and new[0].startswith(f"{cfg.database}_{cfg.schema}_"), new
-    pm = read_json(os.path.join(cfg.pre_export, new[0], "manifest.json"))
-    assert pm["status"] == "failed"
-    for old in before:  # earlier pre folders are untouched
-        assert os.path.isfile(os.path.join(cfg.pre_export, old, "manifest.json"))
-    _same(tgt)
+    try:
+        md = _md(r)
+        assert r["code"] == 2 and "preExport 실패" in md, md[-3000:]
+        assert "④ data" not in md and "BEGIN" not in md
+        assert not os.path.exists(importer.marker_path(cfg))
+        assert len(new) == 1 and new[0].startswith(f"{cfg.database}_{cfg.schema}_"), new
+        folder = os.path.join(cfg.pre_export, new[0])
+        assert folder in md
+        pm = read_json(os.path.join(folder, "manifest.json"))
+        assert pm["status"] == "failed" and pm["v1"]["result"] != "실패", (pm["status"], pm["v1"]["result"])
+        assert pm["failure"]["reason"] == "preExport 실패(NOT NULL 민감 칸)", pm.get("failure")
+        got = {(x["table"], x["column"]): x["rows"] for x in pm["failure"]["items"]}
+        assert {("datasource", "db_password"), ("external_api_key", "api_key")} <= set(got), got
+        assert all(v > 0 for v in got.values()) and "password_history" not in {t for t, _ in got}, got
+        with pytest.raises(Stop):  # a failed P is refused
+            verify.load_folder(folder)
+        for d, h in old_hash.items():  # earlier pre folders are untouched
+            assert sha256_file(os.path.join(cfg.pre_export, d, "manifest.json")) == h, d
+        _same(tgt)
+    finally:
+        for d in new:
+            shutil.rmtree(os.path.join(cfg.pre_export, d), ignore_errors=True)
 
 
 # ---- last: the target is byte-for-byte as before ------------------------------------
