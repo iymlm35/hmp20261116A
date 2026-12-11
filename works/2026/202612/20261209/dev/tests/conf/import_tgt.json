@@ -3,7 +3,7 @@
     "host": "192.168.1.21", "port": 23302, "database": "ERPH202611B", "schema": "HMP",
     "user": "hmp", "expectServer": "VPC033\\MSSQL2022DEV"
   },
-  "secret": { "provider": "env", "ref": "HMPDB_PW_TGT" },
+  "secret": {"provider": "json", "password": "hmplus12!@"},
   "path": "../../_run/src_export",
   "reportPath": "../../_run/reports",
   "import": {

@@ -7,7 +7,7 @@ import shutil
 
 import pytest
 
-from conftest import RUN, WRITTEN, cli, conf, load, need_env, rules_text, write_conf
+from conftest import RUN, WRITTEN, cli, conf, load, need_secret, rules_text, write_conf
 from hmpdb import exporter, verify
 from hmpdb.conn import Conn
 from hmpdb.hooks import Hooks
@@ -20,7 +20,7 @@ SRC_EXPORT = os.path.join(RUN, "src_export")
 
 @pytest.fixture(scope="module", autouse=True)
 def _env():
-    need_env()
+    need_secret()
     assert os.path.isfile(os.path.join(SRC_EXPORT, "manifest.json")), "먼저 원본 export(_run/src_export)가 있어야 함"
 
 

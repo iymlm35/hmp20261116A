@@ -1,16 +1,17 @@
 # MSSQL 스키마 스크립트 백업·형상관리 도구(hmpdb) — 결과 보고서
 
-- 작성일: 2026-12-10(12/11 보탬: §5 #5 · §6-1 비밀값 누출)
+- 작성일: 2026-12-10(12/11 보탬: §5 #5 · §6-1 비밀값 누출 · 시험 설정 `json`)
 - 근거 문서: [HMP_스키마_동기화_계획서.md](HMP_스키마_동기화_계획서.md)(판 6) · 진행 기록 [dev/TODO.md](dev/TODO.md) · 사용 설명 [dev/README.md](dev/README.md)
 - 대상: source `192.168.1.170:1434` / `ERP`(읽기 전용) · target `192.168.1.21:23302` / `ERPH202611B`(12/10 `ERPH202611A` 에서 바꿈) · 스키마 `HMP` · 계정 `hmp`
 
 ## 1. 요약
 
 - 계획서 판 6 의 도구를 `dev` 폴더에 만들었다. 명령은 export · import · verify 세 가지다. 구성은 Python 3.14 + pymssql + PyYAML 이고, 소스 17개 파일 3,189줄이다.
-- 계획서 §9-1 시험을 모두 통과했다. 단위 12개, DB 시험 32개다.
+- 계획서 §9-1 시험을 모두 통과했다. 단위 13개(12/11 `test_secret_json_provider` 추가), DB 시험 32개다.
   - 마지막 코드로 전체를 다시 돌렸다(12/10 17:14~17:41 · 27분): 37개 통과(단위 12 · test_10 11 · test_20 14). test_30 7개는 `HMPDB_T2_COMMIT` 이 없어 건너뛰었다. COMMIT 이 다시 일어나지 않게 막는 실행 조건이 동작한 것이다.
   - 실행이 시작되고 6초 뒤에 `importer.py` 주석 한 줄(로그 배수 9.4 → 9.3)을 고쳤다. 동작은 바뀌지 않았다. 그래서 test_20 안에서 함수를 직접 부른 시험은 그 주석만 다른 판으로 돌았다.
   - 그 뒤(12/11) T7 을 고치고 허용 목록을 정해 단위 12 · test_10 11 을 다시 돌렸다. 모두 통과했다. test_20 · test_30 과 도구 소스는 그 뒤로 바뀌지 않았다.
+  - 시험 설정을 `json` 공급자로 바꾼 뒤(12/11 · §6) 환경변수 없이 기준 export 2개를 다시 만들고 단위 13(`test_secret_json_provider` 추가) · test_10 11 · test_20 14 를 다시 돌렸다. 모두 통과했다(test_20 은 28분 · 끝에 대상이 기준 export 와 같음). test_30 은 대상을 다시 바꾸므로 돌리지 않았다.
   - 대상에 쓰지 않는 시험(test_10): 11개. 원본을 읽거나, 대상에 접속한 뒤 쓰기 전에 멈춘다.
   - import 실패 경로(test_20): 14개.
     - 8개는 BEGIN 뒤 실패해 ROLLBACK 했다. 그중 T5 ② 는 프로세스를 죽여 서버가 되돌렸다.
@@ -67,7 +68,7 @@ python -m hmpdb verify --config import.json [--path 폴더] [--target-schema 스
 
 | 시험 | 내용 | 결과 |
 |---|---|---|
-| 단위 12 | 스키마 이름 바꾸기 · SELECT 전용 검사 · 리터럴 · 지원 안 하는 형식 · GO 분할·모듈 파일 · 확장 속성 · 규칙 순서·hash 멈춤·개인정보 표시 · V2 규칙 클래스 | 12/12 통과 |
+| 단위 13 | 스키마 이름 바꾸기 · SELECT 전용 검사 · 리터럴 · 지원 안 하는 형식 · GO 분할·모듈 파일 · 확장 속성 · 규칙 순서·hash 멈춤·개인정보 표시 · V2 규칙 클래스 · `json` 비밀 공급자 | 13/13 통과(12/11) |
 | T6 | 1433→1434 오기 · `allowWrite` 없음 · 원본 연결 UPDATE·DELETE | 모두 쓰기 전에 거부 · 원본에 보낸 문장 0 |
 | T19 ①~⑤ | ① 모르는 키 ② `expectServer` 없음 ③ 다른 현재 폴더의 상대 경로 ④ PK 없는 표 `keepRows` ⑤ `columns.hash` | 모두 기준대로 멈춤·풀림 |
 | T15 | 의존 순서(`v_code` 가 `fn_code` 뒤) | 통과 |
@@ -158,24 +159,6 @@ dry-run(R-4 2차, hook 있음 → ROLLBACK)의 단계별 시간은 아래와 같
 - test_20 은 확인된 지적 19건을 반영했다. 예: 확인 메시지 항목 · 실패 원인 · 대상 표시 · 사본 정리.
 - test_30 은 확인된 지적 5건을 반영했다. 예: 그대로 둔 표의 IDENTITY · 확장 속성 범위 · 정의 비교 · P 파일 검사.
 
-## 6-1. export 파일 안의 비밀값 (12/11)
-
-정리하기 전에 비밀번호가 어디에 남았는지 검사했다. 값은 출력하지 않고, 들어 있는지만 봤다.
-- 문서 · 메모리 · 소스 · 임시 파일에는 없었다.
-- export 데이터 파일 6개에 있었다. 1434 export · 대상 export · preExport 의 `data/ai_column_value.sql` 이다.
-
-원인은 원본 데이터다. 1434 `HMP.ai_column_value`(AI 칸 분석 데이터)는 칸마다 값 표본을 `values_json` 에 담는다. 그런데 비밀값 칸도 분석해서, 그 실제 값이 여기에 들어 있다. 도구는 비밀값 칸 자체는 규칙대로 omit 하지만, 다른 표에 복사된 값은 거르지 못한다.
-
-고친 T7 이 찾은 것(건수 = 값이 들어 있는 리터럴 수):
-- `ai_column_value.values_json` 에 든 비밀값 칸: `datasource.db_password` 1 · `hmp_user.password_hash` 20 · `password_history.password_hash` 13 · `msg_channel.api_key` 2 · `test_run.run_token` 22 · `test_created_row.token` 72 · `external_api_key.api_key_id` 36
-- 비밀값이 아니라 값이 같은 칸: 이름 패턴으로 자동 omit 된 `external_api_key.api_key_id`·`test_created_row.token` 의 값이 사용자 ID · 부서·조직 코드 · 시험 데이터 칸 12개에 있다.
-
-사용자 결정(12/11):
-- `ai_column_value` 는 지금처럼 `data` 로 export 한다(「그대로 둠(허용 목록에 추가)」). `values_json` 을 T7 허용 목록에 넣었다.
-- 그래서 **export 폴더와 preExport 폴더에는 DB 비밀번호 · 비밀번호 해시 · API 키가 평문으로 들어 있다.** 폴더 접근 제한은 계획서 §3-3 대로 실행 담당자가 한다.
-- ID · 코드 · 시험 데이터 칸 12개도 허용 목록에 넣었다(「허용 목록에 넣음」). 허용 목록은 `tests/conf/t7_allowed.json` 이다.
-- 참고: 원본의 이 행을 지우거나, AI 분석이 비밀값 칸을 표본으로 담지 않게 하는 것은 도구 밖의 일이다. 1434 는 이 도구에 읽기 전용이다.
-
 ## 6. 시험하지 않은 것과 한계
 
 계획서 §9-1 「시험하지 않음」(사용자 선택 3번 — 시험 스키마 없음 · COMMIT 은 1회):
@@ -193,8 +176,26 @@ dry-run(R-4 2차, hook 있음 → ROLLBACK)의 단계별 시간은 아래와 같
 그 밖의 한계:
 - 용량 배수(6·10)는 T2 한 번의 실측이다. 표 구성이 크게 다른 스키마나, 그대로 두는 표가 적은 import 에서는 다를 수 있다.
 - SQL Server 2022(판 16)만 지원한다. 판·정렬이 다르면 멈추도록 만들었다(결정 12 · 시험하지 않음).
-- 비밀번호는 비밀 저장소(1Password · Proton Pass · Vaultwarden 등)가 확정될 때까지 설정 JSON 의 `secret.password`(`json` 공급자)로 받는다(12/11 사용자 · 결정 10 · 저장소는 미정). 설정 파일이 새면 비밀번호도 새므로 README 대로 export 폴더 밖에 두고 그 사용자만 읽게 한다. `env`·`prompt` 도 쓸 수 있다. 시험 설정(`tests/conf`)은 비밀번호를 파일에 남기지 않으려고 `env` 를 쓴다.
+- 비밀번호는 비밀 저장소(1Password · Proton Pass · Vaultwarden 등)가 확정될 때까지 설정 JSON 의 `secret.password`(`json` 공급자)로 받는다(12/11 사용자 · 결정 10 · 저장소는 미정). 설정 파일이 새면 비밀번호도 새므로 README 대로 export 폴더 밖에 두고 그 사용자만 읽게 한다. `env`·`prompt` 도 쓸 수 있다. 시험 설정(`tests/conf`)도 `json` 을 쓴다(12/11 사용자). 그래서 `tests/conf` 는 시험하는 사용자만 읽고 쓰게 권한을 막았고, 시험이 거기에 만드는 변형 설정은 시험이 끝나면 지운다.
 - import 시간(약 24분) 동안 대상 스키마의 표가 잠긴다. 그 DB 를 쓰는 앱을 멈추는 일은 실행 담당자가 한다.
+
+## 6-1. export 파일 안의 비밀값 (12/11)
+
+정리하기 전에 비밀번호가 어디에 남았는지 검사했다. 값은 출력하지 않고, 들어 있는지만 봤다.
+- 문서 · 메모리 · 소스 · 임시 파일에는 없었다(시험 설정을 `json` 으로 바꾸기 전 검사). 바꾼 뒤에는 사용자 지시대로 `tests/conf` 의 시험 설정 3개(export_src · export_tgt · import_tgt)에 있다(§6 · 시험하는 사용자만 읽고 쓰게 막음). 도구 밖의 erp-h `datasource.yml` 기본값과 Claude Code 대화 기록에도 원래부터 있다(손대지 않음).
+- export 데이터 파일 6개에 있었다. 1434 export · 대상 export · preExport 의 `data/ai_column_value.sql` 이다.
+
+원인은 원본 데이터다. 1434 `HMP.ai_column_value`(AI 칸 분석 데이터)는 칸마다 값 표본을 `values_json` 에 담는다. 그런데 비밀값 칸도 분석해서, 그 실제 값이 여기에 들어 있다. 도구는 비밀값 칸 자체는 규칙대로 omit 하지만, 다른 표에 복사된 값은 거르지 못한다.
+
+고친 T7 이 찾은 것(건수 = 값이 들어 있는 리터럴 수):
+- `ai_column_value.values_json` 에 든 비밀값 칸: `datasource.db_password` 1 · `hmp_user.password_hash` 20 · `password_history.password_hash` 13 · `msg_channel.api_key` 2 · `test_run.run_token` 22 · `test_created_row.token` 72 · `external_api_key.api_key_id` 36
+- 비밀값이 아니라 값이 같은 칸: 이름 패턴으로 자동 omit 된 `external_api_key.api_key_id`·`test_created_row.token` 의 값이 사용자 ID · 부서·조직 코드 · 시험 데이터 칸 12개에 있다.
+
+사용자 결정(12/11):
+- `ai_column_value` 는 지금처럼 `data` 로 export 한다(「그대로 둠(허용 목록에 추가)」). `values_json` 을 T7 허용 목록에 넣었다.
+- 그래서 **export 폴더와 preExport 폴더에는 DB 비밀번호 · 비밀번호 해시 · API 키가 평문으로 들어 있다.** 폴더 접근 제한은 계획서 §3-3 대로 실행 담당자가 한다.
+- ID · 코드 · 시험 데이터 칸 12개도 허용 목록에 넣었다(「허용 목록에 넣음」). 허용 목록은 `tests/conf/t7_allowed.json` 이다.
+- 참고: 원본의 이 행을 지우거나, AI 분석이 비밀값 칸을 표본으로 담지 않게 하는 것은 도구 밖의 일이다. 1434 는 이 도구에 읽기 전용이다.
 
 ## 7. 정리
 
@@ -202,5 +203,6 @@ dry-run(R-4 2차, hook 있음 → ROLLBACK)의 단계별 시간은 아래와 같
 - 시험이 만든 변형 설정·규칙 파일은 시험이 끝나며 스스로 지웠다. `tests/conf` 에는 설정 3개와 T7 허용 목록만 남았다.
 - 임시 스크립트 · 로그 · 비밀번호 실행기를 지웠다. 비밀번호는 문서·로그·보고서 어디에도 쓰지 않았다.
 - 진행 중 표지 파일과 남은 프로세스는 없다.
-- T2 뒤 다시 돌린 test_20 은 기준(`_run/tgt_before`)을 T2 뒤 대상으로 다시 만든 다음 돌렸다. 대상이 원본과 같아져 ① 보관이 구조 다른 표를 복사하지 않으므로 처음보다 빨랐다. 처음 test_10+test_20 은 2시간 6분(T5 ① 2,380초 · T18 1,840초)이었고, 마지막 전체는 27분(T5 ① 458초 · T18 430초 · test_20 나머지 각 100초 아래)이었다.
+- 12/11 `json` 전환 뒤 다시 돌린 시험의 `_run` · 캐시 · 임시 스크립트도 지웠다. 시험이 `tests/conf` 에 만든 변형 설정은 남지 않았다.
+- T2 뒤 다시 돌린 test_20 은 기준(`_run/tgt_before`)을 T2 뒤 대상으로 다시 만든 다음 돌렸다. 대상이 원본과 같아져 ① 보관이 구조 다른 표를 복사하지 않으므로 처음보다 빨랐다. 처음 test_10+test_20 은 2시간 6분(T5 ① 2,380초 · T18 1,840초)이었고, 12/10 마지막 전체는 27분(T5 ① 458초 · T18 430초 · test_20 나머지 각 100초 아래)이었다. 12/11 시험 설정을 `json` 으로 바꾼 뒤 다시 돌린 test_20 전체는 28분이었다(§1).
 - `ERPH202611B` 의 `HMP` 는 T2 로 import 한 상태 그대로 둔다. 시험 대상이었고, 계획서가 정한 COMMIT 1회의 결과다. `ERPH202611A` 에는 12/10 재개 뒤 아무것도 쓰지 않았다.

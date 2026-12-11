@@ -12,7 +12,7 @@ import time
 
 import pytest
 
-from conftest import RUN, cli, conf, load, need_env, write_conf
+from conftest import RUN, cli, conf, load, need_secret, write_conf
 from hmpdb import secrets
 from hmpdb.conn import Conn
 from hmpdb.util import qn, read_json, read_sql
@@ -159,7 +159,7 @@ def _owner(rel):
 
 @pytest.fixture(scope="module")
 def t2():
-    need_env()
+    need_secret()
     cfg = load("import_tgt.json", "import")
     if os.environ.get("HMPDB_T2_COMMIT") != cfg.database:
         pytest.skip(f"T2 는 대상을 바꾸는 COMMIT — HMPDB_T2_COMMIT={cfg.database} 일 때만 실행")

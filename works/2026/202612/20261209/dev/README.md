@@ -38,10 +38,10 @@ pip install pymssql PyYAML
 비밀번호는 비밀 저장소(1Password · Proton Pass · Vaultwarden 등)가 정해질 때까지 설정 JSON 에 적습니다(`"secret": { "provider": "json", "password": "…" }`). 도구는 비밀번호를 보고서·화면·manifest 에 쓰지 않습니다. 설정 파일이 새면 비밀번호도 새므로 아래를 지키세요.
 
 - 설정 파일은 export 폴더·preExport 폴더 밖에 둡니다.
-- 설정 파일은 실행하는 Windows 사용자만 읽게 합니다. 상속 권한을 끊고 자기 계정에만 읽기·쓰기를 줍니다(명령 프롬프트 · PowerShell 에서는 `%USERNAME%` 대신 `$env:USERNAME`).
+- 설정 파일은 실행하는 Windows 사용자만 읽게 합니다. 상속 권한을 끊고 자기 계정에만 모든 권한(`F`)을 줍니다. `(R,W)` 만 주면 다 쓴 뒤 그 파일을 지울 수 없습니다. 아래는 명령 프롬프트(cmd) 용이고, PowerShell 에서는 `"%USERNAME%:F"` 대신 `"${env:USERNAME}:F"` 로 씁니다(`"$env:USERNAME:F"` 로 쓰면 계정 이름이 빠져 icacls 가 실패합니다).
 
   ```
-  icacls import.json /inheritance:r /grant:r "%USERNAME%:(R,W)"
+  icacls import.json /inheritance:r /grant:r "%USERNAME%:F"
   ```
 
 - 설정 파일을 메일·메신저·저장소로 넘기지 않습니다. 넘길 때는 `secret.password` 를 지운 사본을 넘깁니다.
@@ -115,7 +115,7 @@ python -m pytest tests/test_20_failures.py     # 대상 import 실패 경로(모
 python -m pytest tests/test_30_commit.py -s    # 실제 import(COMMIT) · T21 ① · T9 측정
 ```
 
-- DB 시험은 `tests/conf/*.json` 의 접속 정보와 스키마 이름을 쓰고, 비밀번호는 그 설정이 가리키는 환경변수(`HMPDB_PW_SRC` · `HMPDB_PW_TGT`)에서 읽습니다.
+- DB 시험은 `tests/conf/*.json` 의 접속 정보 · 스키마 이름 · 비밀번호(`json` 공급자 `secret.password`)를 씁니다. 실제 비밀번호가 들어 있으므로 `tests/conf` 폴더는 시험하는 사용자만 읽고 쓰게 두고(명령 프롬프트 기준 `icacls tests\conf /inheritance:r /grant:r "%USERNAME%:(OI)(CI)F"` · 폴더 안 파일은 `icacls tests\conf\*.json /inheritance:r /grant:r "%USERNAME%:F"`), 이 폴더를 다른 사람에게 넘기거나 공유 폴더에 두지 마세요. 시험이 이 폴더에 만드는 변형 설정(비밀번호 포함)은 시험이 끝나면 지웁니다.
 - 시험 hook 은 시험 코드만 넘기며, hook 을 받은 import 는 COMMIT 하지 않습니다.
 - `test_30_commit.py` 는 대상 스키마를 실제로 바꿉니다. 환경변수 `HMPDB_T2_COMMIT` 에 `tests/conf/import_tgt.json` 의 대상 DB 이름을 넣었을 때만 돌고, 아니면 건너뜁니다.
 - 시험은 `_run/`(export 사본 · preExport · 보고서)에 씁니다. 개인정보 칸이 들어 있으니 시험이 끝나면 `_run/` 을 지우세요.

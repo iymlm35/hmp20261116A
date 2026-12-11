@@ -158,7 +158,8 @@
       - 앱이 다른 PC 두 곳(192.168.1.23 · 192.168.1.151)에서 돌아 멈출 수 없음 → 사용자 「중단하고 192.168.1.21:23302;databaseName=ERPH202611A 와 hmp 계정을 대치할 것을 준비완료되면 재개 한다」. 시험 대상(§8-2 · §9-1 의 23302 / `ERPH202611A` / hmp 계정)은 대신할 DB·계정이 정해지면 바꾼다. 그때까지 대상에 쓰는 시험(T2 · T4 · T5 · T16 · T17 ① · T18 · T20 · T21)은 멈춘다.
       - 「192.168.1.21:23302;databaseName=ERPH202611A 를 대신하는 192.168.1.21:23302;databaseName=ERPH202611B 를 준비하였다」(12/10) → 시험·개발 대상을 23302 / `ERPH202611B` 의 `HMP`(hmp 계정 그대로)로 바꿨다(§2 · §8-2 · §9-1 · 결정 7). 확인: 서버 `VPC033\MSSQL2022DEV` · 판 16 · 정렬·호환성 160 이 예전 대상과 같음 · `HMP` 표 894 · 60초 동안 행 수가 바뀐 표 0(쓰는 앱 없음) · hmp 가 `HMP` 스키마 ALTER·CONTROL·SELECT·INSERT·UPDATE·DELETE 와 CREATE TABLE·VIEW·PROCEDURE·FUNCTION·TYPE 권한을 가짐. 12/09 실측 표(§1-1 · §5-3)는 `ERPH202611A` 를 잰 기록이라 그대로 둔다.
       - T2 시험 코드 교차 검토(12/10)에서 T2 기대 결과의 「IDENTITY 다음 값 ≥ 원본」이 §6-1 ⑧(다시 만든 표만 IDENTITY 를 맞춤)·§6-3 보다 넓게 적혀 있음을 확인 → T2 줄을 「다시 만든 표의 IDENTITY」로 맞추고, 그대로 둔 `structure_only` 표의 IDENTITY 는 import 전 그대로임을 적었다(동작 변경 없음).
-      - 「비밀 저장소은 아직 미정이다」 · 「비밀 저장소의 확정될 때까지 json 을 이용한다」(12/11) → 결정 10 에 적고, §5-1 에 「확정 전까지 `json`」 줄 · §11 대응을 「`env` 권장」에서 파일 위치·권한·넘길 때 비밀번호 지운 사본으로 바꿈. README(설정 키 · 파일 권한 `icacls` 안내 — §5-1 이 정한 「README 에 방법 안내」) · 예시 설정 2개(`json` · `<비밀번호>` 자리) · 단위 시험 `test_secret_json_provider`(13/13). 시험 설정(`tests/conf`)은 실제 비밀번호를 파일에 남기지 않으려고 `env` 그대로 둠.
+      - 「비밀 저장소은 아직 미정이다」 · 「비밀 저장소의 확정될 때까지 json 을 이용한다」(12/11) → 결정 10 에 적고, §5-1 에 「확정 전까지 `json`」 줄 · §11 대응을 「`env` 권장」에서 파일 위치·권한·넘길 때 비밀번호 지운 사본으로 바꿈. README(설정 키 · 파일 권한 `icacls` 안내 — §5-1 이 정한 「README 에 방법 안내」) · 예시 설정 2개(`json` · `<비밀번호>` 자리) · 단위 시험 `test_secret_json_provider`(13/13).
+      - 「시험용 설정도 json 방식을 사용」(12/11) → 시험 설정(`tests/conf`)도 `json` 공급자로 바꾸고 `tests/conf` 폴더·파일을 시험하는 사용자만 읽고 쓰게 함(README 시험 절). 환경변수 없이 기준 export 2개 · 단위·test_10·test_20 다시 통과.
       - 결과 보고서를 쓰며 비밀번호 누출을 검사하다 찾음(12/11): 1434 `HMP.ai_column_value`(AI 칸 분석 데이터)의 `values_json` 에 비밀값 칸의 실제 값이 들어 있다(`datasource.db_password` · `hmp_user.password_hash` · `password_history.password_hash` · `msg_channel.api_key` · 토큰 등). 이 표가 `data` 라 export 파일에 그대로 실린다. T7 은 `data` 표의 omit 값만, 리터럴 전체가 같을 때만 찾아서 놓쳤다 → T7 을 `structure_only` 표의 omit 값과 JSON 안의 문자열까지 보게 고쳤다. 사용자 결정(12/11): **「그대로 둠(허용 목록에 추가)」** — `ai_column_value` 는 지금처럼 `data` 로 export 하고 `ai_column_value.values_json` 을 T7 허용 목록에 넣는다. 그래서 export 폴더(와 preExport 폴더)에는 DB 비밀번호·비밀번호 해시·API 키가 평문으로 들어 있다. 접근 제한은 §3-3 대로 실행 담당자가 한다. 이름 패턴으로 자동 omit 된 `external_api_key.api_key_id`·`test_created_row.token` 과 값이 같은 ID·코드·시험 데이터 칸 12개도 허용 목록에 넣었다(사용자 「허용 목록에 넣음」).
       - 시험 구현에 맞춰 시험 옵션 ④ · T5 ① 을 「행 하나를 지움」으로, 「시험하지 않음」의 「행 삭제」를 「값만 바뀐 행」으로 고쳤다(시험은 처음부터 `DELETE TOP (1)` · 결과 보고서 교차 검증에서 확인).
       - 시험 결과(12/10): test_10 · test_20 25/25 통과(대상 그대로) · T2(COMMIT) · T21 ① · T9 7/7 통과. T9 에서 트랜잭션 동안 쓰는 공간이 데이터 5.4배 · 로그 9.3배(import 파일 크기 기준)로 나와, §6-2 「필요 용량」 어림을 2배(데이터·로그 각 1배)에서 데이터 6배 · 로그 10배로 고치고 확인 메시지 두 줄에 필요량을 넣었다(importer `DATA_FACTOR`·`LOG_FACTOR` · T16 ① 확인 항목 추가). 마지막 코드로 전체를 다시 돌려 37개 통과(단위 12 · test_10 11 · test_20 14 · test_30 7 은 `HMPDB_T2_COMMIT` 없어 건너뜀). 결과는 [HMP_스키마_동기화_결과보고서.md](HMP_스키마_동기화_결과보고서.md).
@@ -525,7 +526,7 @@ flowchart TD
     "host": "192.168.1.21", "port": 23302, "database": "ERPH202611B", "schema": "hmp20",
     "user": "hmp", "expectServer": "VPC033\\MSSQL2022DEV"
   },
-  "secret": { "provider": "env", "ref": "HMPDB_PW_23302" },
+  "secret": { "provider": "json", "password": "<비밀번호>" },
   "path": "D:\\backup\\hmp-schema\\sqlh-1434-ERP\\HMP",
   "import": {
     "allowWrite": true,

@@ -11,7 +11,7 @@ import sys
 
 import pytest
 
-from conftest import DEV, RUN, WRITTEN, cli, conf, copy_export, fingerprint, fp_diff, load, need_env, rules_text, write_conf, answers
+from conftest import DEV, RUN, WRITTEN, cli, conf, copy_export, fingerprint, fp_diff, load, need_secret, rules_text, write_conf, answers
 from hmpdb import importer, verify
 from hmpdb.hooks import Hooks
 from hmpdb.util import Stop, qn, read_json, read_sql, sha256_file, write_json, write_sql
@@ -30,7 +30,7 @@ def _cleanup_run():
 
 @pytest.fixture(scope="module")
 def tgt():
-    need_env()
+    need_secret()
     assert os.path.isfile(os.path.join(SRC_EXPORT, "manifest.json"))
     assert os.path.isfile(os.path.join(TGT_BEFORE, "manifest.json"))
     cfg = load("import_tgt.json", "import")

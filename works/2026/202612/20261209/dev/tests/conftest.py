@@ -1,8 +1,9 @@
 """Shared helpers for the integration tests (plan 9-1).
 
 Connection info and schema names come ONLY from the test settings JSON in tests/conf
-(source = export_src.json, target = import_tgt.json); nothing here fixes a schema name.
-Passwords come from environment variables named in those files (provider env)."""
+(source = export_src.json, target = export_tgt.json / import_tgt.json); nothing here fixes a schema name.
+Passwords come from those files (provider json, secret.password; provider env is also accepted),
+so tests/conf must be readable only by the tester."""
 import json
 import os
 import re
@@ -27,11 +28,13 @@ def conf(name):
     return os.path.join(CONF, name)
 
 
-def need_env():
-    for n in ("export_src.json", "import_tgt.json"):
-        ref = json.load(open(conf(n), encoding="utf-8"))["secret"].get("ref")
-        if ref and not os.environ.get(ref):
-            pytest.skip(f"환경변수 {ref} 없음 — DB 시험 건너뜀")
+def need_secret():
+    for n in ("export_src.json", "export_tgt.json", "import_tgt.json"):
+        s = json.load(open(conf(n), encoding="utf-8"))["secret"]
+        if s.get("provider") == "json" and not s.get("password"):
+            pytest.skip(f"{n} 에 secret.password 없음 — DB 시험 건너뜀")
+        if s.get("provider") == "env" and not os.environ.get(s.get("ref") or ""):
+            pytest.skip(f"{n}: 환경변수 {s.get('ref')} 없음 — DB 시험 건너뜀")
 
 
 def load(name, cmd, **kw):
