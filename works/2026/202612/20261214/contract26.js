@@ -25,6 +25,8 @@
             CONT_NM: '',                             // TSOC_CONTRACT.CONT_NM 계약명
             CORP_CD: '',                             // TSOC_CONTRACT.CORP_CD 법인코드
             CONT_DIV: '',                            // TSOC_CONTRACT.CONT_DIV 계약구분
+            CHK_FINAL: '0',                          // 최종차수만표시
+            CHK_ALL: '1'                             // 종료계약포함
         },
         masterStore: {
             fields: [
@@ -202,7 +204,15 @@
      ****************************************************************************/
     template: `
 <VBox flex="1">
-    <TitleBar search save @search="onSearch" @save="onSave" />
+    <TitleBar search @search="onSearch">
+        <Button label="결재" authLevel="2" />
+        <Button label="변경계약관리" authLevel="2" />
+        <Button label="계약완료" authLevel="2" />
+        <Button label="완료취소" authLevel="2" />
+        <Button label="계약종료" authLevel="2" />
+        <Button label="차수공사계약증가" authLevel="2" />
+        <Button label="삭제" authLevel="2" />
+    </TitleBar>
 
     <SearchBar :model="search" cols="3" labelWidth="72px" guard="masterStore,detailStore" @search="onSearch">
         <Field name="CORP_CD"    nameField="CORP_NM" label="법인" finder="corp" required remember />
