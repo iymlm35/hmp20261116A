@@ -500,4 +500,407 @@
          WHERE SIT_CD = #{SIT_CD}
            AND DGR_CONT_SEQ = #{DGR_CONT_SEQ}
     </delete>
+
+    <!-- 계약정보 : 폼 저장(I·U·D) — SP VPLUS40.PSOC_CONTRACT_S 호출(결과 집합 없음 · 필수·결재 잠금·계약완료·준공·삭제 검사는 SP 가 THROW) · 참고 fw-contMng set_ContMng 와 같은 CALL
+         인자(위치 순): 1 FLAG(I/U/D) · 2~3 작업자 ID·IP · 4 법인 · 5 현장 · 6 차수 · 7 계약명 · 8 현장명 · 9 계약구분 · 10~13 계약·착공·준공·준공검사일 · 14~17 계약금액·공급가·부가세·면세 · 18 과세비율 · 19 주간사 · 20~29 당사·타사 지분·금액 · 30 지체보상 · 31 공공민간 · 32 하도급 · 33~37 우편·주소·주요관리사항·수금조건 · 38 신규개설 · 39 공동도급 · 40 진행상태 · 41~42 인지세 · 43 공종 · 44~55 총차 금액 · 56 KISCON · 57 등록일 · 58 계약유형 · 59~60 총착공·총준공 · 61 현금변환코드 · 62~65 작업자 이름·법인·본부·부서 · 66~67 감사 칸 호출 시스템·서비스(AuditSupport 서버 값 insCaller*) · 68 삭제 때 연대보증권 삭제 여부 -->
+    <update id="callContractS" statementType="CALLABLE">
+             { CALL VPLUS40.PSOC_CONTRACT_S(
+                  #{WRK_TP                  ,jdbcType=VARCHAR}
+                 ,#{WRK_ID                  ,jdbcType=VARCHAR}
+                 ,#{WRK_IP                  ,jdbcType=VARCHAR}
+                 ,#{CORP_CD                 ,jdbcType=VARCHAR}
+                 ,#{SIT_CD                  ,jdbcType=VARCHAR}
+                 ,#{DGR_CONT_SEQ            ,jdbcType=VARCHAR}
+                 ,#{CONT_NM                 ,jdbcType=VARCHAR}
+                 ,#{SIT_NM                  ,jdbcType=VARCHAR}
+                 ,#{CONT_DIV                ,jdbcType=VARCHAR}
+                 ,#{CONT_DT                 ,jdbcType=VARCHAR}
+                 ,#{SCNST_DT                ,jdbcType=VARCHAR}
+                 ,#{CCNST_DT                ,jdbcType=VARCHAR}
+                 ,#{CCNST_EM_DT             ,jdbcType=VARCHAR}
+                 ,#{CONT_AMT                ,jdbcType=DECIMAL}
+                 ,#{SPLPRC_AMT              ,jdbcType=DECIMAL}
+                 ,#{VAT                     ,jdbcType=DECIMAL}
+                 ,#{TXFRE_AMT               ,jdbcType=DECIMAL}
+                 ,#{TXTN_RT                 ,jdbcType=DECIMAL}
+                 ,#{LM_YN                   ,jdbcType=VARCHAR}
+                 ,#{OCO_SKAT_RT             ,jdbcType=DECIMAL}
+                 ,#{OCO_CONT_AMT            ,jdbcType=DECIMAL}
+                 ,#{OCO_SPLPRC_AMT          ,jdbcType=DECIMAL}
+                 ,#{OCO_VAT                 ,jdbcType=DECIMAL}
+                 ,#{OCO_TXFRE_AMT           ,jdbcType=DECIMAL}
+                 ,#{OTHCO_SKAT_RT           ,jdbcType=DECIMAL}
+                 ,#{OTHCO_CONT_AMT          ,jdbcType=DECIMAL}
+                 ,#{OTHCO_SPLPRC_AMT        ,jdbcType=DECIMAL}
+                 ,#{OTHCO_VAT               ,jdbcType=DECIMAL}
+                 ,#{OTHCO_TXFRE_AMT         ,jdbcType=DECIMAL}
+                 ,#{DLY_CMPS_RT             ,jdbcType=DECIMAL}
+                 ,#{PUB_PVT_DIV             ,jdbcType=VARCHAR}
+                 ,#{SCNT_YN                 ,jdbcType=VARCHAR}
+                 ,#{ZPCD                    ,jdbcType=VARCHAR}
+                 ,#{ADDR1                   ,jdbcType=VARCHAR}
+                 ,#{ADDR2                   ,jdbcType=VARCHAR}
+                 ,#{MAIN_MNG_MATT           ,jdbcType=VARCHAR}
+                 ,#{BILCLT_TRMS             ,jdbcType=VARCHAR}
+                 ,#{NEW_OPN_YN              ,jdbcType=VARCHAR}
+                 ,#{DMST_SIT_YN             ,jdbcType=VARCHAR}
+                 ,#{CONT_PRGS_STATS         ,jdbcType=VARCHAR}
+                 ,#{STAMPTX_DT              ,jdbcType=VARCHAR}
+                 ,#{STAMPTX_AMT             ,jdbcType=DECIMAL}
+                 ,#{CTP_DIV                 ,jdbcType=VARCHAR}
+                 ,#{TOT_CONT_AMT            ,jdbcType=DECIMAL}
+                 ,#{TOT_SPLPRC_AMT          ,jdbcType=DECIMAL}
+                 ,#{TOT_VAT                 ,jdbcType=DECIMAL}
+                 ,#{TOT_TXFRE_AMT           ,jdbcType=DECIMAL}
+                 ,#{TOT_OCO_CONT_AMT        ,jdbcType=DECIMAL}
+                 ,#{TOT_OCO_SPLPRC_AMT      ,jdbcType=DECIMAL}
+                 ,#{TOT_OCO_VAT             ,jdbcType=DECIMAL}
+                 ,#{TOT_OCO_TXFRE_AMT       ,jdbcType=DECIMAL}
+                 ,#{TOT_OTHCO_CONT_AMT      ,jdbcType=DECIMAL}
+                 ,#{TOT_OTHCO_SPLPRC_AMT    ,jdbcType=DECIMAL}
+                 ,#{TOT_OTHCO_VAT           ,jdbcType=DECIMAL}
+                 ,#{TOT_OTHCO_TXFRE_AMT     ,jdbcType=DECIMAL}
+                 ,#{KISCON_ID               ,jdbcType=VARCHAR}
+                 ,#{REG_DT                  ,jdbcType=VARCHAR}
+                 ,#{CONT_TP                 ,jdbcType=VARCHAR}
+                 ,#{TOT_AFCHG_SCNST_DT      ,jdbcType=VARCHAR}
+                 ,#{TOT_AFCHG_CCNST_DT      ,jdbcType=VARCHAR}
+                 ,#{CSH_CONV_CD             ,jdbcType=VARCHAR}
+                 ,#{WRK_NM                  ,jdbcType=VARCHAR}
+                 ,#{WRK_CORP                ,jdbcType=VARCHAR}
+                 ,#{WRK_HQ                  ,jdbcType=VARCHAR}
+                 ,#{WRK_DEPT                ,jdbcType=VARCHAR}
+                 ,#{insCallerSystemId       ,jdbcType=VARCHAR}
+                 ,#{insCallerServiceId      ,jdbcType=VARCHAR}
+                 ,#{JOINT_ASR_DEL_YN        ,jdbcType=VARCHAR}
+             )}
+    </update>
+
+    <!-- 계약정보 : 법인코드(법인 범위 재검사용) -->
+    <select id="selectContCorpCd" resultType="string">
+        SELECT CORP_CD
+          FROM VPLUS40.TSOC_CONTRACT
+         WHERE SIT_CD = #{SIT_CD,jdbcType=VARCHAR}
+           AND DGR_CONT_SEQ = #{DGR_CONT_SEQ,jdbcType=VARCHAR}
+    </select>
+
+    <!-- 계약정보 : 서버 채움 칸(수정 저장 때 요청 값 대신 DB 현재 값을 유지) -->
+    <select id="selectContKeep" resultType="map">
+        SELECT CONT_PRGS_STATS, CTP_DIV, SCNT_YN
+          FROM VPLUS40.TSOC_CONTRACT
+         WHERE SIT_CD = #{SIT_CD,jdbcType=VARCHAR}
+           AND DGR_CONT_SEQ = #{DGR_CONT_SEQ,jdbcType=VARCHAR}
+    </select>
+
+    <!-- 계약정보 : 신규 채번 현장코드 — PSOC_CONTRACT_S I 는 차수 '001' 로 넣고 채번 현장코드를 돌려주지 않는다 · 같은 트랜잭션에서 방금 넣은 행을 찾는다 -->
+    <select id="selectNewSitCd" resultType="string">
+        SELECT SIT_CD
+          FROM VPLUS40.TSOC_CONTRACT
+         WHERE CORP_CD = #{CORP_CD,jdbcType=VARCHAR}
+           AND DGR_CONT_SEQ = '001'
+           AND CONT_NM = #{CONT_NM,jdbcType=VARCHAR}
+           AND INS_USER_ID = #{WRK_ID,jdbcType=VARCHAR}
+         ORDER BY INS_DATETIME DESC, SIT_CD DESC
+        OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY
+    </select>
+
+    <!-- ============ AS-IS Contract.xml 컨버전 추가분(2026-12-14) · 구문 id = Contract26Mapper 메서드 1:1 · 인자는 DB SP 정의(@p_) 기준 ============ -->
+    <!-- 변경계약 탭 조회 — AS-IS get_ContractChgCont · SP VPLUS40.PSOC_CHG_CONT_TAB_Q (조회 SP · 결과 집합)
+         인자(위치 순): 1 'Q' · 2 현장코드 · 3 차수계약순번 · 4~7 작업자(법인·ID·부서·사용자그룹 · SP 가 받기만 함) — 7개 -->
+    <select id="selectChgCont" statementType="CALLABLE" resultType="map">
+            { CALL VPLUS40.PSOC_CHG_CONT_TAB_Q(
+                  #{WRK_TP          ,jdbcType=VARCHAR}
+                 ,#{SIT_CD          ,jdbcType=VARCHAR}
+                 ,#{DGR_CONT_SEQ    ,jdbcType=VARCHAR}
+                 ,#{WRK_CORP        ,jdbcType=VARCHAR}
+                 ,#{WRK_ID          ,jdbcType=VARCHAR}
+                 ,#{WRK_DEPT        ,jdbcType=VARCHAR}
+                 ,#{WRK_USER_GROUP  ,jdbcType=VARCHAR}
+            )}
+    </select>
+    <!-- 공동도급사 조회 — AS-IS get_ContractJoint · SP VPLUS40.PSOC_JOINT_INFO_Q (조회 SP · 결과 집합)
+         인자(위치 순): 1 'Q' · 2 현장코드 · 3 차수계약순번 · 4~7 작업자(법인·ID·부서·사용자그룹 · SP 가 받기만 함) — 7개 -->
+    <select id="selectJoint" statementType="CALLABLE" resultType="map">
+            { CALL VPLUS40.PSOC_JOINT_INFO_Q(
+                  #{WRK_TP          ,jdbcType=VARCHAR}
+                 ,#{SIT_CD          ,jdbcType=VARCHAR}
+                 ,#{DGR_CONT_SEQ    ,jdbcType=VARCHAR}
+                 ,#{WRK_CORP        ,jdbcType=VARCHAR}
+                 ,#{WRK_ID          ,jdbcType=VARCHAR}
+                 ,#{WRK_DEPT        ,jdbcType=VARCHAR}
+                 ,#{WRK_USER_GROUP  ,jdbcType=VARCHAR}
+            )}
+    </select>
+    <!-- 발주처/원도급사(Q) · 감리/설계(Q1) 조회 — AS-IS get_ContractCustInfo · SP VPLUS40.PSOC_CUST_INFO_Q (조회 SP · 결과 집합)
+         인자(위치 순): 1 WRK_TP('Q' 발주·원도급 · 'Q1' 감리·설계) · 2 현장코드 · 3 차수계약순번 · 4~7 작업자 — 7개 -->
+    <select id="selectCustInfo" statementType="CALLABLE" resultType="map">
+            { CALL VPLUS40.PSOC_CUST_INFO_Q(
+                  #{WRK_TP          ,jdbcType=VARCHAR}
+                 ,#{SIT_CD          ,jdbcType=VARCHAR}
+                 ,#{DGR_CONT_SEQ    ,jdbcType=VARCHAR}
+                 ,#{WRK_CORP        ,jdbcType=VARCHAR}
+                 ,#{WRK_ID          ,jdbcType=VARCHAR}
+                 ,#{WRK_DEPT        ,jdbcType=VARCHAR}
+                 ,#{WRK_USER_GROUP  ,jdbcType=VARCHAR}
+            )}
+    </select>
+    <!-- 보증증권 조회 — AS-IS get_ContractGntScrts · SP VPLUS40.PSOC_GNT_SCRTS_Q (조회 SP · 결과 집합)
+         인자(위치 순): 1 'Q' · 2 현장코드 · 3 차수계약순번 · 4~7 작업자(법인·ID·부서·사용자그룹 · SP 가 받기만 함) — 7개 -->
+    <select id="selectGntScrts" statementType="CALLABLE" resultType="map">
+            { CALL VPLUS40.PSOC_GNT_SCRTS_Q(
+                  #{WRK_TP          ,jdbcType=VARCHAR}
+                 ,#{SIT_CD          ,jdbcType=VARCHAR}
+                 ,#{DGR_CONT_SEQ    ,jdbcType=VARCHAR}
+                 ,#{WRK_CORP        ,jdbcType=VARCHAR}
+                 ,#{WRK_ID          ,jdbcType=VARCHAR}
+                 ,#{WRK_DEPT        ,jdbcType=VARCHAR}
+                 ,#{WRK_USER_GROUP  ,jdbcType=VARCHAR}
+            )}
+    </select>
+    <!-- 채권정보 조회 — AS-IS get_ContractBndInfo · SP VPLUS40.PSOC_BND_INFO_Q (조회 SP · 결과 집합)
+         인자(위치 순): 1 'Q' · 2 현장코드 · 3 차수계약순번 · 4~7 작업자(법인·ID·부서·사용자그룹 · SP 가 받기만 함) — 7개 -->
+    <select id="selectBndInfo" statementType="CALLABLE" resultType="map">
+            { CALL VPLUS40.PSOC_BND_INFO_Q(
+                  #{WRK_TP          ,jdbcType=VARCHAR}
+                 ,#{SIT_CD          ,jdbcType=VARCHAR}
+                 ,#{DGR_CONT_SEQ    ,jdbcType=VARCHAR}
+                 ,#{WRK_CORP        ,jdbcType=VARCHAR}
+                 ,#{WRK_ID          ,jdbcType=VARCHAR}
+                 ,#{WRK_DEPT        ,jdbcType=VARCHAR}
+                 ,#{WRK_USER_GROUP  ,jdbcType=VARCHAR}
+            )}
+    </select>
+    <!-- 현장선택 조회 — AS-IS get_ContractSiteSel · SP VPLUS40.PSOC_DEPT_Q (조회 SP · 결과 집합)
+         인자(위치 순): 1 'Q' · 2 법인코드(AS-IS 키 SRCH_CORP_CD) · 3 현장명(AS-IS 키 SRCH_STE_NM · 빈 값이면 전체) · 4~7 작업자 — 7개 -->
+    <select id="selectSiteSel" statementType="CALLABLE" resultType="map">
+            { CALL VPLUS40.PSOC_DEPT_Q(
+                  #{WRK_TP          ,jdbcType=VARCHAR}
+                 ,#{CORP_CD         ,jdbcType=VARCHAR}
+                 ,#{SIT_NM          ,jdbcType=VARCHAR}
+                 ,#{WRK_CORP        ,jdbcType=VARCHAR}
+                 ,#{WRK_ID          ,jdbcType=VARCHAR}
+                 ,#{WRK_DEPT        ,jdbcType=VARCHAR}
+                 ,#{WRK_USER_GROUP  ,jdbcType=VARCHAR}
+            )}
+    </select>
+
+    <!-- 첨부파일 코드 조회 — AS-IS get_ContractAtfl (평 SQL) -->
+    <select id="selectAtflGrp" resultType="map">
+        SELECT ATFL_GRP               -- 첨부파일그룹
+          FROM VPLUS40.TSOC_CONTRACT
+         WHERE CORP_CD = #{CORP_CD,jdbcType=VARCHAR}
+           AND SIT_CD = #{SIT_CD,jdbcType=VARCHAR}
+           AND DGR_CONT_SEQ = #{DGR_CONT_SEQ,jdbcType=VARCHAR}
+    </select>
+
+    <!-- 공동도급사 저장(I·U·D 행마다) — AS-IS set_ContractJoint · SP VPLUS40.PSOC_JOINT_INFO_S (결과 집합 없음 · WRK_TP I/U/D)
+         인자(위치 순): 1 FLAG · 2~3 작업자 ID·IP · 4 현장 · 5 차수 · 6 공동도급사코드(@p_COLL_UNTKCO_CD ← 행 키 CUST_CD) · 7 주간사 · 8 도급유형 · 9 지분비율 · 10 도급금액 · 11 공급가 · 12 부가세 · 13 비과세 · 14 담당자연락처 · 15 비고 · 16~19 감사 — 19개 -->
+    <update id="callJointS" statementType="CALLABLE">
+             { CALL VPLUS40.PSOC_JOINT_INFO_S(
+                  #{WRK_TP              ,jdbcType=VARCHAR}
+                 ,#{WRK_ID              ,jdbcType=VARCHAR}
+                 ,#{WRK_IP              ,jdbcType=VARCHAR}
+                 ,#{SIT_CD              ,jdbcType=VARCHAR}
+                 ,#{DGR_CONT_SEQ        ,jdbcType=VARCHAR}
+                 ,#{CUST_CD             ,jdbcType=DECIMAL}
+                 ,#{LM_YN               ,jdbcType=VARCHAR}
+                 ,#{UNTK_TP             ,jdbcType=VARCHAR}
+                 ,#{SKAT_RT             ,jdbcType=DECIMAL}
+                 ,#{UNTK_AMT            ,jdbcType=DECIMAL}
+                 ,#{SPLPRC_AMT          ,jdbcType=DECIMAL}
+                 ,#{VAT                 ,jdbcType=DECIMAL}
+                 ,#{TXFRE_AMT           ,jdbcType=DECIMAL}
+                 ,#{CHR_PSN_CADDR       ,jdbcType=VARCHAR}
+                 ,#{RMKS                ,jdbcType=VARCHAR}
+                 ,#{insSystemId         ,jdbcType=VARCHAR}
+                 ,#{insServiceId        ,jdbcType=VARCHAR}
+                 ,#{insCallerSystemId   ,jdbcType=VARCHAR}
+                 ,#{insCallerServiceId  ,jdbcType=VARCHAR}
+             )}
+    </update>
+
+    <!-- 발주처/원도급사 저장(I·U·D 행마다) — AS-IS set_ContractCustInfo · SP VPLUS40.PSOC_CUST_INFO_S (결과 집합 없음 · WRK_TP I/U/D)
+         인자(위치 순): 1 FLAG · 2~3 작업자 ID·IP · 4 현장 · 5 차수 · 6 발주수요처코드(@p_ORD_DMDPLC_CD ← 행 키 CUST_CD) · 7 구분 · 8 담당자연락처 · 9 지분비율 · 10 기성청구대상 · 11 대표발주처(AS-IS 에 없던 REPR_CO_YN) · 12~15 작업자 이름·법인·본부·부서 · 16~17 감사 칸 호출 시스템·서비스(@p_CALLER_SYSTEM_ID·@p_CALLER_SERVICE_ID) — 17개 -->
+    <update id="callCustInfoS" statementType="CALLABLE">
+             { CALL VPLUS40.PSOC_CUST_INFO_S(
+                  #{WRK_TP              ,jdbcType=VARCHAR}
+                 ,#{WRK_ID              ,jdbcType=VARCHAR}
+                 ,#{WRK_IP              ,jdbcType=VARCHAR}
+                 ,#{SIT_CD              ,jdbcType=VARCHAR}
+                 ,#{DGR_CONT_SEQ        ,jdbcType=VARCHAR}
+                 ,#{CUST_CD             ,jdbcType=DECIMAL}
+                 ,#{ORD_DMD_DIV         ,jdbcType=VARCHAR}
+                 ,#{CHR_PSN_CADDR       ,jdbcType=VARCHAR}
+                 ,#{SKAT_RT             ,jdbcType=DECIMAL}
+                 ,#{EVAL_REQ_OBJ_YN     ,jdbcType=VARCHAR}
+                 ,#{REPR_CO_YN          ,jdbcType=VARCHAR}
+                 ,#{WRK_NM              ,jdbcType=VARCHAR}
+                 ,#{WRK_CORP            ,jdbcType=VARCHAR}
+                 ,#{WRK_HQ              ,jdbcType=VARCHAR}
+                 ,#{WRK_DEPT            ,jdbcType=VARCHAR}
+                 ,#{insCallerSystemId   ,jdbcType=VARCHAR}
+                 ,#{insCallerServiceId  ,jdbcType=VARCHAR}
+             )}
+    </update>
+
+    <!-- 보증증권 저장(I·U·D 행마다) — AS-IS set_ContractGntScrts · SP VPLUS40.PSOC_GNT_SCRTS_S (결과 집합 없음 · WRK_TP I/U/D)
+         인자(위치 순): 1 FLAG · 2~3 작업자 ID·IP · 4 현장 · 5 차수 · 6 순번(I 는 SP 채번) · 7~37 보증종류 ~ 하도급업체명(@p_ISS_CO ← 행 키 CUST_CD · 미사용 칸) · 마지막 4 감사 — 37개 · 마지막 4개 = 감사 인자 WRK_SYS_ID·WRK_SVC_ID·WRK_CALLER_SYS_ID·WRK_CALLER_SVC_ID ← AuditSupport insSystemId·insServiceId·insCallerSystemId·insCallerServiceId -->
+    <update id="callGntScrtsS" statementType="CALLABLE">
+             { CALL VPLUS40.PSOC_GNT_SCRTS_S(
+                  #{WRK_TP              ,jdbcType=VARCHAR}
+                 ,#{WRK_ID              ,jdbcType=VARCHAR}
+                 ,#{WRK_IP              ,jdbcType=VARCHAR}
+                 ,#{SIT_CD              ,jdbcType=VARCHAR}
+                 ,#{DGR_CONT_SEQ        ,jdbcType=VARCHAR}
+                 ,#{SN                  ,jdbcType=DECIMAL}
+                 ,#{GNT_KND             ,jdbcType=VARCHAR}
+                 ,#{ISS_ORG             ,jdbcType=VARCHAR}
+                 ,#{CUST_CD             ,jdbcType=DECIMAL}
+                 ,#{ISS_DT              ,jdbcType=VARCHAR}
+                 ,#{GNT_STR_DT          ,jdbcType=VARCHAR}
+                 ,#{GNT_END_DT          ,jdbcType=VARCHAR}
+                 ,#{CONT_AMT            ,jdbcType=DECIMAL}
+                 ,#{GNT_RT              ,jdbcType=DECIMAL}
+                 ,#{GNT_AMT             ,jdbcType=DECIMAL}
+                 ,#{WRR_NO              ,jdbcType=VARCHAR}
+                 ,#{GNT_RMKS            ,jdbcType=VARCHAR}
+                 ,#{CHRGE               ,jdbcType=DECIMAL}
+                 ,#{CONT_FR_DT          ,jdbcType=VARCHAR}
+                 ,#{CONT_TO_DT          ,jdbcType=VARCHAR}
+                 ,#{AINT                ,jdbcType=DECIMAL}
+                 ,#{PREPAY_AMT          ,jdbcType=DECIMAL}
+                 ,#{END_DT              ,jdbcType=VARCHAR}
+                 ,#{WI_INFO             ,jdbcType=VARCHAR}
+                 ,#{WI_CONT_AMT         ,jdbcType=DECIMAL}
+                 ,#{PDI_DT              ,jdbcType=VARCHAR}
+                 ,#{ELEC_QT             ,jdbcType=VARCHAR}
+                 ,#{USE_PLS             ,jdbcType=VARCHAR}
+                 ,#{CREDITOR_NM         ,jdbcType=VARCHAR}
+                 ,#{USE_AMT             ,jdbcType=DECIMAL}
+                 ,#{EQP_NM              ,jdbcType=VARCHAR}
+                 ,#{SCNST_NM            ,jdbcType=VARCHAR}
+                 ,#{SCUST_NM            ,jdbcType=VARCHAR}
+                 ,#{insSystemId         ,jdbcType=VARCHAR}
+                 ,#{insServiceId        ,jdbcType=VARCHAR}
+                 ,#{insCallerSystemId   ,jdbcType=VARCHAR}
+                 ,#{insCallerServiceId  ,jdbcType=VARCHAR}
+             )}
+    </update>
+
+    <!-- 채권정보 저장(I·U·D 행마다) — AS-IS set_ContractBndInfo · SP VPLUS40.PSOC_BND_INFO_S (결과 집합 없음 · WRK_TP I/U/D)
+         인자(위치 순): 1 FLAG · 2~3 작업자 ID·IP · 4 현장 · 5 차수 · 6 순번(I 는 SP 채번) · 7~29 채권구분 ~ 전표번호 · 마지막 4 감사 — 33개 · 발급회사코드 ISS_CO_CD 는 조회 SP 가 CUST_CD 별칭으로 돌려주므로 서비스가 복사 · 마지막 4개 = 감사 인자 WRK_SYS_ID·WRK_SVC_ID·WRK_CALLER_SYS_ID·WRK_CALLER_SVC_ID ← AuditSupport insSystemId·insServiceId·insCallerSystemId·insCallerServiceId -->
+    <update id="callBndInfoS" statementType="CALLABLE">
+             { CALL VPLUS40.PSOC_BND_INFO_S(
+                  #{WRK_TP              ,jdbcType=VARCHAR}
+                 ,#{WRK_ID              ,jdbcType=VARCHAR}
+                 ,#{WRK_IP              ,jdbcType=VARCHAR}
+                 ,#{SIT_CD              ,jdbcType=VARCHAR}
+                 ,#{DGR_CONT_SEQ        ,jdbcType=VARCHAR}
+                 ,#{SN                  ,jdbcType=DECIMAL}
+                 ,#{BND_DIV             ,jdbcType=VARCHAR}
+                 ,#{BND_NO              ,jdbcType=VARCHAR}
+                 ,#{DMD_ORG             ,jdbcType=VARCHAR}
+                 ,#{USAGE               ,jdbcType=VARCHAR}
+                 ,#{PUBC_DT             ,jdbcType=VARCHAR}
+                 ,#{ISS_CO_CD           ,jdbcType=DECIMAL}
+                 ,#{SALE_DT             ,jdbcType=VARCHAR}
+                 ,#{SALE_AMT            ,jdbcType=DECIMAL}
+                 ,#{DC_AMT              ,jdbcType=DECIMAL}
+                 ,#{BUY_AMT             ,jdbcType=DECIMAL}
+                 ,#{BURDEN_AMT          ,jdbcType=DECIMAL}
+                 ,#{ETM_DT              ,jdbcType=VARCHAR}
+                 ,#{RECEIPT_AMT         ,jdbcType=DECIMAL}
+                 ,#{SELL_AMT            ,jdbcType=DECIMAL}
+                 ,#{CHRGE               ,jdbcType=DECIMAL}
+                 ,#{RATE                ,jdbcType=DECIMAL}
+                 ,#{PINT                ,jdbcType=DECIMAL}
+                 ,#{STX                 ,jdbcType=DECIMAL}
+                 ,#{CTX                 ,jdbcType=DECIMAL}
+                 ,#{JTX                 ,jdbcType=DECIMAL}
+                 ,#{NTX                 ,jdbcType=DECIMAL}
+                 ,#{SBT_PAMT            ,jdbcType=DECIMAL}
+                 ,#{SLP_NO              ,jdbcType=VARCHAR}
+                 ,#{insSystemId         ,jdbcType=VARCHAR}
+                 ,#{insServiceId        ,jdbcType=VARCHAR}
+                 ,#{insCallerSystemId   ,jdbcType=VARCHAR}
+                 ,#{insCallerServiceId  ,jdbcType=VARCHAR}
+             )}
+    </update>
+
+    <!-- 진행상태 변경(차수공사계약증가 DGR_CONT · 계약완료 CONT_CMPL · 완료취소 CONT_CNC · 계약종료 CONT_END) — AS-IS set_ContractPrg · SP VPLUS40.PSOC_CONTRACT_W (결과 집합 없음 · WRK_TP I/U/D)
+         인자(위치 순): 1 WRK_TP · 2~3 작업자 ID·IP · 4 법인(서버 값) · 5 현장 · 6 차수 · 7 계약일자 · 8 계약구분 · 9 하도급여부 · 10~13 감사 — 13개 · 마지막 4개 = 감사 인자 WRK_SYS_ID·WRK_SVC_ID·WRK_CALLER_SYS_ID·WRK_CALLER_SVC_ID ← AuditSupport insSystemId·insServiceId·insCallerSystemId·insCallerServiceId -->
+    <update id="callContractW" statementType="CALLABLE">
+             { CALL VPLUS40.PSOC_CONTRACT_W(
+                  #{WRK_TP              ,jdbcType=VARCHAR}
+                 ,#{WRK_ID              ,jdbcType=VARCHAR}
+                 ,#{WRK_IP              ,jdbcType=VARCHAR}
+                 ,#{CORP_CD             ,jdbcType=VARCHAR}
+                 ,#{SIT_CD              ,jdbcType=VARCHAR}
+                 ,#{DGR_CONT_SEQ        ,jdbcType=VARCHAR}
+                 ,#{CONT_DT             ,jdbcType=VARCHAR}
+                 ,#{CONT_DIV            ,jdbcType=VARCHAR}
+                 ,#{SCNT_YN             ,jdbcType=VARCHAR}
+                 ,#{insSystemId         ,jdbcType=VARCHAR}
+                 ,#{insServiceId        ,jdbcType=VARCHAR}
+                 ,#{insCallerSystemId   ,jdbcType=VARCHAR}
+                 ,#{insCallerServiceId  ,jdbcType=VARCHAR}
+             )}
+    </update>
+
+    <!-- 첨부파일 저장 — AS-IS set_ContractAtfl · set_ContractAtflF (두 구문의 SQL 이 글자까지 같아 하나로 합침) · UPD_ID·UPD_DTM·UPD_IP → 이 매퍼 update 와 같은 감사 upd_* 칸 · 법인 조건 포함 -->
+    <update id="updateAtfl">
+        UPDATE VPLUS40.TSOC_CONTRACT
+           SET ATFL_GRP = #{ATFL_GRP,jdbcType=VARCHAR}   -- 첨부파일그룹
+             , upd_user_id = #{updUserId,jdbcType=VARCHAR}
+             , upd_datetime = #{updDatetime,jdbcType=TIMESTAMP}
+             , upd_ip = #{updIp,jdbcType=VARCHAR}
+             , upd_caller_system_id = #{updCallerSystemId,jdbcType=VARCHAR}
+             , upd_caller_service_id = #{updCallerServiceId,jdbcType=VARCHAR}
+             , upd_system_id = #{updSystemId,jdbcType=VARCHAR}
+             , upd_service_id = #{updServiceId,jdbcType=VARCHAR}
+         WHERE CORP_CD = #{CORP_CD,jdbcType=VARCHAR}
+           AND SIT_CD = #{SIT_CD,jdbcType=VARCHAR}
+           AND DGR_CONT_SEQ = #{DGR_CONT_SEQ,jdbcType=VARCHAR}
+    </update>
+
+    <!-- 결재번호 저장(AS-IS set_ContSoAprvInfo) — 결재 상신 뒤 서버 안에서만 부른다(클라이언트용 엔드포인트 없음 · 임의 APRV_NO 기록 방지)
+         AS-IS 는 평 UPDATE 를 CALLABLE 로 선언했으나 평 update 로 둔다 · 감사 upd_* 칸은 AuditSupport.stamp 값 -->
+    <update id="updateAprvNo">
+        UPDATE VPLUS40.TSOC_CONTRACT
+           SET APRV_NO = #{APRV_NO,jdbcType=VARCHAR}   -- 결재번호
+             , upd_user_id = #{updUserId,jdbcType=VARCHAR}
+             , upd_datetime = #{updDatetime,jdbcType=TIMESTAMP}
+             , upd_ip = #{updIp,jdbcType=VARCHAR}
+             , upd_caller_system_id = #{updCallerSystemId,jdbcType=VARCHAR}
+             , upd_caller_service_id = #{updCallerServiceId,jdbcType=VARCHAR}
+             , upd_system_id = #{updSystemId,jdbcType=VARCHAR}
+             , upd_service_id = #{updServiceId,jdbcType=VARCHAR}
+         WHERE CORP_CD = #{CORP_CD,jdbcType=VARCHAR}
+           AND SIT_CD = #{SIT_CD,jdbcType=VARCHAR}
+           AND DGR_CONT_SEQ = #{DGR_CONT_SEQ,jdbcType=VARCHAR}
+    </update>
+
+    <!-- 결재정보 조회(한 행) — AS-IS get_ContSoAprvInfo · Oracle T2.APRV_NO(+) → LEFT OUTER JOIN ON 절만 남김 · 결재 원장은 SP(PSOC_CONTRACT_Q·S)가 쓰는 VPLUS40.TCOF_APPROVE -->
+    <select id="selectAprvInfo" resultType="map">
+        SELECT T1.APRV_NO     AS APRV_NO
+             , T2.APRV_NO_GW  AS APRV_NO_GW
+             , T2.APRV_STATS  AS APRV_STATS
+          FROM VPLUS40.TSOC_CONTRACT T1
+               LEFT OUTER JOIN VPLUS40.TCOF_APPROVE T2
+                            ON T1.APRV_NO = T2.APRV_NO
+         WHERE T1.CORP_CD = #{CORP_CD,jdbcType=VARCHAR}
+           AND T1.SIT_CD = #{SIT_CD,jdbcType=VARCHAR}
+           AND T1.DGR_CONT_SEQ = #{DGR_CONT_SEQ,jdbcType=VARCHAR}
+    </select>
+
+    <!-- 전자결재 본문 조회 — AS-IS get_ContSoAprv · SP VPLUS40.PSOC_CONTRACT_GW_Q (조회 SP · 결과 집합)
+         인자(위치 순): 1 FLAG 'Q' · 2 법인 · 3 현장 · 4 차수 — 4개(작업자 인자 없음) -->
+    <select id="selectAprvBody" statementType="CALLABLE" resultType="map">
+            { CALL VPLUS40.PSOC_CONTRACT_GW_Q(
+                  #{WRK_TP         ,jdbcType=VARCHAR}
+                 ,#{CORP_CD        ,jdbcType=VARCHAR}
+                 ,#{SIT_CD         ,jdbcType=VARCHAR}
+                 ,#{DGR_CONT_SEQ   ,jdbcType=VARCHAR}
+            )}
+    </select>
 </mapper>

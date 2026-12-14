@@ -29,6 +29,11 @@ public class Contract26Guard {
             .require("CHG_CONT_SEQ")
             .require("CORP_CD");
 
+    /** 탭 그리드(공동도급 · 발주처 · 보증증권 · 채권) 부모 키 — 삭제 행에도 필요(행마다 어느 계약인지 알아야 법인 검사·SP 호출 가능). */
+    private final MapCudSpec child = new MapCudSpec().labelPrefix("CONTRACT26_")
+            .require("SIT_CD")
+            .require("DGR_CONT_SEQ");
+
     /**
      * 계약정보 한 행 검사.
      *
@@ -45,6 +50,15 @@ public class Contract26Guard {
      */
     public void checkDtl(Map<String, Object> row) {
         check(detailDtl, row);
+    }
+
+    /**
+     * 탭 그리드 한 행의 부모 키(SIT_CD · DGR_CONT_SEQ) 검사 — WRK_TP D 도 검사한다.
+     *
+     * @param row 행
+     */
+    public void checkChild(Map<String, Object> row) {
+        child.check(row, CudOp.INSERT);
     }
 
     private void check(MapCudSpec spec, Map<String, Object> row) {

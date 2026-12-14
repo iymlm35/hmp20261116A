@@ -1,8 +1,9 @@
 /**
  * contract26 — contract26(유형 GRID2_FORM 마스터 그리드 + 상세 폼 + 디테일 그리드 · 마스터 선택 → 폼 표시 · 디테일 조회 · 두 그리드 저장)
  * 틀: erp docs/dev-guide/templates/pages/zz-sample-grid2Form.js · 생성 마법사 2026-12-11 · 마스터 TSOC_CONTRACT(계약정보) · 디테일 TSOC_CHG_CONTRACT(변경계약정보 · SIT_CD · DGR_CONT_SEQ → SIT_CD · DGR_CONT_SEQ)
- * 서버: /sob/getGrd_Contract26 · /sob/setGrd_Contract26 · /sob/getGrd_Contract26Dtl · /sob/setGrd_Contract26Dtl
- * 저장 순서: 마스터 변경이 있으면 마스터 → 디테일 변경이 있으면 디테일 → 재조회(디테일 추가는 저장된 마스터에서만)
+ * 서버: /sob/getGrd_Contract26 · /sob/setFrm_Contract26(계약정보 폼 저장 · SP PSOC_CONTRACT_S) · /sob/getGrd_Contract26Dtl · /sob/setGrd_Contract26Dtl
+ * 폼 구조: 선택 행 → (복사 gfnCopySheet2Form) → currDetails → (폼 값 전송) → SP 저장 → 재조회. 변경 감지는 currDetails(ui.dirty)에 한정 · 다른 행 선택 전 WRN002 확인
+ * 저장 순서: 폼 변경이 있으면 폼(SP) → 디테일 변경이 있으면 디테일 → 재조회(디테일 추가는 저장된 마스터에서만)
  *
  * @see 작업기준서 docs/work/so/00-작업기준서.md
  */
@@ -11,11 +12,27 @@
      * pageProps — 화면 속성(title · searchOnLoad 등 · 미저장 확인은 정책 CONFIG unsaved.confirm)
      ****************************************************************************/
     title: labels.CONTRACT26_TITLE,
+    dirtyCheck: true,   // GridPanel·SearchBar guard(WRN002 · WRN001)가 hasPendingChanges 를 부른다
     searchOnLoad: false,
 
     /****************************************************************************
      * Define — require · define(쓰지 않으면 비워 둠)
      ****************************************************************************/
+    define: {
+        // 폼(currDetails)에 싣는 선택 행 칸(UPPER_SNAKE) — AS-IS gfnCopySheet2Form(sheet, frmDtl): 폼 칸 이름과 같은 시트 칸만 복사
+        FORM_FIELDS: [
+            'CORP_CD', 'SIT_CD', 'SIT_NM', 'DGR_CONT_SEQ', 'CHG_CONT_SEQ', 'CONT_NO', 'CONT_NM', 'CONT_DIV', 'CONT_DT', 'CONT_PRGS_STATS',
+            'SCNST_DT', 'CCNST_DT', 'CCNST_EM_DT', 'DMST_SIT_YN', 'LM_YN', 'CONT_TP', 'OCO_SKAT_RT', 'OTHCO_SKAT_RT', 'TXTN_RT', 'CTP_DIV',
+            'PUB_PVT_DIV', 'DLY_CMPS_RT', 'SCNT_YN', 'STAMPTX_DT', 'STAMPTX_AMT', 'KISCON_ID', 'TOT_AFCHG_SCNST_DT', 'TOT_AFCHG_CCNST_DT',
+            'REG_DT', 'ZPCD', 'ADDR1', 'ADDR2', 'BILCLT_TRMS', 'MAIN_MNG_MATT', 'NEW_OPN_YN', 'CSH_CONV_CD', 'KEY',
+            'CONT_AMT', 'SPLPRC_AMT', 'VAT', 'TXFRE_AMT', 'OCO_CONT_AMT', 'OCO_SPLPRC_AMT', 'OCO_VAT', 'OCO_TXFRE_AMT',
+            'OTHCO_CONT_AMT', 'OTHCO_SPLPRC_AMT', 'OTHCO_VAT', 'OTHCO_TXFRE_AMT',
+            'TOT_CONT_AMT', 'TOT_SPLPRC_AMT', 'TOT_VAT', 'TOT_TXFRE_AMT', 'TOT_OCO_CONT_AMT', 'TOT_OCO_SPLPRC_AMT', 'TOT_OCO_VAT', 'TOT_OCO_TXFRE_AMT',
+            'TOT_OTHCO_CONT_AMT', 'TOT_OTHCO_SPLPRC_AMT', 'TOT_OTHCO_VAT', 'TOT_OTHCO_TXFRE_AMT'
+        ],
+        // 금액 칸 접두(차수 '' · 총차 'TOT_') 별 편집 가능 칸 — 공급가·부가세·면세 + 당사 공급가·부가세·면세
+        AMT_BASE: ['SPLPRC_AMT', 'VAT', 'TXFRE_AMT']
+    },
 
     /****************************************************************************
      * ViewModel — 조회 조건 · Store · 화면 데이터
@@ -78,11 +95,32 @@
                 'CONT_TP',                                      // TSOC_CONTRACT.CONT_TP 계약유형(SOC006)
                 'APRV_NO',                                      // TSOC_CONTRACT.APRV_NO 승인번호
                 'CSH_CONV_CD',                                  // TSOC_CONTRACT.CSH_CONV_CD
+                'CONT_NO',                                      // 계약번호(= 현장코드 · 조회 SP 가 줌)
+                'CHG_CONT_SEQ',                                 // 변경계약순번(조회 SP 가 줌)
+                { name: 'TOT_CONT_AMT', type: 'number' },           // 총차 계약금액
+                { name: 'TOT_SPLPRC_AMT', type: 'number' },         // 총차 공급가액
+                { name: 'TOT_VAT', type: 'number' },                // 총차 부가세액
+                { name: 'TOT_TXFRE_AMT', type: 'number' },          // 총차 비과세금액
+                { name: 'TOT_OCO_CONT_AMT', type: 'number' },       // 총차 당사계약금액
+                { name: 'TOT_OCO_SPLPRC_AMT', type: 'number' },     // 총차 당사공급가액
+                { name: 'TOT_OCO_VAT', type: 'number' },            // 총차 당사부가세액
+                { name: 'TOT_OCO_TXFRE_AMT', type: 'number' },      // 총차 당사비과세금액
+                { name: 'TOT_OTHCO_CONT_AMT', type: 'number' },     // 총차 타사계약금액
+                { name: 'TOT_OTHCO_SPLPRC_AMT', type: 'number' },   // 총차 타사공급가액
+                { name: 'TOT_OTHCO_VAT', type: 'number' },          // 총차 타사부가세액
+                { name: 'TOT_OTHCO_TXFRE_AMT', type: 'number' },    // 총차 타사비과세금액
+                'TOT_AFCHG_SCNST_DT',                           // 총착공일자
+                'TOT_AFCHG_CCNST_DT',                           // 총준공일자
+                'APRV_STATS',                                   // 결재상태(1010 상신 · 1030 진행 · 3010 완료 = 잠금)
+                'GW_CTL_YN',                                    // 결재통제여부
+                'KEY',                                          // 그리드 선택 복원용(현장+차수+변경 · 조회 SP 가 줌)
             ],
             defaults: { CONT_AMT: 0, SPLPRC_AMT: 0, VAT: 0, TXFRE_AMT: 0, TXTN_RT: 0, LM_YN: 'Y', DMST_SIT_YN: 'Y', SCNT_YN: 'Y', NEW_OPN_YN: 'Y', FNL_DGR_YN: 'Y' },
             data: []
         },
-        masterSel: null,                   // 선택 행 = 폼 모델
+        masterSel: null,                   // 선택 행(그리드)
+        currDetails: {},                   // 선택 행 복사본 = 폼 모델(AS-IS gfnCopySheet2Form · 폼 변경 감지 대상)
+        ui: { dirty: false },              // 폼(currDetails)을 고쳤다(AS-IS frmDtl changed)
         // 선택 행이 저장 전 신규 행인가 — 키 칸은 신규 행에서만 입력 · 디테일 추가 막음
         isMasterNew: { get: function (data) { return !!data.masterSel && data.masterSel.rowStatus === 'C'; } },
         detailStore: {
@@ -134,8 +172,9 @@
      * Watch & Computed — 값 변화 감시(쓰지 않으면 비워 둠)
      ****************************************************************************/
     watch: {
-        // 마스터 행이 바뀌면 디테일 조회(폼은 :model 로 따라감) · 신규 마스터는 디테일 없음
+        // 마스터 행이 바뀌면 폼에 복사(AS-IS onDebounceRowChange) · 디테일 조회 · 신규 마스터는 디테일 없음
         masterSel: function (row) {
+            page.fillDetails(row);
             if (!row || app.isEmpty(row.SIT_CD) || row.rowStatus === 'C') { vm.detailStore.clear(); return; }
             page.loadDetail(row);
         }
@@ -158,20 +197,15 @@
             return page.loadMaster();
         },
         /**
-         * 저장 — 폼 검사 → 마스터 변경 저장 → 디테일 변경 저장 → 재조회(각 그리드 Column required 는 app.save 가 검사).
+         * 저장 — TitleBar 저장 · 탭 [저장] 공용 흐름(page.saveDetails).
          *
          * @returns {Promise|undefined} 저장 결과
          */
         onSave: function () {
-            var form = view.refs.masterForm;
-            if (vm.masterSel && form && !form.isValid()) return;
-            var detailDirty = app.isDirty('detailStore');   // 변경 없음 안내는 app.save 가 처리(TB-P40)
-            var step = !detailDirty || app.isDirty('masterStore') ? app.save('/sob/setGrd_Contract26', 'masterStore') : Promise.resolve();
-            return step.then(function () {
-                if (detailDirty) return app.save('/sob/setGrd_Contract26Dtl', 'detailStore');
-            }).then(function () {
-                return page.loadMaster();
-            });
+            return page.saveDetails();
+        },
+        onSaveDtl: function () {
+            return page.saveDetails();
         },
     },
 
@@ -196,6 +230,130 @@
          */
         loadDetail: function (key) {
             return app.post('/sob/getGrd_Contract26Dtl', { SIT_CD: key.SIT_CD, DGR_CONT_SEQ: key.DGR_CONT_SEQ }, 'detailStore');
+        },
+
+        // ---- 폼(currDetails) — contract.js 의 dtl 과 같은 구조 ----
+        num: function (v) {
+            var n = parseFloat(String(v == null ? '' : v).replace(/,/g, ''));
+            return isNaN(n) ? 0 : n;
+        },
+        // 결재 통제 — 1010 상신 · 1030 진행 · 3010 완료
+        rowLocked: function () {
+            var r = vm.getData('masterSel');
+            return !!r && (r.APRV_STATS === '1010' || r.APRV_STATS === '1030' || r.APRV_STATS === '3010');
+        },
+        hasRow: function () { var r = vm.getData('masterSel'); return !!r && r.rowStatus !== 'C'; },
+        // 폼 편집: 결재 통제가 아니고 계약미완료
+        canEditRow: function () {
+            var r = vm.getData('masterSel');
+            return page.hasRow() && !page.rowLocked() && String(r.CONT_FIX) === '0';
+        },
+        formLocked: function () { var r = vm.getData('masterSel'); return !((!!r && r.rowStatus === 'C') || page.canEditRow()); },
+        // 일반공사(CONT_DIV=10)는 총차 칸 잠금(AS-IS $("input[name^='TOT']") readonly)
+        totLocked: function () { return page.formLocked() || vm.getData('currDetails.CONT_DIV') === '10'; },
+        blankDetails: function () {
+            var d = {};
+            page.define.FORM_FIELDS.forEach(function (f) { d[f] = ''; });
+            return d;
+        },
+        // AS-IS gfnCopySheet2Form(ibSheet1, frmDtl) — 선택 행에서 폼 칸 이름과 같은 값만 복사 · 행 없음/신규 행은 빈 폼
+        fillDetails: function (row) {
+            var d = page.blankDetails();
+            if (row && row.rowStatus !== 'C') {
+                page.define.FORM_FIELDS.forEach(function (f) { if (row[f] != null) { d[f] = row[f]; } });
+            }
+            vm.setData('currDetails', d);
+            vm.setData('ui.dirty', false);
+        },
+        // GridPanel guard(행 이동 전 WRN002) · SearchBar guard(조회 전 WRN001)가 부르는 미저장 판정 — 기본(store·FormPanel)이 아니라 화면 판정 hasChange 를 쓴다
+        hasPendingChanges: function () {
+            return page.hasChange();
+        },
+        // 미저장 변경 — 폼(currDetails)만 본다(탭 그리드·스토어 변경은 넣지 않는다)
+        hasChange: function () {
+            return !!vm.getData('ui.dirty');
+        },
+
+        // ---- 폼 칸 변경(Field @change) — 값 반영 뒤 자동계산 ----
+        // Field @change 페이로드의 칸 이름 — { value, name, field: { name } }
+        fieldName: function (a) {
+            if (!a) { return null; }
+            return a.name || (a.field && (a.field.name || (typeof a.field === 'string' ? a.field : null))) || null;
+        },
+        onDtlPlain: function (a) {
+            var f = page.fieldName(a);
+            if (!f || page.formLocked()) { return; }
+            vm.setData('currDetails.' + f, a.value);
+            vm.setData('ui.dirty', true);
+            if (f === 'OCO_SKAT_RT') { page.onSkatRt(); }   // 당사 지분율 변경
+            if (f === 'ZPCD' && !vm.getData('ui.zipBusy')) {   // 우편번호를 직접 고치면 주소1·2 비움
+                vm.setData('currDetails.ADDR1', '');
+                vm.setData('currDetails.ADDR2', '');
+            }
+        },
+        onDtlChange: function (a) {
+            var f = page.fieldName(a);
+            if (!f || page.formLocked()) { return; }
+            vm.setData('currDetails.' + f, a.value);
+            vm.setData('ui.dirty', true);
+            page.calc(f.indexOf('TOT_') === 0 ? 'TOT_' : '', f);
+        },
+        dg: function (k) { return page.num(vm.getData('currDetails.' + k)); },
+        ds: function (k, v) { vm.setData('currDetails.' + k, v); },
+        // 당사 지분율 → 타사 지분율 = 100 − 당사 · 차수·총차 재계산
+        onSkatRt: function () {
+            page.ds('OTHCO_SKAT_RT', 100 - page.dg('OCO_SKAT_RT'));
+            page.calc('', 'OCO_SKAT_RT');
+            page.calc('TOT_', 'OCO_SKAT_RT');
+        },
+        // pfx ''(차수) · 'TOT_'(총차) — 공급가 → 부가세(절사 10%) · 전체 변경 → 당사 = 절사(전체 × 지분율) · 합계 · 타사 = 전체 − 당사
+        calc: function (pfx, target) {
+            var B = page.define.AMT_BASE;
+            var rt = page.dg('OCO_SKAT_RT') / 100;
+            if (target === pfx + 'SPLPRC_AMT') { page.ds(pfx + 'VAT', Math.trunc(page.dg(pfx + 'SPLPRC_AMT') * 10 / 100)); }
+            if (target === pfx + 'OCO_SPLPRC_AMT') { page.ds(pfx + 'OCO_VAT', Math.trunc(page.dg(pfx + 'OCO_SPLPRC_AMT') * 10 / 100)); }
+            // 전체 금액(공급가·부가세·면세)이나 지분율이 바뀌면 당사 재계산
+            if (target === 'OCO_SKAT_RT' || B.some(function (b) { return pfx + b === target; }) || target === pfx + 'SPLPRC_AMT') {
+                B.forEach(function (b) { page.ds(pfx + 'OCO_' + b, Math.floor(page.dg(pfx + b) * rt)); });
+            }
+            // 합계 · 타사
+            page.ds(pfx + 'CONT_AMT', B.reduce(function (s, b) { return s + page.dg(pfx + b); }, 0));
+            page.ds(pfx + 'OCO_CONT_AMT', B.reduce(function (s, b) { return s + page.dg(pfx + 'OCO_' + b); }, 0));
+            page.ds(pfx + 'OTHCO_CONT_AMT', page.dg(pfx + 'CONT_AMT') - page.dg(pfx + 'OCO_CONT_AMT'));
+            B.forEach(function (b) { page.ds(pfx + 'OTHCO_' + b, page.dg(pfx + b) - page.dg(pfx + 'OCO_' + b)); });
+        },
+        // 주소검색 결과(공통 AddressFinder) → 우편번호·주소1 · 주소2 비움
+        onAddrSelect: function (a) {
+            if (!a || page.formLocked()) { return; }
+            vm.setData('ui.zipBusy', true);
+            setTimeout(function () { vm.setData('ui.zipBusy', false); }, 500);
+            vm.setData('currDetails.ZPCD', a.zipCd || '');   // 5자리 새우편번호
+            vm.setData('currDetails.ADDR1', a.addr || '');
+            vm.setData('currDetails.ADDR2', '');
+            vm.setData('ui.dirty', true);
+        },
+
+        // ---- 저장 ----
+        /**
+         * 저장 — 폼 검사 → 폼 변경(ui.dirty)이면 SP 저장(WRK_TP U) → 변경계약 그리드 변경이면 그 저장 → 재조회(보던 행 KEY 복원).
+         * 변경이 없으면 app.save 가 「변경 없음」 안내(TB-P40).
+         * 확인창·성공 안내는 contract.js set_Form1 과 같다(U 는 CNF002 확인 · UPDATE_SUCCESS).
+         *
+         * @returns {Promise|undefined} 저장 결과
+         */
+        saveDetails: async function () {
+            var form = view.refs.masterForm;
+            if (!vm.getData('masterSel') || (form && !form.isValid())) return;
+            var formDirty = !!vm.getData('ui.dirty');
+            var detailDirty = app.isDirty('detailStore');
+            if (!formDirty && !detailDirty) return app.save('/sob/setGrd_Contract26Dtl', 'detailStore');   // 변경 없음 안내
+            if (formDirty) {
+                if (!await app.confirm(app.msg('SO_SOB_CHC_C_UPD'))) return;   // AS-IS CNF002 「수정하시겠습니까?」
+                await app.post('/sob/setFrm_Contract26', Object.assign({}, vm.getData('currDetails'), { WRK_TP: 'U' }), { successMsg: 'UPDATE_SUCCESS' });
+                vm.setData('ui.dirty', false);
+            }
+            if (detailDirty) await app.save('/sob/setGrd_Contract26Dtl', 'detailStore');
+            return page.loadMaster();
         }
     },
 
@@ -214,13 +372,13 @@
         <Button label="삭제" authLevel="2" />
     </TitleBar>
 
-    <SearchBar :model="search" cols="3" labelWidth="72px" guard="masterStore,detailStore" @search="onSearch">
+    <SearchBar :model="search" cols="3" labelWidth="72px" guard guardMessage="WRN001" @search="onSearch">
         <Field name="CORP_CD"    nameField="CORP_NM" label="법인" finder="corp" required remember />
         <Field name="SCH_SIT_CD" nameField="SCH_SIT_NM" label="현장" finder="soSit" />
     </SearchBar>
 
     <HBox flex="1">
-        <GridPanel flex="35" title="도급계약정보" :store="masterStore" :selected="masterSel" selectFirst keepSelection="SIT_CD" filterable :frozen="4">
+        <GridPanel flex="35" title="도급계약정보" :store="masterStore" :selected="masterSel" selectFirst keepSelection="KEY" filterable :frozen="4" guard guardMessage="WRN002">
             <Column field="SIT_CD"       header="현장코드"          type="text"     minWidth="70"  align="middle" merge />
             <Column field="SIT_NM"       header="현장명"            type="text"     minWidth="180" align="start" merge flex="1" />
             <Column field="DGR_CONT_SEQ" header="차수"              type="text"     minWidth="50"  align="middle" />
@@ -303,7 +461,7 @@
             -->
         </GridPanel>
         <Splitter />
-        <VBox flex="40" overflow="hidden">
+        <VBox flex="45" overflow="hidden">
             <Tabs :value="activeTab" flex="1" overflow="hidden">
                 <TabList>
                     <Tab :value="0">{{ "계약정보" }}</Tab>
@@ -317,7 +475,7 @@
                 <TabPanels flex="1" overflow="hidden">
                     <TabPanel :value="0">
                             <VBox flex="1" overflow="auto">
-                                <FormPanel title="상세내용" ref="masterForm" :model="dtl" columns="3" labelWidth="100px" :disabled="formLocked()">
+                                <FormPanel title="상세내용" ref="masterForm" :model="currDetails" columns="3" labelWidth="100px" :disabled="formLocked()">
                                     <Tools>
                                         <Button :label="labels.CHK"      authLevel="2" :disabled="!masterSel" @click="onChkDtl" />
                                         <Button :label="labels.SAVE_DTL" authLevel="2" :disabled="!masterSel" @click="onSaveDtl" />
@@ -406,7 +564,7 @@
                                         <Textarea rows="2" />
                                     </Field>
                                 </FormPanel>
-                                <FormPanel :model="dtl" title="(차수)계약" columns="4" labelWidth="110px" :disabled="formLocked()">
+                                <FormPanel :model="currDetails" title="(차수)계약" columns="4" labelWidth="110px" :disabled="formLocked()">
                                     <Field name="CONT_AMT"         :label="구분" readonly><InputNumber :value="CONT_AMT" /></Field>
                                     <Field name="SPLPRC_AMT"       :label="labels.EXA_SPLPRC_AMT" @change="onDtlChange"><InputNumber /></Field>
                                     <Field name="VAT"              :label="labels.SOB_VAT" @change="onDtlChange"><InputNumber /></Field>
@@ -420,7 +578,7 @@
                                     <Field name="OTHCO_VAT"        :label="labels.SOB_OTHCO_VAT" readonly><InputNumber :value="OTHCO_VAT" /></Field>
                                     <Field name="OTHCO_TXFRE_AMT"  :label="labels.SOB_OTHCO_TXFRE_AMT" readonly><InputNumber :value="OTHCO_TXFRE_AMT" /></Field>
                                 </FormPanel>
-                                <FormPanel :model="dtl" :title="labels.SOB_CONT_T_TOT" columns="4" labelWidth="110px" :disabled="totLocked()">
+                                <FormPanel :model="currDetails" :title="labels.SOB_CONT_T_TOT" columns="4" labelWidth="110px" :disabled="totLocked()">
                                     <Field name="TOT_CONT_AMT"         :label="labels.MM_CONT_AMT" readonly><InputNumber :value="TOT_CONT_AMT" /></Field>
                                     <Field name="TOT_SPLPRC_AMT"       :label="labels.EXA_SPLPRC_AMT" @change="onDtlChange"><InputNumber /></Field>
                                     <Field name="TOT_VAT"              :label="labels.SOB_VAT" @change="onDtlChange"><InputNumber /></Field>
