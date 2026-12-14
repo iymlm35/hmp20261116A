@@ -209,33 +209,90 @@
     </SearchBar>
 
     <HBox flex="1">
-        <GridPanel flex="35" title="도급계약정보" :store="masterStore" :selected="masterSel" selectFirst keepSelection="SIT_CD"
-                   filterable>
-            <Column field="SIT_CD"       type="text"    header="현장코드" minWidth="70"  align="middle" merge />
-            <Column field="SIT_NM"       type="text"    header="현장명"   minWidth="280" align="start" merge flex="1" />
-            <Column field="DGR_CONT_SEQ" type="text"    header="차수"     minWidth="50"  align="middle" />
-            <Column field="CHG_CONT_SEQ" type="text"    header="변경"     minWidth="50"  align="middle" />
-            <Column field="CONT_FIX"     type="select"  header="계약완료" minWidth="60" align="middle" :options="[{ label: 'Y', value: '1' }, { label: 'N', value: '0' }]"  />
-            <Column field="CONT_DT"      type="date"   header="labels.CONT_DT" minWidth="100" align="middle" format="ymd" />
-            <Column field="SCNST_DT"     type="date"   header="labels.SOB_CONT_PERD_STR" minWidth="100" align="middle" format="ymd" />
-            <Column field="CCNST_DT"     type="date"   header="labels.SOB_CONT_PERD_END" minWidth="100" align="middle" format="ymd" />
-            <Column field="CONT_DIV"     type="select" header="labels.CONT_DIV"          minWidth="100" align="middle" codeGroup="SOZ002"  />
-            <Column field="CONT_AMT"     type="number" header="labels.MM_CONT_AMT"       minWidth="120" align="end" format="#,##0" />
-            <Column field="SPLPRC_AMT"   type="number" header="labels.EXA_SPLPRC_AMT"    minWidth="120" align="end" format="#,##0" />
-            <Column field="VAT"          type="number" header="labels.SOB_VAT"           minWidth="120" align="end" format="#,##0" />
-            <Column field="TXFRE_AMT"    type="number" header="labels.SOB_TXFRE_AMT"     minWidth="120" align="end" format="#,##0" />
-            <Column field="CORP_CD"      type="text"   header="labels.CORP_CD" hidden />
-            <Column field="G_CONT_NM"    type="text"   header="labels.SIT_NM" hidden />
-            <Column field="CONT_NO"      type="text"   header="labels.CONT_NO" hidden />
-            <Column field="CONT_NM"      type="text"   header="labels.CONT_NM" hidden />
-            <Column field="KEY"          type="text"   header="KEY" hidden />
-            <Column field="ATFL_GRP"     type="text"   header="labels.ATFL" hidden />
-            <Column field="APRV_NO"      type="text"   header="labels.APRV_NO" hidden />
-            <Column field="APRV_STATS"   type="text"   header="labels.APRV_STATS" hidden />
-            <Column field="GW_CTL_YN"    type="select" header="labels.SOB_CONT_GW_CTL_YN" hidden :options="[{ label: 'Y', value: '1' }, { label: 'N', value: '0' }]"/>
+        <GridPanel flex="35" title="도급계약정보" :store="masterStore" :selected="masterSel" selectFirst keepSelection="SIT_CD" filterable :frozen="4">
+            <Column field="SIT_CD"       header="현장코드"          type="text"     minWidth="70"  align="middle" merge />
+            <Column field="SIT_NM"       header="현장명"            type="text"     minWidth="180" align="start" merge flex="1" />
+            <Column field="DGR_CONT_SEQ" header="차수"              type="text"     minWidth="50"  align="middle" />
+            <Column field="CHG_CONT_SEQ" header="변경"              type="text"     minWidth="50"  align="middle" />
+            <Column field="CONT_FIX"     header="계약완료"          type="select"   minWidth="60" align="middle" :options="[{ label: 'Y', value: '1' }, { label: 'N', value: '0' }]"  />
+            <Column field="CONT_DT"      header="계약일자"          type="date"     minWidth="100" align="middle" format="ymd" />
+            <Column field="SCNST_DT"     header="공사기간\n(시작)"  type="date"     minWidth="100" align="middle" format="ymd" />
+            <Column field="CCNST_DT"     header="공사기간\n(종료)"  type="date"     minWidth="100" align="middle" format="ymd" />
+            <Column field="CONT_DIV"     header="계약구분"          type="select"   minWidth="100" align="middle" codeGroup="SOZ002"  />
+            <Column field="CONT_AMT"     header="계약금액"          type="number"   minWidth="120" align="end" format="#,##0" />
+            <Column field="SPLPRC_AMT"   header="공급가액"          type="number"   minWidth="120" align="end" format="#,##0" />
+            <Column field="VAT"          header="부가세액"          type="number"   minWidth="120" align="end" format="#,##0" />            
+            <Column field="TXFRE_AMT",              header="공급가액(면세)"  type="text" />
+            <Column field="CORP_CD",                header="법인코드"        type="text" />
+            <Column field="G_CONT_NM",              header="현장명"          type="text" />
+            <Column field="CONT_NO",                header="계약번호"        type="text" />
+            <Column field="CONT_NM",                header="계약명"          type="text" />
+            <Column field="CCNST_EM_DT",            header="준공검사일자"    type="text" />
+            <Column field="TXTN_RT",                header="과세비율"        type="text" />
+            <Column field="LM_YN",                  header="주간사여부"      type="text" />
+            <Column field="OCO_SKAT_RT",            header="당사지분비율"    type="text" />
+            <Column field="OCO_CONT_AMT",           header="당사계약금액"    type="text" />
+            <Column field="OCO_SPLPRC_AMT",         header="당사공급가액"    type="text" />
+            <Column field="OCO_VAT",                header="당사부가세액"    type="text" />
+            <Column field="OCO_TXFRE_AMT",          header="당사비과세금액"  type="text" />
+            <Column field="OTHCO_SKAT_RT",          header="타사지분비율"    type="text" />
+            <Column field="OTHCO_CONT_AMT",         header="타사계약금액"    type="text" />
+            <Column field="OTHCO_SPLPRC_AMT",       header="타사공급가액"    type="text" />
+            <Column field="OTHCO_VAT",              header="타사부가세액"    type="text" />
+            <Column field="OTHCO_TXFRE_AMT",        header="타사비과세금액"  type="text" />
+            <Column field="DLY_CMPS_RT",            header="지체보상비율"    type="text" />
+            <Column field="PUB_PVT_DIV",            header="공공민가구분"    type="text" />
+            <Column field="ZPCD",                   header="우편번호"        type="text" />
+            <Column field="ADDR1",                  header="주소1"           type="text" />
+            <Column field="ADDR2",                  header="주소2"           type="text" />
+            <Column field="MAIN_MNG_MATT",          header="주요관리사항"    type="text" />
+            <Column field="BILCLT_TRMS",            header="수금조건"        type="text" />
+            <Column field="NEW_OPN_YN",             header="신규개설여부"    type="text" />
+            <Column field="DMST_SIT_YN",            header="공동도급여부"    type="text" />
+            <Column field="CONT_PRGS_STATS",        header="계약진행상태"    type="text" />
+            <Column field="STAMPTX_DT",             header="인지세납부일자"  type="text" />
+            <Column field="STAMPTX_AMT",            header="인지세납부금액"  type="text" />
+            <Column field="CTP_DIV",                header="공종구분"        type="text" />
+            <Column field="SCNT_YN",                header="하도급여부"      type="text" />
+            <Column field="TOT_CONT_AMT",           header="전체_계약금액"   type="text"/>
+            <Column field="TOT_SPLPRC_AMT",         header="전체_공급가액"   type="text" />
+            <Column field="TOT_VAT",                header="전체_부가세액"   type="text" />
+            <Column field="TOT_TXFRE_AMT",          header="전체_공급가액(면세)"    type="text" />
+            <Column field="TOT_OCO_CONT_AMT",       header="당사_계약금액"          type="text" />
+            <Column field="TOT_OCO_SPLPRC_AMT",     header="당사_공급가액"          type="text" />
+            <Column field="TOT_OCO_VAT",            header="당사_부가세액"          type="text" />
+            <Column field="TOT_OCO_TXFRE_AMT",      header="당사_공급가액(면세)"    type="text" />
+            <Column field="TOT_OTHCO_CONT_AMT",     header="타사_계약금액"          type="text" />
+            <Column field="TOT_OTHCO_SPLPRC_AMT",   header="타사_공급가액"          type="text" />
+            <Column field="TOT_OTHCO_VAT",          header="타사_부가세액"          type="text" />
+            <Column field="TOT_OTHCO_TXFRE_AMT",    header="타사_공급가액(면세)"    type="text" />
+            <Column field="KEY",                    header="KEY"               type="text" />
+            <Column field="KISCON_ID",              header="KISCON_ID"         type="text" />
+            <Column field="REG_DT",                 header="등록일자"          type="text" />
+            <Column field="ATFL_GRP",               header="첨부파일"          type="text" />
+            <Column field="CONT_TP",                header="회계처리유형"      type="text" />
+            <Column field="TOT_AFCHG_SCNST_DT",     header="총착공일자"        type="text" />
+            <Column field="TOT_AFCHG_CCNST_DT",     header="총준공일자"        type="text" />
+            <Column field="APRV_NO",                header="전자결재문서번호"  type="text" />
+            <Column field="APRV_STATS",             header="결제상태"          type="text" />
+            <Column field="FNL_APRV_ID",            header="최종결재자ID"      type="text" />
+            <Column field="FNL_APRV_DTM",           header="최종결재일시"      type="text" />
+            <Column field="GW_CTL_YN",              header="결재통제여부"      type="text" />
+            <!--
+            <Column field="TXFRE_AMT"    type="number"  header="labels.SOB_TXFRE_AMT"     minWidth="120" align="end" format="#,##0" />
+            <Column field="CORP_CD"      type="text"    header="labels.CORP_CD" hidden />
+            <Column field="G_CONT_NM"    type="text"    header="labels.SIT_NM" hidden />
+            <Column field="CONT_NO"      type="text"    header="labels.CONT_NO" hidden />
+            <Column field="CONT_NM"      type="text"    header="labels.CONT_NM" hidden />
+            <Column field="KEY"          type="text"    header="KEY" hidden />
+            <Column field="ATFL_GRP"     type="text"    header="labels.ATFL" hidden />
+            <Column field="APRV_NO"      type="text"    header="labels.APRV_NO" hidden />
+            <Column field="APRV_STATS"   type="text"    header="labels.APRV_STATS" hidden />
+            <Column field="GW_CTL_YN"    type="select"  header="labels.SOB_CONT_GW_CTL_YN" hidden :options="[{ label: 'Y', value: '1' }, { label: 'N', value: '0' }]"/>
+            -->
         </GridPanel>
         <Splitter />
-        <VBox flex="65">
+        <VBox flex="40">
             <FormPanel ref="masterForm" :title="labels.CONTRACT26_DTL_INFO" :model="masterSel" columns="2" labelWidth="110px" flex="none" :disabled="!masterSel">
                 <Field name="SIT_CD" :label="labels.CONTRACT26_SIT_CD" required maxLength="10" :readonly="!isMasterNew" />
                 <Field name="DGR_CONT_SEQ" :label="labels.CONTRACT26_DGR_CONT_SEQ" required maxLength="3" :readonly="!isMasterNew" />
