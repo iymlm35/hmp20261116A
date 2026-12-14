@@ -31,7 +31,10 @@
             'TOT_OTHCO_CONT_AMT', 'TOT_OTHCO_SPLPRC_AMT', 'TOT_OTHCO_VAT', 'TOT_OTHCO_TXFRE_AMT'
         ],
         // 금액 칸 접두(차수 '' · 총차 'TOT_') 별 편집 가능 칸 — 공급가·부가세·면세 + 당사 공급가·부가세·면세
-        AMT_BASE: ['SPLPRC_AMT', 'VAT', 'TXFRE_AMT']
+        AMT_BASE: ['SPLPRC_AMT', 'VAT', 'TXFRE_AMT'],
+        // 변경계약내역 — 서버 한 줄(PSOC_CHG_CONT_TAB_Q)의 원천 칸 = 묶음 접두 + 구분 이름 + '_' + 금액 칸. 묶음 G 차수전체 · GO 차수당사 · GT 차수타사 · T 총차전체 · TO 총차당사 · TT 총차타사 / 구분 BF 변경전 · AF 변경후 · CHA 증감
+        CHG_GRP: { G: '', GO: 'OCO_', GT: 'OTHCO_', T: 'TOT_', TO: 'TOT_OCO_', TT: 'TOT_OTHCO_' },
+        CHG_KIND: { BF: 'BFCHG', AF: 'CHG', CHA: 'CHA' }
     },
 
     /****************************************************************************
@@ -165,7 +168,154 @@
             data: []
         },
           detailSel: null
-        , activeTab : 0
+        , activeTab : 0,
+        attach: { uploadId: '', orig: '' },   // 첨부파일 탭 — 현재 첨부 그룹 · 읽어 온 값(바뀌었으면 [저장] 가능)
+
+        // 변경계약내역(읽기 전용) — 서버 한 줄을 pivotChg 가 변경전·변경후·증감 3줄로 펴서 싣는다(SP PSOC_CHG_CONT_TAB_Q)
+        chgStore: {
+            fields: [
+                'CHG_CONT_SEQ',                             // 변경차수
+                'CHG_CONT_DT',                              // 변경계약일자
+                'GUBUN',                                    // 구분(변경전 · 변경후 · 증감)
+                'G_SCNST_DT',                               // (차수)전체 착공일자
+                'G_CCNST_DT',                               // (차수)전체 준공일자
+                { name: 'G_CONT_AMT', type: 'number' },     // (차수)전체 계약금액
+                { name: 'G_SPLPRC_AMT', type: 'number' },   // (차수)전체 공급가액
+                { name: 'G_VAT', type: 'number' },          // (차수)전체 부가세액
+                { name: 'G_TXFRE_AMT', type: 'number' },    // (차수)전체 공급가액(면세)
+                { name: 'GO_CONT_AMT', type: 'number' },    // (차수)당사 계약금액
+                { name: 'GO_SPLPRC_AMT', type: 'number' },  // (차수)당사 공급가액
+                { name: 'GO_VAT', type: 'number' },         // (차수)당사 부가세액
+                { name: 'GO_TXFRE_AMT', type: 'number' },   // (차수)당사 공급가액(면세)
+                { name: 'GT_CONT_AMT', type: 'number' },    // (차수)타사 계약금액
+                { name: 'GT_SPLPRC_AMT', type: 'number' },  // (차수)타사 공급가액
+                { name: 'GT_VAT', type: 'number' },         // (차수)타사 부가세액
+                { name: 'GT_TXFRE_AMT', type: 'number' },   // (차수)타사 공급가액(면세)
+                'T_SCNST_DT',                               // (총차)전체 착공일자
+                'T_CCNST_DT',                               // (총차)전체 준공일자
+                { name: 'T_CONT_AMT', type: 'number' },     // (총차)전체 계약금액
+                { name: 'T_SPLPRC_AMT', type: 'number' },   // (총차)전체 공급가액
+                { name: 'T_VAT', type: 'number' },          // (총차)전체 부가세액
+                { name: 'T_TXFRE_AMT', type: 'number' },    // (총차)전체 공급가액(면세)
+                { name: 'TO_CONT_AMT', type: 'number' },    // (총차)당사 계약금액
+                { name: 'TO_SPLPRC_AMT', type: 'number' },  // (총차)당사 공급가액
+                { name: 'TO_VAT', type: 'number' },         // (총차)당사 부가세액
+                { name: 'TO_TXFRE_AMT', type: 'number' },   // (총차)당사 공급가액(면세)
+                { name: 'TT_CONT_AMT', type: 'number' },    // (총차)타사 계약금액
+                { name: 'TT_SPLPRC_AMT', type: 'number' },  // (총차)타사 공급가액
+                { name: 'TT_VAT', type: 'number' },         // (총차)타사 부가세액
+                { name: 'TT_TXFRE_AMT', type: 'number' }    // (총차)타사 공급가액(면세)
+            ],
+            data: []
+        },
+        // 공동도급사 — SP PSOC_JOINT_INFO_Q 별칭(사업자번호 = BRNO · 공동도급사코드 = CUST_CD)
+        jointStore: {
+            fields: [
+                'SIT_CD',                                   // 현장코드
+                'DGR_CONT_SEQ',                             // 차수계약순번
+                'CUST_CD',                                  // 공동도급사코드
+                'BRNO',                                     // 사업자번호
+                'CUST_NM',                                  // 공동도급사명
+                'LM_YN',                                    // 주간사여부
+                'UNTK_TP',                                  // 도급유형
+                { name: 'SKAT_RT', type: 'number' },        // 지분비율
+                { name: 'UNTK_AMT', type: 'number' },       // 도급금액
+                { name: 'SPLPRC_AMT', type: 'number' },     // 공급가액
+                { name: 'VAT', type: 'number' },            // 부가세액
+                { name: 'TXFRE_AMT', type: 'number' },      // 공급가액(면세)
+                'CHR_PSN_CADDR',                            // 담당자연락처
+                'RMKS'                                      // 비고
+            ],
+            data: []
+        },
+        // 발주처/원도급사 — SP PSOC_CUST_INFO_Q 별칭(사업자번호 = BR_NO · 거래처코드 = CUST_CD)
+        custStore: {
+            fields: [
+                'SIT_CD',                                   // 현장코드
+                'DGR_CONT_SEQ',                             // 차수계약순번
+                'CUST_CD',                                  // 거래처코드(발주처)
+                'BR_NO',                                    // 사업자번호
+                'CUST_NM',                                  // 업체명
+                'ORD_DMD_DIV',                              // 구분
+                'CHR_PSN_CADDR',                            // 담당자연락처
+                { name: 'SKAT_RT', type: 'number' },        // 지분비율
+                'EVAL_REQ_OBJ_YN',                          // 기성청구대상여부
+                'REPR_CO_YN'                                // 대표발주처여부(저장 SP 인자 · 화면에 안 보이고 그대로 되돌려 보냄)
+            ],
+            data: []
+        },
+        // 보증증권 — SP PSOC_GNT_SCRTS_Q 별칭(발급회사 = CUST_CD)
+        gntStore: {
+            fields: [
+                'SIT_CD',                                   // 현장코드
+                'DGR_CONT_SEQ',                             // 차수계약순번
+                'SN',                                       // 순번
+                'GNT_KND',                                  // 보증종류
+                'ISS_ORG',                                  // 발급기관
+                'CUST_CD',                                  // 발급회사
+                'BR_NO',                                    // 사업자번호
+                'CUST_NM',                                  // 거래처명
+                'ISS_DT',                                   // 발급일자
+                'GNT_STR_DT',                               // 보증시작일자
+                'GNT_END_DT',                               // 보증종료일자
+                { name: 'CONT_AMT', type: 'number' },       // 계약금액
+                { name: 'GNT_RT', type: 'number' },         // 보증비율
+                { name: 'GNT_AMT', type: 'number' },        // 보증금액
+                'WRR_NO',                                   // 보증서번호
+                'GNT_RMKS',                                 // 보증내용
+                { name: 'CHRGE', type: 'number' },          // 수수료(보험료)
+                'CONT_FR_DT',                               // 계약시작일
+                'CONT_TO_DT',                               // 계약종료일
+                { name: 'AINT', type: 'number' },           // 약정이자
+                { name: 'PREPAY_AMT', type: 'number' },     // 선급금액
+                'END_DT',                                   // 소멸일
+                'WI_INFO',                                  // 공종
+                { name: 'WI_CONT_AMT', type: 'number' },    // 공종별계약금액
+                'PDI_DT',                                   // 준공검사일
+                'ELEC_QT',                                  // 전력량
+                'USE_PLS',                                  // 사용장소
+                'CREDITOR_NM',                              // 채권자
+                { name: 'USE_AMT', type: 'number' },        // 사용금액
+                'EQP_NM',                                   // 장비명
+                'SCNST_NM',                                 // 하도급공사명
+                'SCUST_NM'                                  // 하도급업체명
+            ],
+            data: []
+        },
+        // 채권정보 — SP PSOC_BND_INFO_Q 별칭(발급회사 = CUST_CD · 저장 때 서버가 ISS_CO_CD 로 복사)
+        bndStore: {
+            fields: [
+                'SIT_CD',                                   // 현장코드
+                'DGR_CONT_SEQ',                             // 차수계약순번
+                'SN',                                       // 순번
+                'BND_DIV',                                  // 채권구분
+                'BND_NO',                                   // 채권번호
+                'DMD_ORG',                                  // 징구기관
+                'USAGE',                                    // 용도
+                'PUBC_DT',                                  // 발행일자
+                'CUST_CD',                                  // 발급회사코드
+                'BR_NO',                                    // 사업자번호
+                'CUST_NM',                                  // 거래처명
+                'SALE_DT',                                  // 매입일자
+                'SALE_AMT',                                 // 매출금액
+                'DC_AMT',                                   // 할인금액
+                { name: 'BUY_AMT', type: 'number' },        // 매입금액
+                'BURDEN_AMT',                               // 본인부담액
+                'ETM_DT',                                   // 만기일자
+                'RECEIPT_AMT',                              // 수납금액
+                'SELL_AMT',                                 // 매도금액
+                { name: 'CHRGE', type: 'number' },          // 수수료
+                'RATE',                                     // 발생이자율
+                'PINT',                                     // 선이자
+                'STX',                                      // 소득세
+                'CTX',                                      // 법인세
+                'JTX',                                      // 주민세
+                'NTX',                                      // 농특세
+                'SBT_PAMT',                                 // 차감지급액
+                'SLP_NO'                                    // 전표번호
+            ],
+            data: []
+        }
     },
 
     /****************************************************************************
@@ -175,8 +325,24 @@
         // 마스터 행이 바뀌면 폼에 복사(AS-IS onDebounceRowChange) · 디테일 조회 · 신규 마스터는 디테일 없음
         masterSel: function (row) {
             page.fillDetails(row);
+            page.resetTabs(row);
             if (!row || app.isEmpty(row.SIT_CD) || row.rowStatus === 'C') { vm.detailStore.clear(); return; }
             page.loadDetail(row);
+        },
+        // 탭 이동 — 폼(ui.dirty)이나 떠나는 탭의 그리드·첨부를 고쳤으면 확인(WRN002) · 확인하면 폼 변경을 버리고 · 이동한 탭을 조회한다(contract.js activeTab watch). hasChange 는 폼 한정 그대로 두고 탭 변경은 tabDirty 로 따로 본다
+        activeTab: async function (to, from) {
+            if (vm.getData('ui.tabBack')) { vm.setData('ui.tabBack', false); return; }
+            var row = vm.getData('masterSel');
+            if (!row || to === from) { return; }
+            if (page.hasChange() || page.tabDirty(from)) {
+                if (!await app.confirm(app.msg('WRN002'))) {
+                    vm.setData('ui.tabBack', true);
+                    vm.setData('activeTab', from);
+                    return;
+                }
+                if (page.hasChange()) { page.fillDetails(row); }
+            }
+            page.fnSearchSelTab(to);
         }
     },
 
@@ -207,6 +373,13 @@
         onSaveDtl: function () {
             return page.saveDetails();
         },
+        // 탭 그리드 툴바 save — 성공하면 그 탭만 다시 읽는다(행마다 SIT_CD · DGR_CONT_SEQ 가 실려야 서버 Guard 통과 · 요청 본문은 GridSaveRequest { inserted · updated · deleted })
+        onSaveJoint: function (ch) { return page.saveJoint(ch); },
+        onSaveCust: function () { return app.save('/sob/setGrd_Contract26Cust', 'custStore', { beforeReload: page.getCust }); },
+        onSaveGnt: function () { return app.save('/sob/setGrd_Contract26GntScrts', 'gntStore', { beforeReload: page.getGnt }); },
+        onSaveBnd: function () { return app.save('/sob/setGrd_Contract26BndInfo', 'bndStore', { beforeReload: page.getBnd }); },
+        // 탭 그리드 툴바 add — 새 행에 현장·차수
+        onAddTabRow: function (e) { return page.initNewRow(e); },
     },
 
     /****************************************************************************
@@ -354,6 +527,223 @@
             }
             if (detailDirty) await app.save('/sob/setGrd_Contract26Dtl', 'detailStore');
             return page.loadMaster();
+        },
+
+        // ---- 탭(변경계약내역 · 공동도급사 · 발주처/원도급사 · 보증증권 · 채권정보 · 첨부) · 진행 · 삭제 — contract.js 흐름을 contract26 엔드포인트(요청 키 UPPER_SNAKE)로 ----
+        pad3: function (n) { return ('000' + n).slice(-3); },
+        // 결재 통제가 아니고 계약완료 — [완료취소]
+        canCnc: function () {
+            var r = vm.getData('masterSel');
+            return page.hasRow() && !page.rowLocked() && String(r.CONT_FIX) !== '0';
+        },
+        // 탭 조회 본문 — 선택 행의 SIT_CD · DGR_CONT_SEQ · CORP_CD(서버는 법인을 DB 값으로 덮는다) · 행이 없거나 저장 전 신규 행이면 null(호출하지 않는다)
+        keyBody: function () {
+            var r = vm.getData('masterSel');
+            if (!r || r.rowStatus === 'C' || app.isEmpty(r.SIT_CD)) { return null; }
+            return { SIT_CD: r.SIT_CD, DGR_CONT_SEQ: r.DGR_CONT_SEQ, CORP_CD: r.CORP_CD };
+        },
+        // 마스터 조회 뒤 focusKey(KEY) 행을 다시 선택 — 차수공사계약증가는 새 차수 행으로
+        reloadMaster: function (focusKey) {
+            return page.loadMaster().then(function (rows) {
+                var hit = focusKey ? (rows || []).filter(function (r) { return r.KEY === focusKey; })[0] : null;
+                if (hit) { vm.setData('masterSel', hit); }
+            });
+        },
+        // 마스터 행이 바뀌면 탭 데이터를 비우고 활성 탭이 0 이 아니면 그 탭을 다시 읽는다(AS-IS fnResetAllDtl + fnSearchSelTab)
+        resetTabs: function () {
+            ['chgStore', 'jointStore', 'custStore', 'gntStore', 'bndStore'].forEach(function (n) { vm.getStore(n).clear(); });
+            vm.setData('attach', { uploadId: '', orig: '' });
+            var t = vm.getData('activeTab');
+            if (t !== 0 && page.keyBody()) { page.fnSearchSelTab(t); }
+        },
+        // 떠나는 탭의 미저장 변경 — 탭 그리드(2~5)와 첨부(6)
+        tabDirty: function (tab) {
+            var names = { 2: 'jointStore', 3: 'custStore', 4: 'gntStore', 5: 'bndStore' };
+            if (tab === 6) { return (vm.getData('attach.uploadId') || '') !== (vm.getData('attach.orig') || ''); }
+            return !!names[tab] && !!app.isDirty(names[tab]);
+        },
+        // AS-IS fnSearchSelTab — 선택한 탭 조회(0 은 폼이라 읽을 것 없음)
+        fnSearchSelTab: function (selTab) {
+            switch (selTab) {
+                case 1: return page.getChg();
+                case 2: return page.getJoint();
+                case 3: return page.getCust();
+                case 4: return page.getGnt();
+                case 5: return page.getBnd();
+                case 6: return page.getAtfl();
+            }
+        },
+        // 변경계약내역 — 서버 한 줄 → 변경전·변경후·증감 3줄(MultiRecord)
+        getChg: function () {
+            var k = page.keyBody();
+            if (!k) { return; }
+            return app.post('/sob/getGrd_Contract26ChgCont', k).then(function (data) {
+                vm.getStore('chgStore').setData(page.pivotChg(app.rowsOf(data)));
+            });
+        },
+        pivotChg: function (rows) {
+            var out = [];
+            var amts = ['CONT_AMT', 'SPLPRC_AMT', 'VAT', 'TXFRE_AMT'];
+            var GRP = page.define.CHG_GRP;
+            var KIND = page.define.CHG_KIND;
+            rows.forEach(function (r) {
+                // 구분별 일자 칸 — 변경전 BFCHG · 변경후 AFCHG · 증감은 일자 없음
+                var kinds = [
+                    { k: 'BF', g: labels.SOB_CONT_GB_BF, scnst: r.BFCHG_SCNST_DT, ccnst: r.BFCHG_CCNST_DT, tscnst: r.TOT_BFCHG_SCNST_DT, tccnst: r.TOT_BFCHG_CCNST_DT },
+                    { k: 'AF', g: labels.SOB_CONT_GB_AF, scnst: r.AFCHG_SCNST_DT, ccnst: r.AFCHG_CCNST_DT, tscnst: r.TOT_AFCHG_SCNST_DT, tccnst: r.TOT_AFCHG_CCNST_DT },
+                    { k: 'CHA', g: labels.SOB_CONT_GB_CHA, scnst: '', ccnst: '', tscnst: '', tccnst: '' }
+                ];
+                kinds.forEach(function (kd) {
+                    var row = { CHG_CONT_SEQ: r.CHG_CONT_SEQ, CHG_CONT_DT: r.CHG_CONT_DT, GUBUN: kd.g,
+                        G_SCNST_DT: kd.scnst, G_CCNST_DT: kd.ccnst, T_SCNST_DT: kd.tscnst, T_CCNST_DT: kd.tccnst };
+                    Object.keys(GRP).forEach(function (grp) {   // G · GO · GT · T · TO · TT
+                        amts.forEach(function (a) { row[grp + '_' + a] = r[GRP[grp] + KIND[kd.k] + '_' + a]; });
+                    });
+                    out.push(row);
+                });
+            });
+            return out;
+        },
+        getJoint: function () {
+            var k = page.keyBody();
+            if (!k) { return; }
+            return app.post('/sob/getGrd_Contract26Joint', k, 'jointStore');
+        },
+        getCust: function () {
+            var k = page.keyBody();
+            if (!k) { return; }
+            return app.post('/sob/getGrd_Contract26Cust', k, 'custStore');
+        },
+        getGnt: function () {
+            var k = page.keyBody();
+            if (!k) { return; }
+            return app.post('/sob/getGrd_Contract26GntScrts', k, 'gntStore');
+        },
+        getBnd: function () {
+            var k = page.keyBody();
+            if (!k) { return; }
+            return app.post('/sob/getGrd_Contract26BndInfo', k, 'bndStore');
+        },
+        // AS-IS ibSheetN.addRow({init:{SIT_CD, DGR_CONT_SEQ}}) — 새 행에 현장·차수
+        initNewRow: function (e) {
+            var k = page.keyBody();
+            if (!k) { return false; }
+            var row = e && e.row;
+            if (!row) { return; }
+            row.SIT_CD = k.SIT_CD;
+            row.DGR_CONT_SEQ = k.DGR_CONT_SEQ;
+        },
+        // 공동도급사 저장 — 행 필수 문구(CO_CTRY_GRID_REQUIRED) · 도급금액 = 공급가 + 부가세 + 면세를 보낸 뒤 그 탭만 다시 읽는다
+        saveJoint: async function (ch) {
+            var live = (ch.inserted || []).concat(ch.updated || []);
+            if (!live.length && !(ch.deleted || []).length) { return; }
+            var all = vm.getStore('jointStore').getData() || [];
+            // AS-IS 칼럼 순서: BRNO Required · CUST_NM RelatedRequired:BRNO(= CUST_CD) · LM_YN · UNTK_TP Required
+            var req = [['BRNO', labels.BRNO], ['CUST_CD', labels.SOB_CONT_JOINT_NM], ['LM_YN', labels.LM_YN], ['UNTK_TP', labels.SOB_CONT_UNTK_TP]];
+            for (var j = 0; j < live.length; j++) {
+                for (var k = 0; k < req.length; k++) {
+                    if (!app.isEmpty(live[j][req[k][0]])) { continue; }
+                    // ch 의 행은 엔진 복사본이라 참조 비교가 안 된다 — 값이 같은 원본 그리드 행의 순번을 쓴다
+                    var n = all.findIndex(function (o) {
+                        return Object.keys(live[j]).every(function (p) { return p.charAt(0) === '_' || o[p] === live[j][p] || (app.isEmpty(o[p]) && app.isEmpty(live[j][p])); });
+                    }) + 1;
+                    app.alert(app.msg('CO_CTRY_GRID_REQUIRED', [n > 0 ? n : j + 1, req[k][1]]));
+                    return;
+                }
+            }
+            live.forEach(function (r) { r.UNTK_AMT = page.num(r.SPLPRC_AMT) + page.num(r.VAT) + page.num(r.TXFRE_AMT); });
+            await app.post('/sob/setGrd_Contract26Joint', { inserted: ch.inserted || [], updated: ch.updated || [], deleted: ch.deleted || [] });
+            return page.getJoint();
+        },
+        // 공동도급사 셀 편집 — 사업자번호를 직접 고치면 거래처 초기화 · 공급가액 → 부가세 = 절사(공급가 × 0.1)
+        onJointCellEdit: function (args) {
+            if (!args || args.source !== 'user') { return; }
+            var col = args.field || args.col;
+            var row = args.row;
+            if (!row || !col) { return; }
+            var store = vm.getStore('jointStore');
+            if (col === 'BRNO') { store.update(row, { CUST_CD: '', CUST_NM: '' }); }
+            else if (col === 'SPLPRC_AMT') { store.update(row, { VAT: Math.trunc(page.num(args.value != null ? args.value : row.SPLPRC_AMT) * 10 / 100) }); }
+        },
+        // 발주처/원도급사 셀 편집 — 사업자번호를 직접 고치면 거래처 초기화
+        onCustCellEdit: function (args) {
+            if (!args || args.source !== 'user') { return; }
+            var col = args.field || args.col;
+            var row = args.row;
+            if (!row || !col) { return; }
+            if (col === 'BR_NO') { vm.getStore('custStore').update(row, { CUST_CD: '', CUST_NM: '' }); }
+        },
+
+        // ---- 첨부 — FilePanel 은 올리고 지우는 즉시 처리 · [저장]은 계약 행의 첨부 그룹(ATFL_GRP)만 기록 ----
+        getAtfl: function () {
+            var k = page.keyBody();
+            if (!k) { return; }
+            return app.post('/sob/getFrm_Contract26Atfl', k).then(function (d) {
+                var g = (d && d.ATFL_GRP) || '';
+                vm.setData('attach', { uploadId: g, orig: g });
+            });
+        },
+        saveAtfl: function () {
+            var k = page.keyBody();
+            if (!k) { return; }
+            var grp = vm.getData('attach.uploadId') || '';
+            if (grp === (vm.getData('attach.orig') || '')) {   // 저장할 내역이 없습니다
+                app.toast(app.msg('ALR001'), 'warn');
+                return;
+            }
+            var key = vm.getData('masterSel').KEY;
+            return app.post('/sob/setFrm_Contract26Atfl', { SIT_CD: k.SIT_CD, DGR_CONT_SEQ: k.DGR_CONT_SEQ, ATFL_GRP: grp }).then(function () {
+                vm.setData('attach.orig', grp);
+                return page.reloadMaster(key);
+            });
+        },
+
+        // ---- 계약 진행(PSOC_CONTRACT_W) — WRK_TP DGR_CONT 차수공사계약증가 · CONT_CMPL 계약완료 · CONT_CNC 완료취소 · CONT_END 계약종료 ----
+        // 법인은 서버가 DB 값으로 채운다 · 본문 값은 저장된 선택 행에서(폼의 저장 전 편집값은 보내지 않는다) · 성공 뒤 재조회 · 차수공사계약증가는 새 차수 행(현장+차수+1+000)을 다시 선택
+        setProgress: function (div) {
+            var r = vm.getData('masterSel');
+            if (!r) { return; }
+            var key = div === 'DGR_CONT' ? r.SIT_CD + page.pad3(parseInt(r.DGR_CONT_SEQ, 10) + 1) + '000' : r.KEY;
+            return app.post('/sob/setFrm_Contract26Prg', {
+                WRK_TP: div, SIT_CD: r.SIT_CD, DGR_CONT_SEQ: r.DGR_CONT_SEQ, CONT_DT: r.CONT_DT, CONT_DIV: r.CONT_DIV, SCNT_YN: r.SCNT_YN
+            }).then(function () { return page.reloadMaster(key); });
+        },
+        btnContDgr: async function () {
+            if (!await app.confirm(app.msg('SOB_CONT_DGR_CONFIRM'))) { return; }
+            return page.setProgress('DGR_CONT');
+        },
+        btnContCmpl: async function () {
+            var row = vm.getData('masterSel');
+            if (!row) { return; }
+            if (!await app.confirm(app.msg('SOB_CONT_CMPL_CONFIRM', [row.CONT_NM, row.SIT_CD]))) { return; }
+            return page.setProgress('CONT_CMPL');
+        },
+        btnContCnc: async function () {
+            var row = vm.getData('masterSel');
+            if (!row) { return; }
+            if (!await app.confirm(app.msg('SOB_CONT_CNC_CONFIRM', [row.CONT_NM, row.SIT_CD]))) { return; }
+            return page.setProgress('CONT_CNC');
+        },
+        btnContE: async function () {
+            var row = vm.getData('masterSel');
+            if (!row) { return; }
+            if (!await app.confirm(app.msg('SOB_CONT_END_CONFIRM', [row.CONT_NM, row.SIT_CD]))) { return; }
+            return page.setProgress('CONT_END');
+        },
+        // [변경계약관리] — 변경계약 메뉴 탭(AS-IS gfnOpenMenuTab /sob/chgContract)
+        btnChgContract: function () {
+            var row = vm.getData('masterSel');
+            if (!row) { return; }
+            app.open('so_chgContract', { pp: { CORP_CD: vm.getData('search.CORP_CD') || '', CORP_NM: vm.getData('search.CORP_NM') || '',
+                                               SIT_CD: row.SIT_CD || '', SIT_NM: row.SIT_NM || '' } });
+        },
+        // [삭제] — 확인 뒤 폼 저장 엔드포인트의 WRK_TP D(서버는 SIT_CD · DGR_CONT_SEQ 만 쓴다) · 재조회
+        deleteContract: async function () {
+            var row = vm.getData('masterSel');
+            if (!row || !page.canEditRow()) { return; }
+            if (!await app.confirm(app.msg('SOB_CONT_DEL_CONFIRM', [row.SIT_NM, row.SIT_CD]))) { return; }
+            await app.post('/sob/setFrm_Contract26', { WRK_TP: 'D', SIT_CD: row.SIT_CD, DGR_CONT_SEQ: row.DGR_CONT_SEQ }, { successMsg: 'DELETE_COMPLETE' });
+            return page.loadMaster();
         }
     },
 
@@ -363,13 +753,13 @@
     template: `
 <VBox flex="1">
     <TitleBar search @search="onSearch">
-        <Button label="결재" authLevel="2" />
-        <Button label="변경계약관리" authLevel="2" />
-        <Button label="계약완료" authLevel="2" />
-        <Button label="완료취소" authLevel="2" />
-        <Button label="계약종료" authLevel="2" />
-        <Button label="차수공사계약증가" authLevel="2" />
-        <Button label="삭제" authLevel="2" />
+        <Button label="결재" authLevel="2" :disabled="true" />
+        <Button label="변경계약관리" authLevel="2" :disabled="!hasRow()" @click="btnChgContract" />
+        <Button label="계약완료" authLevel="2" :disabled="!canEditRow()" @click="btnContCmpl" />
+        <Button label="완료취소" authLevel="2" :disabled="!canCnc()" @click="btnContCnc" />
+        <Button label="계약종료" authLevel="2" :disabled="!hasRow()" @click="btnContE" />
+        <Button label="차수공사계약증가" authLevel="2" :disabled="!hasRow()" @click="btnContDgr" />
+        <Button label="삭제" authLevel="2" :disabled="!canEditRow()" @click="deleteContract" />
     </TitleBar>
 
     <SearchBar :model="search" cols="3" labelWidth="72px" guard guardMessage="WRN001" @search="onSearch">
@@ -378,7 +768,7 @@
     </SearchBar>
 
     <HBox flex="1">
-        <GridPanel flex="35" title="도급계약정보" :store="masterStore" :selected="masterSel" selectFirst keepSelection="KEY" filterable :frozen="4" guard guardMessage="WRN002">
+        <GridPanel flex="35" title="도급계약정보" :store="masterStore" :selected="masterSel" selectDebounce selectFirst keepSelection="KEY" filterable :frozen="4" guard guardMessage="WRN002">
             <Column field="SIT_CD"       header="현장코드"          type="text"     minWidth="70"  align="middle" merge />
             <Column field="SIT_NM"       header="현장명"            type="text"     minWidth="180" align="start" merge flex="1" />
             <Column field="DGR_CONT_SEQ" header="차수"              type="text"     minWidth="50"  align="middle" />
@@ -597,27 +987,157 @@
                     </TabPanel>
                     <!-- 변경계약내역 -->
                     <TabPanel :value="1">
-
+                        <GridPanel :store="chgStore" :sortable="false" :rowNum="false" flex="1" :editable="false" :rowStatus="false" :frozen="2">
+                            <Column field="CHG_CONT_SEQ" type="text" :header="labels.SOB_CONT_CHG_DGR" minWidth="60" align="middle" merge />
+                            <Column field="GUBUN" type="text" :header="labels.DIV" width="60" align="middle" />
+                            <Column field="G_SCNST_DT" type="date" :header="labels.SOB_CONT_SCNST_DT2" :headerGroup="labels.SOB_CONT_G_ALL" width="90" align="middle" format="ymd" />
+                            <Column field="G_CCNST_DT" type="date" :header="labels.SOB_CONT_CCNST_DT2" :headerGroup="labels.SOB_CONT_G_ALL" width="90" align="middle" format="ymd" />
+                            <Column field="G_CONT_AMT" type="number" :header="labels.MM_CONT_AMT" :headerGroup="labels.SOB_CONT_G_ALL" width="110" align="end" format="#,##0" />
+                            <Column field="G_SPLPRC_AMT" type="number" :header="labels.EXA_SPLPRC_AMT" :headerGroup="labels.SOB_CONT_G_ALL" width="110" align="end" format="#,##0" />
+                            <Column field="G_VAT" type="number" :header="labels.SOB_VAT" :headerGroup="labels.SOB_CONT_G_ALL" width="110" align="end" format="#,##0" />
+                            <Column field="G_TXFRE_AMT" type="number" :header="labels.SOB_TXFRE_AMT" :headerGroup="labels.SOB_CONT_G_ALL" width="110" align="end" format="#,##0" />
+                            <Column field="GO_CONT_AMT" type="number" :header="labels.MM_CONT_AMT" :headerGroup="labels.SOB_CONT_G_OCO" width="110" align="end" format="#,##0" />
+                            <Column field="GO_SPLPRC_AMT" type="number" :header="labels.EXA_SPLPRC_AMT" :headerGroup="labels.SOB_CONT_G_OCO" width="110" align="end" format="#,##0" />
+                            <Column field="GO_VAT" type="number" :header="labels.SOB_VAT" :headerGroup="labels.SOB_CONT_G_OCO" width="110" align="end" format="#,##0" />
+                            <Column field="GO_TXFRE_AMT" type="number" :header="labels.SOB_TXFRE_AMT" :headerGroup="labels.SOB_CONT_G_OCO" width="110" align="end" format="#,##0" />
+                            <Column field="GT_CONT_AMT" type="number" :header="labels.MM_CONT_AMT" :headerGroup="labels.SOB_CONT_G_OTH" width="110" align="end" format="#,##0" />
+                            <Column field="GT_SPLPRC_AMT" type="number" :header="labels.EXA_SPLPRC_AMT" :headerGroup="labels.SOB_CONT_G_OTH" width="110" align="end" format="#,##0" />
+                            <Column field="GT_VAT" type="number" :header="labels.SOB_VAT" :headerGroup="labels.SOB_CONT_G_OTH" width="110" align="end" format="#,##0" />
+                            <Column field="GT_TXFRE_AMT" type="number" :header="labels.SOB_TXFRE_AMT" :headerGroup="labels.SOB_CONT_G_OTH" width="110" align="end" format="#,##0" />
+                            <Column field="T_SCNST_DT" type="date" :header="labels.SOB_CONT_SCNST_DT2" :headerGroup="labels.SOB_CONT_T_ALL" width="90" align="middle" format="ymd" />
+                            <Column field="T_CCNST_DT" type="date" :header="labels.SOB_CONT_CCNST_DT2" :headerGroup="labels.SOB_CONT_T_ALL" width="90" align="middle" format="ymd" />
+                            <Column field="T_CONT_AMT" type="number" :header="labels.MM_CONT_AMT" :headerGroup="labels.SOB_CONT_T_ALL" width="110" align="end" format="#,##0" />
+                            <Column field="T_SPLPRC_AMT" type="number" :header="labels.EXA_SPLPRC_AMT" :headerGroup="labels.SOB_CONT_T_ALL" width="110" align="end" format="#,##0" />
+                            <Column field="T_VAT" type="number" :header="labels.SOB_VAT" :headerGroup="labels.SOB_CONT_T_ALL" width="110" align="end" format="#,##0" />
+                            <Column field="T_TXFRE_AMT" type="number" :header="labels.SOB_TXFRE_AMT" :headerGroup="labels.SOB_CONT_T_ALL" width="110" align="end" format="#,##0" />
+                            <Column field="TO_CONT_AMT" type="number" :header="labels.MM_CONT_AMT" :headerGroup="labels.SOB_CONT_T_OCO" width="110" align="end" format="#,##0" />
+                            <Column field="TO_SPLPRC_AMT" type="number" :header="labels.EXA_SPLPRC_AMT" :headerGroup="labels.SOB_CONT_T_OCO" width="110" align="end" format="#,##0" />
+                            <Column field="TO_VAT" type="number" :header="labels.SOB_VAT" :headerGroup="labels.SOB_CONT_T_OCO" width="110" align="end" format="#,##0" />
+                            <Column field="TO_TXFRE_AMT" type="number" :header="labels.SOB_TXFRE_AMT" :headerGroup="labels.SOB_CONT_T_OCO" width="110" align="end" format="#,##0" />
+                            <Column field="TT_CONT_AMT" type="number" :header="labels.MM_CONT_AMT" :headerGroup="labels.SOB_CONT_T_OTH" width="110" align="end" format="#,##0" />
+                            <Column field="TT_SPLPRC_AMT" type="number" :header="labels.EXA_SPLPRC_AMT" :headerGroup="labels.SOB_CONT_T_OTH" width="110" align="end" format="#,##0" />
+                            <Column field="TT_VAT" type="number" :header="labels.SOB_VAT" :headerGroup="labels.SOB_CONT_T_OTH" width="110" align="end" format="#,##0" />
+                            <Column field="TT_TXFRE_AMT" type="number" :header="labels.SOB_TXFRE_AMT" :headerGroup="labels.SOB_CONT_T_OTH" width="110" align="end" format="#,##0" />
+                        </GridPanel>
                     </TabPanel>
                     <!-- 공동도급사 -->
                     <TabPanel :value="2">
-
+                        <GridPanel :store="jointStore" :sortable="false" :frozen="2" flex="1" actionBar="toolbar" :editable="hasRow()" add delete save rowStatus filterable :rowNumHeader="labels.SEQ"
+                                   @add="onAddTabRow" @save="onSaveJoint" @cell-edit="onJointCellEdit">
+                            <Column field="BRNO" type="finder" :finder="{ type: 'custcode', valueField: 'BR_RR_NO' }" :fillMap="{ CUST_CD: 'CUST_CD', CUST_NM: 'CUST_NM' }"
+                                    :header="labels.BRNO" minWidth="110" align="middle" format="bizNo" editOnInsert required />
+                            <Column field="CUST_NM" requiredWhen="BRNO" type="text" :header="labels.SOB_CONT_JOINT_NM" minWidth="200" flex="1" align="start" :editable="false" />
+                            <Column field="LM_YN" type="select" :options="[{ label: labels.SOB_CONT_LM_Y, value: '1' }, { label: labels.SOB_CONT_LM_N, value: '0' }]" :header="labels.LM_YN" minWidth="90" align="middle" editable required />
+                            <Column field="UNTK_TP" type="select" codeGroup="SOZ008" :header="labels.SOB_CONT_UNTK_TP" minWidth="80" align="middle" editable required />
+                            <Column field="SKAT_RT" type="number" :header="labels.SOB_CONT_SKAT_RT" minWidth="80" align="end" format="#,##0.00" editable />
+                            <Column field="UNTK_AMT" type="number" :header="labels.UNTK_AMT" minWidth="120" align="end" format="#,##0" formula="$SPLPRC_AMT+$VAT+$TXFRE_AMT" :editable="false" />
+                            <Column field="SPLPRC_AMT" type="number" :header="labels.EXA_SPLPRC_AMT" minWidth="120" align="end" format="#,##0" editable />
+                            <Column field="VAT" type="number" :header="labels.SOB_VAT" minWidth="120" align="end" format="#,##0" editable />
+                            <Column field="TXFRE_AMT" type="number" :header="labels.SOB_TXFRE_AMT" minWidth="120" align="end" format="#,##0" editable />
+                            <Column field="CHR_PSN_CADDR" type="text" :header="labels.CHARGER_CONTACT" minWidth="110" align="middle" format="phone" editable :maxLength="100" />
+                            <Column field="RMKS" type="text" :header="labels.RMKS" minWidth="120" align="start" editable :maxLength="50" />
+                            <Column field="SIT_CD" type="text" :header="labels.SIT_CD" hidden />
+                            <Column field="DGR_CONT_SEQ" type="text" :header="labels.DGR" hidden />
+                            <Column field="CUST_CD" type="text" :header="labels.CUST_CD" hidden />
+                        </GridPanel>
                     </TabPanel>
                     <!-- 발주처/원도급사 -->
                     <TabPanel :value="3">
-
+                        <GridPanel :store="custStore" :sortable="false" flex="1" actionBar="toolbar" :editable="hasRow()" add delete save rowStatus filterable :rowNumHeader="labels.SEQ"
+                                   @add="onAddTabRow" @save="onSaveCust" @cell-edit="onCustCellEdit">
+                            <Column field="ORD_DMD_DIV" type="select" codeGroup="SOC003" :header="labels.DIV" minWidth="80" align="start" editOnInsert required />
+                            <Column field="BR_NO" type="finder" :finder="{ type: 'custcode', valueField: 'BR_RR_NO' }" :fillMap="{ CUST_CD: 'CUST_CD', CUST_NM: 'CUST_NM' }"
+                                    :header="labels.BRNO" minWidth="110" align="middle" format="bizNo" editOnInsert required />
+                            <Column field="CUST_NM" requiredWhen="BR_NO" type="text" :header="labels.PARTNER_NM" minWidth="100" width="200" flex="1" align="start" :editable="false" />
+                            <Column field="CHR_PSN_CADDR" type="text" :header="labels.CHARGER_CONTACT" minWidth="110" align="middle" format="phone" editable :maxLength="100" />
+                            <Column field="SKAT_RT" type="number" :header="labels.SOB_CONT_SKAT_RT" minWidth="80" align="end" format="#,##0.00" editable />
+                            <Column field="EVAL_REQ_OBJ_YN" type="select" :options="[{ label: 'Y', value: '1' }, { label: 'N', value: '0' }]" :header="labels.SOB_CONT_EVAL_REQ_OBJ_YN" minWidth="70" align="middle" editable required />
+                            <Column field="SIT_CD" type="text" :header="labels.SIT_CD" hidden />
+                            <Column field="DGR_CONT_SEQ" type="text" :header="labels.DGR" hidden />
+                            <Column field="CUST_CD" type="text" :header="labels.CUST_CD" hidden />
+                            <Column field="REPR_CO_YN" type="text" header="REPR_CO_YN" hidden />
+                        </GridPanel>
                     </TabPanel>
                     <!-- 보증증권 -->
                     <TabPanel :value="4">
-
+                        <GridPanel :store="gntStore" :sortable="false" :frozen="1" flex="1" actionBar="toolbar" :editable="hasRow()" add delete save rowStatus filterable :rowNumHeader="labels.SEQ"
+                                   @add="onAddTabRow" @save="onSaveGnt">
+                            <Column field="GNT_KND" type="select" codeGroup="SOC004" :header="labels.SOB_CONT_GNT_KND" minWidth="160" align="start" editable />
+                            <Column field="ISS_ORG" type="text" :header="labels.VNDR_ISS_ORG" minWidth="150" align="start" editable :maxLength="100" />
+                            <Column field="ISS_DT" type="date" :header="labels.SOB_CONT_ISS_DT" minWidth="95" align="middle" format="ymd" editable />
+                            <Column field="GNT_STR_DT" type="date" :header="labels.SOB_CONT_GNT_STR_DT" minWidth="95" align="middle" format="ymd" editable />
+                            <Column field="GNT_END_DT" type="date" :header="labels.SOB_CONT_GNT_END_DT" minWidth="95" align="middle" format="ymd" editable />
+                            <Column field="CONT_AMT" type="number" :header="labels.MM_CONT_AMT" minWidth="120" align="end" format="#,##0" editable />
+                            <Column field="GNT_RT" type="number" :header="labels.SOB_CONT_GNT_RT" minWidth="80" align="end" format="#,##0.00" editable />
+                            <Column field="GNT_AMT" type="number" :header="labels.DMNY_AM" minWidth="120" align="end" format="#,##0" editable />
+                            <Column field="WRR_NO" type="text" :header="labels.SOB_CONT_WRR_NO" minWidth="130" align="start" editable :maxLength="30" />
+                            <Column field="GNT_RMKS" type="text" :header="labels.GNT_CTS" minWidth="170" align="start" editable :maxLength="300" />
+                            <Column field="CHRGE" type="number" :header="labels.SOB_CONT_CHRGE" minWidth="120" align="end" format="#,##0" editable />
+                            <Column field="CONT_FR_DT" type="date" :header="labels.CONTRACT_START_DATE" minWidth="95" align="middle" format="ymd" editable />
+                            <Column field="CONT_TO_DT" type="date" :header="labels.CONTRACT_END_DATE" minWidth="95" align="middle" format="ymd" editable />
+                            <Column field="AINT" type="number" :header="labels.SOB_CONT_AINT" minWidth="120" align="end" format="#,##0" editable />
+                            <Column field="PREPAY_AMT" type="number" :header="labels.MMC_OC_PRPD_AMT" minWidth="120" align="end" format="#,##0" editable />
+                            <Column field="END_DT" type="date" :header="labels.SOB_CONT_END_DT" minWidth="95" align="middle" format="ymd" editable />
+                            <Column field="WI_INFO" type="text" :header="labels.CTP" minWidth="130" align="start" editable :maxLength="100" />
+                            <Column field="WI_CONT_AMT" type="number" :header="labels.SOB_CONT_WI_CONT_AMT" minWidth="120" align="end" format="#,##0" editable />
+                            <Column field="PDI_DT" type="date" :header="labels.SOB_CONT_PDI_DT" minWidth="100" align="middle" format="ymd" editable />
+                            <Column field="ELEC_QT" type="text" :header="labels.SOB_CONT_ELEC_QT" minWidth="80" align="start" editable :maxLength="50" />
+                            <Column field="USE_PLS" type="text" :header="labels.SOB_CONT_USE_PLS" minWidth="150" align="start" editable :maxLength="100" />
+                            <Column field="CREDITOR_NM" type="text" :header="labels.SOB_CONT_CREDITOR_NM" minWidth="100" align="middle" editable :maxLength="30" />
+                            <Column field="USE_AMT" type="number" :header="labels.SOB_CONT_USE_AMT" minWidth="120" align="end" format="#,##0" editable />
+                            <Column field="EQP_NM" type="text" :header="labels.EQ_EQMT_NM" minWidth="110" align="start" editable :maxLength="50" />
+                            <Column field="SCNST_NM" type="text" :header="labels.SOB_CONT_SCNST_NM" minWidth="130" align="start" editable :maxLength="100" />
+                            <Column field="SCUST_NM" type="text" :header="labels.SOB_CONT_SCUST_NM" minWidth="110" align="start" editable :maxLength="100" />
+                            <Column field="SIT_CD" type="text" :header="labels.SIT_CD" hidden />
+                            <Column field="DGR_CONT_SEQ" type="text" :header="labels.DGR" hidden />
+                            <Column field="SN" type="text" :header="labels.SEQ" hidden />
+                            <Column field="CUST_CD" type="text" :header="labels.CUST_CD" hidden />
+                            <Column field="BR_NO" type="text" :header="labels.BRNO" hidden />
+                            <Column field="CUST_NM" type="text" :header="labels.PARTNER_NM" hidden />
+                        </GridPanel>
                     </TabPanel>
                     <!-- 채권정보 -->
                     <TabPanel :value="5">
-
+                        <GridPanel :store="bndStore" :sortable="false" :frozen="1" flex="1" actionBar="toolbar" :editable="hasRow()" add delete save rowStatus filterable :rowNumHeader="labels.SEQ"
+                                   @add="onAddTabRow" @save="onSaveBnd">
+                            <Column field="BND_DIV" type="select" codeGroup="SOC005" :header="labels.SOB_CONT_BND_DIV" minWidth="100" align="start" editable />
+                            <Column field="DMD_ORG" type="text" :header="labels.SOB_CONT_DMD_ORG" minWidth="150" align="start" editable :maxLength="100" />
+                            <Column field="USAGE" type="text" :header="labels.AIQ_TARGET_PURPOSE" minWidth="180" align="start" editable :maxLength="200" />
+                            <Column field="SALE_DT" type="date" :header="labels.SOB_CONT_SALE_DT" minWidth="100" align="middle" format="ymd" editable />
+                            <Column field="BUY_AMT" type="number" :header="labels.SOB_CONT_BUY_AMT" minWidth="120" align="end" format="#,##0" editable />
+                            <Column field="CHRGE" type="number" :header="labels.SOB_CONT_CHRGE2" minWidth="120" align="end" format="#,##0" editable />
+                            <Column field="SIT_CD" type="text" :header="labels.SIT_CD" hidden />
+                            <Column field="DGR_CONT_SEQ" type="text" :header="labels.DGR" hidden />
+                            <Column field="SN" type="text" :header="labels.SEQ" hidden />
+                            <Column field="BND_NO" type="text" :header="labels.SOB_CONT_BND_NO" hidden />
+                            <Column field="PUBC_DT" type="text" :header="labels.PUBC_DT" hidden />
+                            <Column field="CUST_CD" type="text" :header="labels.CUST_CD" hidden />
+                            <Column field="BR_NO" type="text" :header="labels.BRNO" hidden />
+                            <Column field="CUST_NM" type="text" :header="labels.PARTNER_NM" hidden />
+                            <Column field="SALE_AMT" type="text" :header="labels.SOB_CONT_SALE_AMT" hidden />
+                            <Column field="DC_AMT" type="text" :header="labels.SOB_CONT_DC_AMT" hidden />
+                            <Column field="BURDEN_AMT" type="text" :header="labels.SOB_CONT_BURDEN_AMT" hidden />
+                            <Column field="ETM_DT" type="text" :header="labels.EQ_NOTE_ETM_DT" hidden />
+                            <Column field="RECEIPT_AMT" type="text" :header="labels.SOB_CONT_RECEIPT_AMT" hidden />
+                            <Column field="SELL_AMT" type="text" :header="labels.SOB_CONT_SELL_AMT" hidden />
+                            <Column field="RATE" type="text" :header="labels.SOB_CONT_RATE" hidden />
+                            <Column field="PINT" type="text" :header="labels.SOB_CONT_PINT" hidden />
+                            <Column field="STX" type="text" :header="labels.SOB_CONT_STX" hidden />
+                            <Column field="CTX" type="text" :header="labels.SOB_CONT_CTX" hidden />
+                            <Column field="JTX" type="text" :header="labels.SOB_CONT_JTX" hidden />
+                            <Column field="NTX" type="text" :header="labels.SOB_CONT_NTX" hidden />
+                            <Column field="SBT_PAMT" type="text" :header="labels.SOB_CONT_SBT_PAMT" hidden />
+                            <Column field="SLP_NO" type="text" :header="labels.SLP_NO" hidden />
+                        </GridPanel>
                     </TabPanel>
                     <!-- 첨부파일 -->
                     <TabPanel :value="6">
-
+                        <VBox flex="1" overflow="auto">
+                            <HBox pack="end">
+                                <Button :label="labels.SAVE_DTL" :disabled="!hasRow()" @click="saveAtfl" />
+                            </HBox>
+                            <FilePanel fileGroupId="so_contract" handler="sys" :uploadId="attach.uploadId" :readonly="!hasRow()" flex="1" />
+                        </VBox>
                     </TabPanel>                    
                 </TabPanels>
             </Tabs>
