@@ -1,0 +1,503 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- contract26(contract26) JAVA 판 매퍼 — Contract26Service(기반)가 부른다 · SP 판은 erp-so-contract26-sp.xml(Contract26SpService)
+     결과는 SP 판과 같아야 한다 · 키 = 칼럼명 그대로(화면 칸 키와 같음) · 감사 14칸(ins_* 7 · upd_* 7)은 서비스 AuditSupport.stamp 값(insUserId 등) -->
+<mapper namespace="hmplus.erp.so.sob.mapper.Contract26Mapper">
+
+    <!-- 계약정보 : 목록 — SP VPLUS40.PSOC_CONTRACT_Q 호출(조회 SP · 결과 집합 · 칼럼 = 표 칼럼 + 표시용 CONT_NO·G_CONT_NM·TOT_*·APRV_* 등 · FNL_DGR_YN 은 돌려주지 않음)
+         인자(위치 순): 1 'Q' · 2 법인코드 · 3 현장코드(앞부분 일치) · 4 최종차수만(1) · 5 계약종료건 포함(1) · 6~9 작업자(SP 가 받기만 함) · 10 확정 변경계약만(CONFIG SO/contract.query.chg-fixed-only) -->
+    <select id="selectList" statementType="CALLABLE" resultType="map">
+            { CALL VPLUS40.PSOC_CONTRACT_Q(
+                  #{WRK_TP         ,jdbcType=VARCHAR}
+                 ,#{CORP_CD        ,jdbcType=VARCHAR}
+                 ,#{SIT_CD         ,jdbcType=VARCHAR}
+                 ,#{CHK_FINAL      ,jdbcType=VARCHAR}
+                 ,#{CHK_ALL        ,jdbcType=VARCHAR}
+                 ,#{WRK_CORP       ,jdbcType=VARCHAR}
+                 ,#{WRK_ID         ,jdbcType=VARCHAR}
+                 ,#{WRK_DEPT       ,jdbcType=VARCHAR}
+                 ,#{WRK_USER_GROUP ,jdbcType=VARCHAR}
+                 ,#{CHG_FIX_ONLY   ,jdbcType=VARCHAR}
+            )}
+    </select>
+
+    <!-- 계약정보 : 한 건(키) -->
+    <select id="selectOne" resultType="map">
+    SELECT SIT_CD               -- 현장코드
+          ,DGR_CONT_SEQ         -- 차수계약순번
+          ,CORP_CD              -- 법인코드
+          ,CONT_NM              -- 계약명
+          ,SIT_NM               -- 현장명
+          ,CONT_DIV             -- 계약구분
+          ,CTP_DIV              -- 공종구분
+          ,CONT_DT              -- 계약일자
+          ,SCNST_DT             -- 착공일자
+          ,CCNST_DT             -- 준공일자
+          ,CCNST_EM_DT          -- 준공검사일자
+          ,CONT_AMT             -- 계약금액
+          ,SPLPRC_AMT           -- 공급가액
+          ,VAT                  -- 부가세액
+          ,TXFRE_AMT            -- 비과세금액
+          ,TXTN_RT              -- 과세비율
+          ,LM_YN                -- 주간사여부
+          ,OCO_SKAT_RT          -- 당사지분비율
+          ,OCO_CONT_AMT         -- 당사계약금액
+          ,OCO_SPLPRC_AMT       -- 당사공급가액
+          ,OCO_VAT              -- 당사부가세액
+          ,OCO_TXFRE_AMT        -- 당사비과세금액
+          ,OTHCO_SKAT_RT        -- 타사지분비율
+          ,OTHCO_CONT_AMT       -- 타사계약금액
+          ,OTHCO_SPLPRC_AMT     -- 타사공급가액
+          ,OTHCO_VAT            -- 타사부가세액
+          ,OTHCO_TXFRE_AMT      -- 타사비과세금액
+          ,DLY_CMPS_RT          -- 지체보상비율
+          ,PUB_PVT_DIV          -- 공공민간구분
+          ,DMST_SIT_YN          -- 공동도급여부
+          ,SCNT_YN              -- 하도급여부(하도급:1)
+          ,ZPCD                 -- 우편번호
+          ,ADDR1                -- 주소1
+          ,ADDR2                -- 주소2
+          ,MAIN_MNG_MATT        -- 주요관리사항
+          ,BILCLT_TRMS          -- 수금조건
+          ,NEW_OPN_YN           -- 신규개설여부
+          ,FNL_DGR_YN           -- 최종차수여부
+          ,CONT_PRGS_STATS      -- 계약진행상태
+          ,CONT_FIX             -- 계약확정여부(0)
+          ,STAMPTX_DT           -- 인지세납부일자
+          ,STAMPTX_AMT          -- 인지세납부금액
+          ,ATFL_GRP             -- 첨부파일그룹
+          ,KISCON_ID            -- 키스콘ID
+          ,REG_DT               -- 등록일자
+          ,CONT_TP              -- 계약유형(SOC006)
+          ,APRV_NO              -- 승인번호
+          ,INS_CALLER_SYSTEM_ID
+          ,INS_CALLER_SERVICE_ID
+          ,INS_SYSTEM_ID       
+          ,INS_SERVICE_ID      
+          ,INS_USER_ID         
+          ,INS_IP              
+          ,INS_DATETIME        
+          ,UPD_CALLER_SYSTEM_ID
+          ,UPD_CALLER_SERVICE_ID
+          ,UPD_SYSTEM_ID       
+          ,UPD_SERVICE_ID      
+          ,UPD_USER_ID         
+          ,UPD_IP               -- 수정자IP
+          ,UPD_DATETIME        
+          ,CSH_CONV_CD         
+      FROM VPLUS40.TSOC_CONTRACT
+         WHERE SIT_CD = #{SIT_CD}
+           AND DGR_CONT_SEQ = #{DGR_CONT_SEQ}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO VPLUS40.TSOC_CONTRACT (
+               SIT_CD
+             , DGR_CONT_SEQ
+             , CORP_CD
+             , CONT_NM
+             , SIT_NM
+             , CONT_DIV
+             , CTP_DIV
+             , CONT_DT
+             , SCNST_DT
+             , CCNST_DT
+             , CCNST_EM_DT
+             , CONT_AMT
+             , SPLPRC_AMT
+             , VAT
+             , TXFRE_AMT
+             , TXTN_RT
+             , LM_YN
+             , OCO_SKAT_RT
+             , OCO_CONT_AMT
+             , OCO_SPLPRC_AMT
+             , OCO_VAT
+             , OCO_TXFRE_AMT
+             , OTHCO_SKAT_RT
+             , OTHCO_CONT_AMT
+             , OTHCO_SPLPRC_AMT
+             , OTHCO_VAT
+             , OTHCO_TXFRE_AMT
+             , DLY_CMPS_RT
+             , PUB_PVT_DIV
+             , DMST_SIT_YN
+             , SCNT_YN
+             , ZPCD
+             , ADDR1
+             , ADDR2
+             , MAIN_MNG_MATT
+             , BILCLT_TRMS
+             , NEW_OPN_YN
+             , FNL_DGR_YN
+             , CONT_PRGS_STATS
+             , CONT_FIX
+             , STAMPTX_DT
+             , STAMPTX_AMT
+             , ATFL_GRP
+             , KISCON_ID
+             , REG_DT
+             , CONT_TP
+             , APRV_NO
+             , CSH_CONV_CD
+             , ins_user_id
+             , ins_datetime
+             , ins_ip
+             , ins_caller_system_id
+             , ins_caller_service_id
+             , ins_system_id
+             , ins_service_id
+             , upd_user_id
+             , upd_datetime
+             , upd_ip
+             , upd_caller_system_id
+             , upd_caller_service_id
+             , upd_system_id
+             , upd_service_id)
+        VALUES (
+               #{SIT_CD,jdbcType=VARCHAR}
+             , #{DGR_CONT_SEQ,jdbcType=VARCHAR}
+             , #{CORP_CD,jdbcType=VARCHAR}
+             , #{CONT_NM,jdbcType=VARCHAR}
+             , #{SIT_NM,jdbcType=VARCHAR}
+             , #{CONT_DIV,jdbcType=VARCHAR}
+             , #{CTP_DIV,jdbcType=VARCHAR}
+             , #{CONT_DT,jdbcType=VARCHAR}
+             , #{SCNST_DT,jdbcType=VARCHAR}
+             , #{CCNST_DT,jdbcType=VARCHAR}
+             , #{CCNST_EM_DT,jdbcType=VARCHAR}
+             , #{CONT_AMT,jdbcType=DECIMAL}
+             , #{SPLPRC_AMT,jdbcType=DECIMAL}
+             , #{VAT,jdbcType=DECIMAL}
+             , #{TXFRE_AMT,jdbcType=DECIMAL}
+             , #{TXTN_RT,jdbcType=DECIMAL}
+             , #{LM_YN,jdbcType=VARCHAR}
+             , #{OCO_SKAT_RT,jdbcType=DECIMAL}
+             , #{OCO_CONT_AMT,jdbcType=DECIMAL}
+             , #{OCO_SPLPRC_AMT,jdbcType=DECIMAL}
+             , #{OCO_VAT,jdbcType=DECIMAL}
+             , #{OCO_TXFRE_AMT,jdbcType=DECIMAL}
+             , #{OTHCO_SKAT_RT,jdbcType=DECIMAL}
+             , #{OTHCO_CONT_AMT,jdbcType=DECIMAL}
+             , #{OTHCO_SPLPRC_AMT,jdbcType=DECIMAL}
+             , #{OTHCO_VAT,jdbcType=DECIMAL}
+             , #{OTHCO_TXFRE_AMT,jdbcType=DECIMAL}
+             , #{DLY_CMPS_RT,jdbcType=DECIMAL}
+             , #{PUB_PVT_DIV,jdbcType=VARCHAR}
+             , #{DMST_SIT_YN,jdbcType=VARCHAR}
+             , #{SCNT_YN,jdbcType=VARCHAR}
+             , #{ZPCD,jdbcType=VARCHAR}
+             , #{ADDR1,jdbcType=VARCHAR}
+             , #{ADDR2,jdbcType=VARCHAR}
+             , #{MAIN_MNG_MATT,jdbcType=VARCHAR}
+             , #{BILCLT_TRMS,jdbcType=VARCHAR}
+             , #{NEW_OPN_YN,jdbcType=VARCHAR}
+             , #{FNL_DGR_YN,jdbcType=VARCHAR}
+             , #{CONT_PRGS_STATS,jdbcType=VARCHAR}
+             , #{CONT_FIX,jdbcType=VARCHAR}
+             , #{STAMPTX_DT,jdbcType=VARCHAR}
+             , #{STAMPTX_AMT,jdbcType=DECIMAL}
+             , #{ATFL_GRP,jdbcType=VARCHAR}
+             , #{KISCON_ID,jdbcType=VARCHAR}
+             , #{REG_DT,jdbcType=VARCHAR}
+             , #{CONT_TP,jdbcType=VARCHAR}
+             , #{APRV_NO,jdbcType=VARCHAR}
+             , #{CSH_CONV_CD,jdbcType=VARCHAR}
+             , #{insUserId,jdbcType=VARCHAR}
+             , #{insDatetime,jdbcType=TIMESTAMP}
+             , #{insIp,jdbcType=VARCHAR}
+             , #{insCallerSystemId,jdbcType=VARCHAR}
+             , #{insCallerServiceId,jdbcType=VARCHAR}
+             , #{insSystemId,jdbcType=VARCHAR}
+             , #{insServiceId,jdbcType=VARCHAR}
+             , #{updUserId,jdbcType=VARCHAR}
+             , #{updDatetime,jdbcType=TIMESTAMP}
+             , #{updIp,jdbcType=VARCHAR}
+             , #{updCallerSystemId,jdbcType=VARCHAR}
+             , #{updCallerServiceId,jdbcType=VARCHAR}
+             , #{updSystemId,jdbcType=VARCHAR}
+             , #{updServiceId,jdbcType=VARCHAR})
+    </insert>
+
+    <update id="update">
+        UPDATE VPLUS40.TSOC_CONTRACT
+           SET CORP_CD = #{CORP_CD,jdbcType=VARCHAR}
+             , CONT_NM = #{CONT_NM,jdbcType=VARCHAR}
+             , SIT_NM = #{SIT_NM,jdbcType=VARCHAR}
+             , CONT_DIV = #{CONT_DIV,jdbcType=VARCHAR}
+             , CTP_DIV = #{CTP_DIV,jdbcType=VARCHAR}
+             , CONT_DT = #{CONT_DT,jdbcType=VARCHAR}
+             , SCNST_DT = #{SCNST_DT,jdbcType=VARCHAR}
+             , CCNST_DT = #{CCNST_DT,jdbcType=VARCHAR}
+             , CCNST_EM_DT = #{CCNST_EM_DT,jdbcType=VARCHAR}
+             , CONT_AMT = #{CONT_AMT,jdbcType=DECIMAL}
+             , SPLPRC_AMT = #{SPLPRC_AMT,jdbcType=DECIMAL}
+             , VAT = #{VAT,jdbcType=DECIMAL}
+             , TXFRE_AMT = #{TXFRE_AMT,jdbcType=DECIMAL}
+             , TXTN_RT = #{TXTN_RT,jdbcType=DECIMAL}
+             , LM_YN = #{LM_YN,jdbcType=VARCHAR}
+             , OCO_SKAT_RT = #{OCO_SKAT_RT,jdbcType=DECIMAL}
+             , OCO_CONT_AMT = #{OCO_CONT_AMT,jdbcType=DECIMAL}
+             , OCO_SPLPRC_AMT = #{OCO_SPLPRC_AMT,jdbcType=DECIMAL}
+             , OCO_VAT = #{OCO_VAT,jdbcType=DECIMAL}
+             , OCO_TXFRE_AMT = #{OCO_TXFRE_AMT,jdbcType=DECIMAL}
+             , OTHCO_SKAT_RT = #{OTHCO_SKAT_RT,jdbcType=DECIMAL}
+             , OTHCO_CONT_AMT = #{OTHCO_CONT_AMT,jdbcType=DECIMAL}
+             , OTHCO_SPLPRC_AMT = #{OTHCO_SPLPRC_AMT,jdbcType=DECIMAL}
+             , OTHCO_VAT = #{OTHCO_VAT,jdbcType=DECIMAL}
+             , OTHCO_TXFRE_AMT = #{OTHCO_TXFRE_AMT,jdbcType=DECIMAL}
+             , DLY_CMPS_RT = #{DLY_CMPS_RT,jdbcType=DECIMAL}
+             , PUB_PVT_DIV = #{PUB_PVT_DIV,jdbcType=VARCHAR}
+             , DMST_SIT_YN = #{DMST_SIT_YN,jdbcType=VARCHAR}
+             , SCNT_YN = #{SCNT_YN,jdbcType=VARCHAR}
+             , ZPCD = #{ZPCD,jdbcType=VARCHAR}
+             , ADDR1 = #{ADDR1,jdbcType=VARCHAR}
+             , ADDR2 = #{ADDR2,jdbcType=VARCHAR}
+             , MAIN_MNG_MATT = #{MAIN_MNG_MATT,jdbcType=VARCHAR}
+             , BILCLT_TRMS = #{BILCLT_TRMS,jdbcType=VARCHAR}
+             , NEW_OPN_YN = #{NEW_OPN_YN,jdbcType=VARCHAR}
+             , FNL_DGR_YN = #{FNL_DGR_YN,jdbcType=VARCHAR}
+             , CONT_PRGS_STATS = #{CONT_PRGS_STATS,jdbcType=VARCHAR}
+             , CONT_FIX = #{CONT_FIX,jdbcType=VARCHAR}
+             , STAMPTX_DT = #{STAMPTX_DT,jdbcType=VARCHAR}
+             , STAMPTX_AMT = #{STAMPTX_AMT,jdbcType=DECIMAL}
+             , ATFL_GRP = #{ATFL_GRP,jdbcType=VARCHAR}
+             , KISCON_ID = #{KISCON_ID,jdbcType=VARCHAR}
+             , REG_DT = #{REG_DT,jdbcType=VARCHAR}
+             , CONT_TP = #{CONT_TP,jdbcType=VARCHAR}
+             , APRV_NO = #{APRV_NO,jdbcType=VARCHAR}
+             , CSH_CONV_CD = #{CSH_CONV_CD,jdbcType=VARCHAR}
+             , upd_user_id = #{updUserId,jdbcType=VARCHAR}
+             , upd_datetime = #{updDatetime,jdbcType=TIMESTAMP}
+             , upd_ip = #{updIp,jdbcType=VARCHAR}
+             , upd_caller_system_id = #{updCallerSystemId,jdbcType=VARCHAR}
+             , upd_caller_service_id = #{updCallerServiceId,jdbcType=VARCHAR}
+             , upd_system_id = #{updSystemId,jdbcType=VARCHAR}
+             , upd_service_id = #{updServiceId,jdbcType=VARCHAR}
+         WHERE SIT_CD = #{SIT_CD,jdbcType=VARCHAR}
+           AND DGR_CONT_SEQ = #{DGR_CONT_SEQ,jdbcType=VARCHAR}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM VPLUS40.TSOC_CONTRACT
+         WHERE SIT_CD = #{SIT_CD,jdbcType=VARCHAR}
+           AND DGR_CONT_SEQ = #{DGR_CONT_SEQ,jdbcType=VARCHAR}
+    </delete>
+
+    <!-- 변경계약정보 : 목록(마스터 키 SIT_CD · DGR_CONT_SEQ) -->
+    <select id="selectListDtl" resultType="map">
+    SELECT SIT_CD               -- 현장코드
+          ,DGR_CONT_SEQ         -- 차수계약순번
+          ,CHG_CONT_SEQ         -- 변경계약순번
+          ,CORP_CD              -- 법인코드
+          ,CHG_CONT_DT          -- 변경계약일자
+          ,BFCHG_CCNST_DT       -- 변경전준공일자
+          ,AFCHG_CCNST_DT       -- 변경후준공일자
+          ,AFCHG_SKAT_RT        -- 변경후지분비율
+          ,AFCHG_TXTN_RT        -- 변경후과세비율
+          ,BFCHG_CONT_AMT       -- 변경전계약금액
+          ,BFCHG_SPLPRC_AMT     -- 변경전공급가액
+          ,BFCHG_VAT            -- 변경전부가세액
+          ,BFCHG_TXFRE_AMT      -- 변경전비과세금액
+          ,BFCHG_BILCLT_TRMS    -- 변경전수금조건
+          ,CHG_CONT_AMT         -- 변경계약금액
+          ,CHG_SPLPRC_AMT       -- 변경공급가액
+          ,CHG_VAT              -- 변경부가세액
+          ,CHG_TXFRE_AMT        -- 변경비과세금액
+          ,AFCHG_BILCLT_TRMS    -- 수금조건
+          ,OCO_BFCHG_CONT_AMT   -- 당사변경전계약금액
+          ,OCO_BFCHG_SPLPRC_AMT -- 당사변경전공급가액
+          ,OCO_BFCHG_VAT        -- 당사변경전부가세액
+          ,OCO_BFCHG_TXFRE_AMT  -- 당사변경전비과세금액
+          ,OCO_CHG_CONT_AMT     -- 당사변경계약금액
+          ,OCO_CHG_SPLPRC_AMT   -- 당사변경공급가액
+          ,OCO_CHG_VAT          -- 당사변경부가세액
+          ,OCO_CHG_TXFRE_AMT    -- 당사변경비과세금액
+          ,CHG_CONT_PRGS_STATS  -- 변경계약진행상태
+          ,FNL_CHG_DGR_YN       -- 최종변경차수여부
+          ,CONT_FIX             -- 계약완료(0)
+          ,RMKS                 -- 비고
+          ,BFCHG_SCNST_DT       -- 변경전착공일자
+          ,AFCHG_SCNST_DT       -- 변경후착공일자
+          ,APRV_NO              -- 승인번호
+          ,INS_CALLER_SYSTEM_ID
+          ,INS_CALLER_SERVICE_ID
+          ,INS_SYSTEM_ID       
+          ,INS_SERVICE_ID      
+          ,INS_USER_ID         
+          ,INS_IP              
+          ,INS_DATETIME        
+          ,UPD_CALLER_SYSTEM_ID
+          ,UPD_CALLER_SERVICE_ID
+          ,UPD_SYSTEM_ID       
+          ,UPD_SERVICE_ID      
+          ,UPD_USER_ID         
+          ,UPD_IP               -- 수정자IP
+          ,UPD_DATETIME        
+      FROM VPLUS40.TSOC_CHG_CONTRACT
+     WHERE SIT_CD = #{SIT_CD}
+       AND DGR_CONT_SEQ = #{DGR_CONT_SEQ}
+     ORDER BY SIT_CD, DGR_CONT_SEQ, CHG_CONT_SEQ
+    </select>
+
+    <insert id="insertDtl">
+        INSERT INTO VPLUS40.TSOC_CHG_CONTRACT (
+               SIT_CD
+             , DGR_CONT_SEQ
+             , CHG_CONT_SEQ
+             , CORP_CD
+             , CHG_CONT_DT
+             , BFCHG_CCNST_DT
+             , AFCHG_CCNST_DT
+             , AFCHG_SKAT_RT
+             , AFCHG_TXTN_RT
+             , BFCHG_CONT_AMT
+             , BFCHG_SPLPRC_AMT
+             , BFCHG_VAT
+             , BFCHG_TXFRE_AMT
+             , BFCHG_BILCLT_TRMS
+             , CHG_CONT_AMT
+             , CHG_SPLPRC_AMT
+             , CHG_VAT
+             , CHG_TXFRE_AMT
+             , AFCHG_BILCLT_TRMS
+             , OCO_BFCHG_CONT_AMT
+             , OCO_BFCHG_SPLPRC_AMT
+             , OCO_BFCHG_VAT
+             , OCO_BFCHG_TXFRE_AMT
+             , OCO_CHG_CONT_AMT
+             , OCO_CHG_SPLPRC_AMT
+             , OCO_CHG_VAT
+             , OCO_CHG_TXFRE_AMT
+             , CHG_CONT_PRGS_STATS
+             , FNL_CHG_DGR_YN
+             , CONT_FIX
+             , RMKS
+             , BFCHG_SCNST_DT
+             , AFCHG_SCNST_DT
+             , APRV_NO
+             , ins_user_id
+             , ins_datetime
+             , ins_ip
+             , ins_caller_system_id
+             , ins_caller_service_id
+             , ins_system_id
+             , ins_service_id
+             , upd_user_id
+             , upd_datetime
+             , upd_ip
+             , upd_caller_system_id
+             , upd_caller_service_id
+             , upd_system_id
+             , upd_service_id)
+        VALUES (
+               #{SIT_CD,jdbcType=VARCHAR}
+             , #{DGR_CONT_SEQ,jdbcType=VARCHAR}
+             , #{CHG_CONT_SEQ,jdbcType=VARCHAR}
+             , #{CORP_CD,jdbcType=VARCHAR}
+             , #{CHG_CONT_DT,jdbcType=VARCHAR}
+             , #{BFCHG_CCNST_DT,jdbcType=VARCHAR}
+             , #{AFCHG_CCNST_DT,jdbcType=VARCHAR}
+             , #{AFCHG_SKAT_RT,jdbcType=DECIMAL}
+             , #{AFCHG_TXTN_RT,jdbcType=DECIMAL}
+             , #{BFCHG_CONT_AMT,jdbcType=DECIMAL}
+             , #{BFCHG_SPLPRC_AMT,jdbcType=DECIMAL}
+             , #{BFCHG_VAT,jdbcType=DECIMAL}
+             , #{BFCHG_TXFRE_AMT,jdbcType=DECIMAL}
+             , #{BFCHG_BILCLT_TRMS,jdbcType=VARCHAR}
+             , #{CHG_CONT_AMT,jdbcType=DECIMAL}
+             , #{CHG_SPLPRC_AMT,jdbcType=DECIMAL}
+             , #{CHG_VAT,jdbcType=DECIMAL}
+             , #{CHG_TXFRE_AMT,jdbcType=DECIMAL}
+             , #{AFCHG_BILCLT_TRMS,jdbcType=VARCHAR}
+             , #{OCO_BFCHG_CONT_AMT,jdbcType=DECIMAL}
+             , #{OCO_BFCHG_SPLPRC_AMT,jdbcType=DECIMAL}
+             , #{OCO_BFCHG_VAT,jdbcType=DECIMAL}
+             , #{OCO_BFCHG_TXFRE_AMT,jdbcType=DECIMAL}
+             , #{OCO_CHG_CONT_AMT,jdbcType=DECIMAL}
+             , #{OCO_CHG_SPLPRC_AMT,jdbcType=DECIMAL}
+             , #{OCO_CHG_VAT,jdbcType=DECIMAL}
+             , #{OCO_CHG_TXFRE_AMT,jdbcType=DECIMAL}
+             , #{CHG_CONT_PRGS_STATS,jdbcType=VARCHAR}
+             , #{FNL_CHG_DGR_YN,jdbcType=VARCHAR}
+             , #{CONT_FIX,jdbcType=VARCHAR}
+             , #{RMKS,jdbcType=VARCHAR}
+             , #{BFCHG_SCNST_DT,jdbcType=VARCHAR}
+             , #{AFCHG_SCNST_DT,jdbcType=VARCHAR}
+             , #{APRV_NO,jdbcType=VARCHAR}
+             , #{insUserId,jdbcType=VARCHAR}
+             , #{insDatetime,jdbcType=TIMESTAMP}
+             , #{insIp,jdbcType=VARCHAR}
+             , #{insCallerSystemId,jdbcType=VARCHAR}
+             , #{insCallerServiceId,jdbcType=VARCHAR}
+             , #{insSystemId,jdbcType=VARCHAR}
+             , #{insServiceId,jdbcType=VARCHAR}
+             , #{updUserId,jdbcType=VARCHAR}
+             , #{updDatetime,jdbcType=TIMESTAMP}
+             , #{updIp,jdbcType=VARCHAR}
+             , #{updCallerSystemId,jdbcType=VARCHAR}
+             , #{updCallerServiceId,jdbcType=VARCHAR}
+             , #{updSystemId,jdbcType=VARCHAR}
+             , #{updServiceId,jdbcType=VARCHAR})
+    </insert>
+
+    <update id="updateDtl">
+        UPDATE VPLUS40.TSOC_CHG_CONTRACT
+           SET CORP_CD = #{CORP_CD,jdbcType=VARCHAR}
+             , CHG_CONT_DT = #{CHG_CONT_DT,jdbcType=VARCHAR}
+             , BFCHG_CCNST_DT = #{BFCHG_CCNST_DT,jdbcType=VARCHAR}
+             , AFCHG_CCNST_DT = #{AFCHG_CCNST_DT,jdbcType=VARCHAR}
+             , AFCHG_SKAT_RT = #{AFCHG_SKAT_RT,jdbcType=DECIMAL}
+             , AFCHG_TXTN_RT = #{AFCHG_TXTN_RT,jdbcType=DECIMAL}
+             , BFCHG_CONT_AMT = #{BFCHG_CONT_AMT,jdbcType=DECIMAL}
+             , BFCHG_SPLPRC_AMT = #{BFCHG_SPLPRC_AMT,jdbcType=DECIMAL}
+             , BFCHG_VAT = #{BFCHG_VAT,jdbcType=DECIMAL}
+             , BFCHG_TXFRE_AMT = #{BFCHG_TXFRE_AMT,jdbcType=DECIMAL}
+             , BFCHG_BILCLT_TRMS = #{BFCHG_BILCLT_TRMS,jdbcType=VARCHAR}
+             , CHG_CONT_AMT = #{CHG_CONT_AMT,jdbcType=DECIMAL}
+             , CHG_SPLPRC_AMT = #{CHG_SPLPRC_AMT,jdbcType=DECIMAL}
+             , CHG_VAT = #{CHG_VAT,jdbcType=DECIMAL}
+             , CHG_TXFRE_AMT = #{CHG_TXFRE_AMT,jdbcType=DECIMAL}
+             , AFCHG_BILCLT_TRMS = #{AFCHG_BILCLT_TRMS,jdbcType=VARCHAR}
+             , OCO_BFCHG_CONT_AMT = #{OCO_BFCHG_CONT_AMT,jdbcType=DECIMAL}
+             , OCO_BFCHG_SPLPRC_AMT = #{OCO_BFCHG_SPLPRC_AMT,jdbcType=DECIMAL}
+             , OCO_BFCHG_VAT = #{OCO_BFCHG_VAT,jdbcType=DECIMAL}
+             , OCO_BFCHG_TXFRE_AMT = #{OCO_BFCHG_TXFRE_AMT,jdbcType=DECIMAL}
+             , OCO_CHG_CONT_AMT = #{OCO_CHG_CONT_AMT,jdbcType=DECIMAL}
+             , OCO_CHG_SPLPRC_AMT = #{OCO_CHG_SPLPRC_AMT,jdbcType=DECIMAL}
+             , OCO_CHG_VAT = #{OCO_CHG_VAT,jdbcType=DECIMAL}
+             , OCO_CHG_TXFRE_AMT = #{OCO_CHG_TXFRE_AMT,jdbcType=DECIMAL}
+             , CHG_CONT_PRGS_STATS = #{CHG_CONT_PRGS_STATS,jdbcType=VARCHAR}
+             , FNL_CHG_DGR_YN = #{FNL_CHG_DGR_YN,jdbcType=VARCHAR}
+             , CONT_FIX = #{CONT_FIX,jdbcType=VARCHAR}
+             , RMKS = #{RMKS,jdbcType=VARCHAR}
+             , BFCHG_SCNST_DT = #{BFCHG_SCNST_DT,jdbcType=VARCHAR}
+             , AFCHG_SCNST_DT = #{AFCHG_SCNST_DT,jdbcType=VARCHAR}
+             , APRV_NO = #{APRV_NO,jdbcType=VARCHAR}
+             , upd_user_id = #{updUserId,jdbcType=VARCHAR}
+             , upd_datetime = #{updDatetime,jdbcType=TIMESTAMP}
+             , upd_ip = #{updIp,jdbcType=VARCHAR}
+             , upd_caller_system_id = #{updCallerSystemId,jdbcType=VARCHAR}
+             , upd_caller_service_id = #{updCallerServiceId,jdbcType=VARCHAR}
+             , upd_system_id = #{updSystemId,jdbcType=VARCHAR}
+             , upd_service_id = #{updServiceId,jdbcType=VARCHAR}
+         WHERE SIT_CD = #{SIT_CD,jdbcType=VARCHAR}
+           AND DGR_CONT_SEQ = #{DGR_CONT_SEQ,jdbcType=VARCHAR}
+           AND CHG_CONT_SEQ = #{CHG_CONT_SEQ,jdbcType=VARCHAR}
+    </update>
+
+    <delete id="deleteDtl">
+        DELETE FROM VPLUS40.TSOC_CHG_CONTRACT
+         WHERE SIT_CD = #{SIT_CD,jdbcType=VARCHAR}
+           AND DGR_CONT_SEQ = #{DGR_CONT_SEQ,jdbcType=VARCHAR}
+           AND CHG_CONT_SEQ = #{CHG_CONT_SEQ,jdbcType=VARCHAR}
+    </delete>
+
+    <!-- 변경계약정보 : 마스터 한 행의 디테일 모두 삭제(마스터 삭제 전 · 마스터 키 SIT_CD · DGR_CONT_SEQ) -->
+    <delete id="deleteAllDtl">
+        DELETE FROM VPLUS40.TSOC_CHG_CONTRACT
+         WHERE SIT_CD = #{SIT_CD}
+           AND DGR_CONT_SEQ = #{DGR_CONT_SEQ}
+    </delete>
+</mapper>
