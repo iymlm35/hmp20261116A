@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * contract26(contract26) 기반 서비스 — JAVA 판(Contract26Mapper SQL · mybatis/mapper/erp-so-contract26.xml).
+ * contract26(contract26) 기반 서비스 — JAVA 판(Contract26Mapper SQL · mybatis/mapper/erp-sob-contract26.xml).
  *
  * <p>SP 판은 {@code Contract26SpService}(CONFIG impl.mode.service.hmplus.erp.so.sob.service.Contract26Service=SP)이며
  * 메서드 이름 · 인자 · 반환형이 같다(TB-J27). 부르는 쪽(Controller)은 이 클래스만 주입한다.
