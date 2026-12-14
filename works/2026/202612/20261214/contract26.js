@@ -124,7 +124,8 @@
             defaults: { AFCHG_SKAT_RT: 0, AFCHG_TXTN_RT: 0, BFCHG_CONT_AMT: 0, BFCHG_SPLPRC_AMT: 0, BFCHG_VAT: 0, BFCHG_TXFRE_AMT: 0, FNL_CHG_DGR_YN: 'Y', SIT_CD: '{masterSel.SIT_CD}', DGR_CONT_SEQ: '{masterSel.DGR_CONT_SEQ}' },
             data: []
         },
-        detailSel: null
+          detailSel: null
+        , activeTab : 0
     },
 
     /****************************************************************************
@@ -203,7 +204,7 @@
 <VBox flex="1">
     <TitleBar search save @search="onSearch" @save="onSave" />
 
-    <SearchBar :model="search" guard="masterStore,detailStore" @search="onSearch">        
+    <SearchBar :model="search" cols="3" labelWidth="72px" guard="masterStore,detailStore" @search="onSearch">
         <Field name="CORP_CD"    nameField="CORP_NM" label="법인" finder="corp" required remember />
         <Field name="SCH_SIT_CD" nameField="SCH_SIT_NM" label="현장" finder="soSit" />
     </SearchBar>
@@ -292,94 +293,133 @@
             -->
         </GridPanel>
         <Splitter />
-        <VBox flex="40">
-            <FormPanel ref="masterForm" :title="labels.CONTRACT26_DTL_INFO" :model="masterSel" columns="2" labelWidth="110px" flex="none" :disabled="!masterSel">
-                <Field name="SIT_CD" :label="labels.CONTRACT26_SIT_CD" required maxLength="10" :readonly="!isMasterNew" />
-                <Field name="DGR_CONT_SEQ" :label="labels.CONTRACT26_DGR_CONT_SEQ" required maxLength="3" :readonly="!isMasterNew" />
-                <Field name="CORP_CD" :label="labels.CONTRACT26_CORP_CD" required maxLength="6" />
-                <Field name="CONT_NM" :label="labels.CONTRACT26_CONT_NM" type="textarea" colspan="2" maxLength="300" />
-                <Field name="SIT_NM" :label="labels.CONTRACT26_SIT_NM" type="textarea" colspan="2" maxLength="300" />
-                <Field name="CONT_DIV" :label="labels.CONTRACT26_CONT_DIV" maxLength="10" />
-                <Field name="CTP_DIV" :label="labels.CONTRACT26_CTP_DIV" maxLength="10" />
-                <Field name="CONT_DT" :label="labels.CONTRACT26_CONT_DT" type="date" />
-                <Field name="SCNST_DT" :label="labels.CONTRACT26_SCNST_DT" type="date" />
-                <Field name="CCNST_DT" :label="labels.CONTRACT26_CCNST_DT" type="date" />
-                <Field name="CCNST_EM_DT" :label="labels.CONTRACT26_CCNST_EM_DT" type="date" />
-                <Field name="CONT_AMT" :label="labels.CONTRACT26_CONT_AMT" type="number" />
-                <Field name="SPLPRC_AMT" :label="labels.CONTRACT26_SPLPRC_AMT" type="number" />
-                <Field name="VAT" :label="labels.CONTRACT26_VAT" type="number" />
-                <Field name="TXFRE_AMT" :label="labels.CONTRACT26_TXFRE_AMT" type="number" />
-                <Field name="TXTN_RT" :label="labels.CONTRACT26_TXTN_RT" type="number" />
-                <Field name="LM_YN" :label="labels.CONTRACT26_LM_YN" type="check" />
-                <Field name="OCO_SKAT_RT" :label="labels.CONTRACT26_OCO_SKAT_RT" type="number" />
-                <Field name="OCO_CONT_AMT" :label="labels.CONTRACT26_OCO_CONT_AMT" type="number" />
-                <Field name="OCO_SPLPRC_AMT" :label="labels.CONTRACT26_OCO_SPLPRC_AMT" type="number" />
-                <Field name="OCO_VAT" :label="labels.CONTRACT26_OCO_VAT" type="number" />
-                <Field name="OCO_TXFRE_AMT" :label="labels.CONTRACT26_OCO_TXFRE_AMT" type="number" />
-                <Field name="OTHCO_SKAT_RT" :label="labels.CONTRACT26_OTHCO_SKAT_RT" type="number" />
-                <Field name="OTHCO_CONT_AMT" :label="labels.CONTRACT26_OTHCO_CONT_AMT" type="number" />
-                <Field name="OTHCO_SPLPRC_AMT" :label="labels.CONTRACT26_OTHCO_SPLPRC_AMT" type="number" />
-                <Field name="OTHCO_VAT" :label="labels.CONTRACT26_OTHCO_VAT" type="number" />
-                <Field name="OTHCO_TXFRE_AMT" :label="labels.CONTRACT26_OTHCO_TXFRE_AMT" type="number" />
-                <Field name="DLY_CMPS_RT" :label="labels.CONTRACT26_DLY_CMPS_RT" type="number" />
-                <Field name="PUB_PVT_DIV" :label="labels.CONTRACT26_PUB_PVT_DIV" maxLength="1" />
-                <Field name="DMST_SIT_YN" :label="labels.CONTRACT26_DMST_SIT_YN" type="check" />
-                <Field name="SCNT_YN" :label="labels.CONTRACT26_SCNT_YN" type="check" />
-                <Field name="ZPCD" :label="labels.CONTRACT26_ZPCD" maxLength="7" />
-                <Field name="ADDR1" :label="labels.CONTRACT26_ADDR1" type="textarea" colspan="2" maxLength="300" />
-                <Field name="ADDR2" :label="labels.CONTRACT26_ADDR2" type="textarea" colspan="2" maxLength="300" />
-                <Field name="MAIN_MNG_MATT" :label="labels.CONTRACT26_MAIN_MNG_MATT" type="textarea" colspan="2" maxLength="2000" />
-                <Field name="BILCLT_TRMS" :label="labels.CONTRACT26_BILCLT_TRMS" type="textarea" colspan="2" maxLength="300" />
-                <Field name="NEW_OPN_YN" :label="labels.CONTRACT26_NEW_OPN_YN" type="check" />
-                <Field name="FNL_DGR_YN" :label="labels.CONTRACT26_FNL_DGR_YN" type="check" />
-                <Field name="CONT_PRGS_STATS" :label="labels.CONTRACT26_CONT_PRGS_STATS" maxLength="10" />
-                <Field name="CONT_FIX" :label="labels.CONTRACT26_CONT_FIX" maxLength="1" />
-                <Field name="STAMPTX_DT" :label="labels.CONTRACT26_STAMPTX_DT" type="date" />
-                <Field name="STAMPTX_AMT" :label="labels.CONTRACT26_STAMPTX_AMT" type="number" />
-                <Field name="ATFL_GRP" :label="labels.CONTRACT26_ATFL_GRP" maxLength="50" />
-                <Field name="KISCON_ID" :label="labels.CONTRACT26_KISCON_ID" maxLength="30" />
-                <Field name="REG_DT" :label="labels.CONTRACT26_REG_DT" type="date" />
-                <Field name="CONT_TP" :label="labels.CONTRACT26_CONT_TP" maxLength="10" />
-                <Field name="APRV_NO" :label="labels.CONTRACT26_APRV_NO" maxLength="20" />
-                <Field name="CSH_CONV_CD" :label="labels.CONTRACT26_CSH_CONV_CD" maxLength="20" />
-            </FormPanel>
-            <GridPanel :title="labels.CONTRACT26_DTL" :store="detailStore" :selected="detailSel"
-                       editable add :addDisabled="!masterSel || isMasterNew" delete>
-                <Column field="CHG_CONT_SEQ" :header="labels.CONTRACT26_CHG_CONT_SEQ" width="90" align="center" editOnInsert required maxLength="3" />
-                <Column field="CORP_CD" :header="labels.CONTRACT26_CORP_CD" width="90" align="center" editable required maxLength="6" />
-                <Column field="CHG_CONT_DT" :header="labels.CONTRACT26_CHG_CONT_DT" type="date" width="110" editable />
-                <Column field="BFCHG_CCNST_DT" :header="labels.CONTRACT26_BFCHG_CCNST_DT" type="date" width="110" editable />
-                <Column field="AFCHG_CCNST_DT" :header="labels.CONTRACT26_AFCHG_CCNST_DT" type="date" width="110" editable />
-                <Column field="AFCHG_SKAT_RT" :header="labels.CONTRACT26_AFCHG_SKAT_RT" type="number" format="#,##0.00" width="120" editable summary="sum" />
-                <Column field="AFCHG_TXTN_RT" :header="labels.CONTRACT26_AFCHG_TXTN_RT" type="number" format="#,##0.00" width="120" editable summary="sum" />
-                <Column field="BFCHG_CONT_AMT" :header="labels.CONTRACT26_BFCHG_CONT_AMT" type="number" format="#,##0" width="120" editable summary="sum" />
-                <Column field="BFCHG_SPLPRC_AMT" :header="labels.CONTRACT26_BFCHG_SPLPRC_AMT" type="number" format="#,##0" width="120" editable summary="sum" />
-                <Column field="BFCHG_VAT" :header="labels.CONTRACT26_BFCHG_VAT" type="number" format="#,##0" width="120" editable summary="sum" />
-                <Column field="BFCHG_TXFRE_AMT" :header="labels.CONTRACT26_BFCHG_TXFRE_AMT" type="number" format="#,##0" width="120" editable summary="sum" />
-                <Column field="BFCHG_BILCLT_TRMS" :header="labels.CONTRACT26_BFCHG_BILCLT_TRMS" minWidth="150" flex="1" editable maxLength="300" />
-                <Column field="CHG_CONT_AMT" :header="labels.CONTRACT26_CHG_CONT_AMT" type="number" format="#,##0" width="120" editable summary="sum" />
-                <Column field="CHG_SPLPRC_AMT" :header="labels.CONTRACT26_CHG_SPLPRC_AMT" type="number" format="#,##0" width="120" editable summary="sum" />
-                <Column field="CHG_VAT" :header="labels.CONTRACT26_CHG_VAT" type="number" format="#,##0" width="120" editable summary="sum" />
-                <Column field="CHG_TXFRE_AMT" :header="labels.CONTRACT26_CHG_TXFRE_AMT" type="number" format="#,##0" width="120" editable summary="sum" />
-                <Column field="AFCHG_BILCLT_TRMS" :header="labels.CONTRACT26_AFCHG_BILCLT_TRMS" minWidth="150" flex="1" editable maxLength="300" />
-                <Column field="OCO_BFCHG_CONT_AMT" :header="labels.CONTRACT26_OCO_BFCHG_CONT_AMT" type="number" format="#,##0" width="120" editable summary="sum" />
-                <Column field="OCO_BFCHG_SPLPRC_AMT" :header="labels.CONTRACT26_OCO_BFCHG_SPLPRC_AMT" type="number" format="#,##0" width="120" editable summary="sum" />
-                <Column field="OCO_BFCHG_VAT" :header="labels.CONTRACT26_OCO_BFCHG_VAT" type="number" format="#,##0" width="120" editable summary="sum" />
-                <Column field="OCO_BFCHG_TXFRE_AMT" :header="labels.CONTRACT26_OCO_BFCHG_TXFRE_AMT" type="number" format="#,##0" width="120" editable summary="sum" />
-                <Column field="OCO_CHG_CONT_AMT" :header="labels.CONTRACT26_OCO_CHG_CONT_AMT" type="number" format="#,##0" width="120" editable summary="sum" />
-                <Column field="OCO_CHG_SPLPRC_AMT" :header="labels.CONTRACT26_OCO_CHG_SPLPRC_AMT" type="number" format="#,##0" width="120" editable summary="sum" />
-                <Column field="OCO_CHG_VAT" :header="labels.CONTRACT26_OCO_CHG_VAT" type="number" format="#,##0" width="120" editable summary="sum" />
-                <Column field="OCO_CHG_TXFRE_AMT" :header="labels.CONTRACT26_OCO_CHG_TXFRE_AMT" type="number" format="#,##0" width="120" editable summary="sum" />
-                <Column field="CHG_CONT_PRGS_STATS" :header="labels.CONTRACT26_CHG_CONT_PRGS_STATS" width="110" align="center" editable maxLength="20" />
-                <Column field="FNL_CHG_DGR_YN" :header="labels.CONTRACT26_FNL_CHG_DGR_YN" type="check" width="70" editable />
-                <Column field="CONT_FIX" :header="labels.CONTRACT26_CONT_FIX" width="90" align="center" editable maxLength="1" />
-                <Column field="RMKS" :header="labels.CONTRACT26_RMKS" minWidth="150" flex="1" editable maxLength="1000" />
-                <Column field="BFCHG_SCNST_DT" :header="labels.CONTRACT26_BFCHG_SCNST_DT" type="date" width="110" editable />
-                <Column field="AFCHG_SCNST_DT" :header="labels.CONTRACT26_AFCHG_SCNST_DT" type="date" width="110" editable />
-                <Column field="APRV_NO" :header="labels.CONTRACT26_APRV_NO" width="110" align="center" editable maxLength="20" />
-                <Column field="SIT_CD" hidden />
-                <Column field="DGR_CONT_SEQ" hidden />
-            </GridPanel>
+        <VBox flex="40" overflow="hidden">
+            <Tabs :value="activeTab" flex="1" overflow="hidden">
+                <TabList>
+                    <Tab :value="0">{{ "계약정보" }}</Tab>
+                    <Tab :value="1">{{ "변경계약내역" }}</Tab>
+                    <Tab :value="2">{{ "공동도급사" }}</Tab>
+                    <Tab :value="3">{{ "발주처/원도급사" }}</Tab>
+                    <Tab :value="4">{{ "보증증권" }}</Tab>
+                    <Tab :value="5">{{ "채권정보" }}</Tab>
+                    <Tab :value="6">{{ "첨부파일" }}</Tab>
+                </TabList>
+                <TabPanels flex="1" overflow="hidden">
+                    <TabPanel :value="0">
+                        <FormPanel ref="masterForm" :title="labels.CONTRACT26_DTL_INFO" :model="masterSel" columns="2" labelWidth="110px" flex="none" :disabled="!masterSel">
+                            <Field name="SIT_CD" :label="labels.CONTRACT26_SIT_CD" required maxLength="10" :readonly="!isMasterNew" />
+                            <Field name="DGR_CONT_SEQ" :label="labels.CONTRACT26_DGR_CONT_SEQ" required maxLength="3" :readonly="!isMasterNew" />
+                            <Field name="CORP_CD" :label="labels.CONTRACT26_CORP_CD" required maxLength="6" />
+                            <Field name="CONT_NM" :label="labels.CONTRACT26_CONT_NM" type="textarea" colspan="2" maxLength="300" />
+                            <Field name="SIT_NM" :label="labels.CONTRACT26_SIT_NM" type="textarea" colspan="2" maxLength="300" />
+                            <Field name="CONT_DIV" :label="labels.CONTRACT26_CONT_DIV" maxLength="10" />
+                            <Field name="CTP_DIV" :label="labels.CONTRACT26_CTP_DIV" maxLength="10" />
+                            <Field name="CONT_DT" :label="labels.CONTRACT26_CONT_DT" type="date" />
+                            <Field name="SCNST_DT" :label="labels.CONTRACT26_SCNST_DT" type="date" />
+                            <Field name="CCNST_DT" :label="labels.CONTRACT26_CCNST_DT" type="date" />
+                            <Field name="CCNST_EM_DT" :label="labels.CONTRACT26_CCNST_EM_DT" type="date" />
+                            <Field name="CONT_AMT" :label="labels.CONTRACT26_CONT_AMT" type="number" />
+                            <Field name="SPLPRC_AMT" :label="labels.CONTRACT26_SPLPRC_AMT" type="number" />
+                            <Field name="VAT" :label="labels.CONTRACT26_VAT" type="number" />
+                            <Field name="TXFRE_AMT" :label="labels.CONTRACT26_TXFRE_AMT" type="number" />
+                            <Field name="TXTN_RT" :label="labels.CONTRACT26_TXTN_RT" type="number" />
+                            <Field name="LM_YN" :label="labels.CONTRACT26_LM_YN" type="check" />
+                            <Field name="OCO_SKAT_RT" :label="labels.CONTRACT26_OCO_SKAT_RT" type="number" />
+                            <Field name="OCO_CONT_AMT" :label="labels.CONTRACT26_OCO_CONT_AMT" type="number" />
+                            <Field name="OCO_SPLPRC_AMT" :label="labels.CONTRACT26_OCO_SPLPRC_AMT" type="number" />
+                            <Field name="OCO_VAT" :label="labels.CONTRACT26_OCO_VAT" type="number" />
+                            <Field name="OCO_TXFRE_AMT" :label="labels.CONTRACT26_OCO_TXFRE_AMT" type="number" />
+                            <Field name="OTHCO_SKAT_RT" :label="labels.CONTRACT26_OTHCO_SKAT_RT" type="number" />
+                            <Field name="OTHCO_CONT_AMT" :label="labels.CONTRACT26_OTHCO_CONT_AMT" type="number" />
+                            <Field name="OTHCO_SPLPRC_AMT" :label="labels.CONTRACT26_OTHCO_SPLPRC_AMT" type="number" />
+                            <Field name="OTHCO_VAT" :label="labels.CONTRACT26_OTHCO_VAT" type="number" />
+                            <Field name="OTHCO_TXFRE_AMT" :label="labels.CONTRACT26_OTHCO_TXFRE_AMT" type="number" />
+                            <Field name="DLY_CMPS_RT" :label="labels.CONTRACT26_DLY_CMPS_RT" type="number" />
+                            <Field name="PUB_PVT_DIV" :label="labels.CONTRACT26_PUB_PVT_DIV" maxLength="1" />
+                            <Field name="DMST_SIT_YN" :label="labels.CONTRACT26_DMST_SIT_YN" type="check" />
+                            <Field name="SCNT_YN" :label="labels.CONTRACT26_SCNT_YN" type="check" />
+                            <Field name="ZPCD" :label="labels.CONTRACT26_ZPCD" maxLength="7" />
+                            <Field name="ADDR1" :label="labels.CONTRACT26_ADDR1" type="textarea" colspan="2" maxLength="300" />
+                            <Field name="ADDR2" :label="labels.CONTRACT26_ADDR2" type="textarea" colspan="2" maxLength="300" />
+                            <Field name="MAIN_MNG_MATT" :label="labels.CONTRACT26_MAIN_MNG_MATT" type="textarea" colspan="2" maxLength="2000" />
+                            <Field name="BILCLT_TRMS" :label="labels.CONTRACT26_BILCLT_TRMS" type="textarea" colspan="2" maxLength="300" />
+                            <Field name="NEW_OPN_YN" :label="labels.CONTRACT26_NEW_OPN_YN" type="check" />
+                            <Field name="FNL_DGR_YN" :label="labels.CONTRACT26_FNL_DGR_YN" type="check" />
+                            <Field name="CONT_PRGS_STATS" :label="labels.CONTRACT26_CONT_PRGS_STATS" maxLength="10" />
+                            <Field name="CONT_FIX" :label="labels.CONTRACT26_CONT_FIX" maxLength="1" />
+                            <Field name="STAMPTX_DT" :label="labels.CONTRACT26_STAMPTX_DT" type="date" />
+                            <Field name="STAMPTX_AMT" :label="labels.CONTRACT26_STAMPTX_AMT" type="number" />
+                            <Field name="ATFL_GRP" :label="labels.CONTRACT26_ATFL_GRP" maxLength="50" />
+                            <Field name="KISCON_ID" :label="labels.CONTRACT26_KISCON_ID" maxLength="30" />
+                            <Field name="REG_DT" :label="labels.CONTRACT26_REG_DT" type="date" />
+                            <Field name="CONT_TP" :label="labels.CONTRACT26_CONT_TP" maxLength="10" />
+                            <Field name="APRV_NO" :label="labels.CONTRACT26_APRV_NO" maxLength="20" />
+                            <Field name="CSH_CONV_CD" :label="labels.CONTRACT26_CSH_CONV_CD" maxLength="20" />
+                        </FormPanel>
+                        <GridPanel :title="labels.CONTRACT26_DTL" :store="detailStore" :selected="detailSel"
+                                   editable add :addDisabled="!masterSel || isMasterNew" delete>
+                            <Column field="CHG_CONT_SEQ" :header="labels.CONTRACT26_CHG_CONT_SEQ" width="90" align="center" editOnInsert required maxLength="3" />
+                            <Column field="CORP_CD" :header="labels.CONTRACT26_CORP_CD" width="90" align="center" editable required maxLength="6" />
+                            <Column field="CHG_CONT_DT" :header="labels.CONTRACT26_CHG_CONT_DT" type="date" width="110" editable />
+                            <Column field="BFCHG_CCNST_DT" :header="labels.CONTRACT26_BFCHG_CCNST_DT" type="date" width="110" editable />
+                            <Column field="AFCHG_CCNST_DT" :header="labels.CONTRACT26_AFCHG_CCNST_DT" type="date" width="110" editable />
+                            <Column field="AFCHG_SKAT_RT" :header="labels.CONTRACT26_AFCHG_SKAT_RT" type="number" format="#,##0.00" width="120" editable summary="sum" />
+                            <Column field="AFCHG_TXTN_RT" :header="labels.CONTRACT26_AFCHG_TXTN_RT" type="number" format="#,##0.00" width="120" editable summary="sum" />
+                            <Column field="BFCHG_CONT_AMT" :header="labels.CONTRACT26_BFCHG_CONT_AMT" type="number" format="#,##0" width="120" editable summary="sum" />
+                            <Column field="BFCHG_SPLPRC_AMT" :header="labels.CONTRACT26_BFCHG_SPLPRC_AMT" type="number" format="#,##0" width="120" editable summary="sum" />
+                            <Column field="BFCHG_VAT" :header="labels.CONTRACT26_BFCHG_VAT" type="number" format="#,##0" width="120" editable summary="sum" />
+                            <Column field="BFCHG_TXFRE_AMT" :header="labels.CONTRACT26_BFCHG_TXFRE_AMT" type="number" format="#,##0" width="120" editable summary="sum" />
+                            <Column field="BFCHG_BILCLT_TRMS" :header="labels.CONTRACT26_BFCHG_BILCLT_TRMS" minWidth="150" flex="1" editable maxLength="300" />
+                            <Column field="CHG_CONT_AMT" :header="labels.CONTRACT26_CHG_CONT_AMT" type="number" format="#,##0" width="120" editable summary="sum" />
+                            <Column field="CHG_SPLPRC_AMT" :header="labels.CONTRACT26_CHG_SPLPRC_AMT" type="number" format="#,##0" width="120" editable summary="sum" />
+                            <Column field="CHG_VAT" :header="labels.CONTRACT26_CHG_VAT" type="number" format="#,##0" width="120" editable summary="sum" />
+                            <Column field="CHG_TXFRE_AMT" :header="labels.CONTRACT26_CHG_TXFRE_AMT" type="number" format="#,##0" width="120" editable summary="sum" />
+                            <Column field="AFCHG_BILCLT_TRMS" :header="labels.CONTRACT26_AFCHG_BILCLT_TRMS" minWidth="150" flex="1" editable maxLength="300" />
+                            <Column field="OCO_BFCHG_CONT_AMT" :header="labels.CONTRACT26_OCO_BFCHG_CONT_AMT" type="number" format="#,##0" width="120" editable summary="sum" />
+                            <Column field="OCO_BFCHG_SPLPRC_AMT" :header="labels.CONTRACT26_OCO_BFCHG_SPLPRC_AMT" type="number" format="#,##0" width="120" editable summary="sum" />
+                            <Column field="OCO_BFCHG_VAT" :header="labels.CONTRACT26_OCO_BFCHG_VAT" type="number" format="#,##0" width="120" editable summary="sum" />
+                            <Column field="OCO_BFCHG_TXFRE_AMT" :header="labels.CONTRACT26_OCO_BFCHG_TXFRE_AMT" type="number" format="#,##0" width="120" editable summary="sum" />
+                            <Column field="OCO_CHG_CONT_AMT" :header="labels.CONTRACT26_OCO_CHG_CONT_AMT" type="number" format="#,##0" width="120" editable summary="sum" />
+                            <Column field="OCO_CHG_SPLPRC_AMT" :header="labels.CONTRACT26_OCO_CHG_SPLPRC_AMT" type="number" format="#,##0" width="120" editable summary="sum" />
+                            <Column field="OCO_CHG_VAT" :header="labels.CONTRACT26_OCO_CHG_VAT" type="number" format="#,##0" width="120" editable summary="sum" />
+                            <Column field="OCO_CHG_TXFRE_AMT" :header="labels.CONTRACT26_OCO_CHG_TXFRE_AMT" type="number" format="#,##0" width="120" editable summary="sum" />
+                            <Column field="CHG_CONT_PRGS_STATS" :header="labels.CONTRACT26_CHG_CONT_PRGS_STATS" width="110" align="center" editable maxLength="20" />
+                            <Column field="FNL_CHG_DGR_YN" :header="labels.CONTRACT26_FNL_CHG_DGR_YN" type="check" width="70" editable />
+                            <Column field="CONT_FIX" :header="labels.CONTRACT26_CONT_FIX" width="90" align="center" editable maxLength="1" />
+                            <Column field="RMKS" :header="labels.CONTRACT26_RMKS" minWidth="150" flex="1" editable maxLength="1000" />
+                            <Column field="BFCHG_SCNST_DT" :header="labels.CONTRACT26_BFCHG_SCNST_DT" type="date" width="110" editable />
+                            <Column field="AFCHG_SCNST_DT" :header="labels.CONTRACT26_AFCHG_SCNST_DT" type="date" width="110" editable />
+                            <Column field="APRV_NO" :header="labels.CONTRACT26_APRV_NO" width="110" align="center" editable maxLength="20" />
+                            <Column field="SIT_CD" hidden />
+                            <Column field="DGR_CONT_SEQ" hidden />
+                        </GridPanel>
+                    </TabPanel>
+                    <!-- 변경계약내역 -->
+                    <TabPanel :value="1">
+
+                    </TabPanel>
+                    <!-- 공동도급사 -->
+                    <TabPanel :value="2">
+
+                    </TabPanel>
+                    <!-- 발주처/원도급사 -->
+                    <TabPanel :value="3">
+
+                    </TabPanel>
+                    <!-- 보증증권 -->
+                    <TabPanel :value="4">
+
+                    </TabPanel>
+                    <!-- 채권정보 -->
+                    <TabPanel :value="5">
+
+                    </TabPanel>
+                    <!-- 첨부파일 -->
+                    <TabPanel :value="6">
+
+                    </TabPanel>                    
+                </TabPanels>
+            </Tabs>
         </VBox>
     </HBox>
 </VBox>
