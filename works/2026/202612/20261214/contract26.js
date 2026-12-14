@@ -396,33 +396,33 @@
                                         <Textarea rows="2" />
                                     </Field>
                                 </FormPanel>
-                                <FormPanel :model="dtl" :title="labels.SOB_CONT_T_DGR" columns="4" labelWidth="110px" :disabled="formLocked()">
-                                    <Field name="CONT_AMT" :label="labels.MM_CONT_AMT" readonly><InputNumber :value="CONT_AMT" /></Field>
-                                    <Field name="SPLPRC_AMT" :label="labels.EXA_SPLPRC_AMT" @change="onDtlChange"><InputNumber /></Field>
-                                    <Field name="VAT" :label="labels.SOB_VAT" @change="onDtlChange"><InputNumber /></Field>
-                                    <Field name="TXFRE_AMT" :label="labels.SOB_TXFRE_AMT" @change="onDtlChange"><InputNumber /></Field>
-                                    <Field name="OCO_CONT_AMT" :label="labels.SOB_OCO_CONT_AMT" readonly><InputNumber :value="OCO_CONT_AMT" /></Field>
-                                    <Field name="OCO_SPLPRC_AMT" :label="labels.SOB_OCO_SPLPRC_AMT" @change="onDtlChange"><InputNumber /></Field>
-                                    <Field name="OCO_VAT" :label="labels.SOB_OCO_VAT" @change="onDtlChange"><InputNumber /></Field>
-                                    <Field name="OCO_TXFRE_AMT" :label="labels.SOB_OCO_TXFRE_AMT" @change="onDtlChange"><InputNumber /></Field>
-                                    <Field name="OTHCO_CONT_AMT" :label="labels.SOB_OTHCO_CONT_AMT" readonly><InputNumber :value="OTHCO_CONT_AMT" /></Field>
+                                <FormPanel :model="dtl" title="(차수)계약" columns="4" labelWidth="110px" :disabled="formLocked()">
+                                    <Field name="CONT_AMT"         :label="구분" readonly><InputNumber :value="CONT_AMT" /></Field>
+                                    <Field name="SPLPRC_AMT"       :label="labels.EXA_SPLPRC_AMT" @change="onDtlChange"><InputNumber /></Field>
+                                    <Field name="VAT"              :label="labels.SOB_VAT" @change="onDtlChange"><InputNumber /></Field>
+                                    <Field name="TXFRE_AMT"        :label="labels.SOB_TXFRE_AMT" @change="onDtlChange"><InputNumber /></Field>
+                                    <Field name="OCO_CONT_AMT"     :label="labels.SOB_OCO_CONT_AMT" readonly><InputNumber :value="OCO_CONT_AMT" /></Field>
+                                    <Field name="OCO_SPLPRC_AMT"   :label="labels.SOB_OCO_SPLPRC_AMT" @change="onDtlChange"><InputNumber /></Field>
+                                    <Field name="OCO_VAT"          :label="labels.SOB_OCO_VAT" @change="onDtlChange"><InputNumber /></Field>
+                                    <Field name="OCO_TXFRE_AMT"    :label="labels.SOB_OCO_TXFRE_AMT" @change="onDtlChange"><InputNumber /></Field>
+                                    <Field name="OTHCO_CONT_AMT"   :label="labels.SOB_OTHCO_CONT_AMT" readonly><InputNumber :value="OTHCO_CONT_AMT" /></Field>
                                     <Field name="OTHCO_SPLPRC_AMT" :label="labels.SOB_OTHCO_SPLPRC_AMT" readonly><InputNumber :value="OTHCO_SPLPRC_AMT" /></Field>
-                                    <Field name="OTHCO_VAT" :label="labels.SOB_OTHCO_VAT" readonly><InputNumber :value="OTHCO_VAT" /></Field>
-                                    <Field name="OTHCO_TXFRE_AMT" :label="labels.SOB_OTHCO_TXFRE_AMT" readonly><InputNumber :value="OTHCO_TXFRE_AMT" /></Field>
+                                    <Field name="OTHCO_VAT"        :label="labels.SOB_OTHCO_VAT" readonly><InputNumber :value="OTHCO_VAT" /></Field>
+                                    <Field name="OTHCO_TXFRE_AMT"  :label="labels.SOB_OTHCO_TXFRE_AMT" readonly><InputNumber :value="OTHCO_TXFRE_AMT" /></Field>
                                 </FormPanel>
                                 <FormPanel :model="dtl" :title="labels.SOB_CONT_T_TOT" columns="4" labelWidth="110px" :disabled="totLocked()">
-                                    <Field name="TOT_CONT_AMT" :label="labels.MM_CONT_AMT" readonly><InputNumber :value="TOT_CONT_AMT" /></Field>
-                                    <Field name="TOT_SPLPRC_AMT" :label="labels.EXA_SPLPRC_AMT" @change="onDtlChange"><InputNumber /></Field>
-                                    <Field name="TOT_VAT" :label="labels.SOB_VAT" @change="onDtlChange"><InputNumber /></Field>
-                                    <Field name="TOT_TXFRE_AMT" :label="labels.SOB_TXFRE_AMT" @change="onDtlChange"><InputNumber /></Field>
-                                    <Field name="TOT_OCO_CONT_AMT" :label="labels.SOB_OCO_CONT_AMT" readonly><InputNumber :value="TOT_OCO_CONT_AMT" /></Field>
-                                    <Field name="TOT_OCO_SPLPRC_AMT" :label="labels.SOB_OCO_SPLPRC_AMT" @change="onDtlChange"><InputNumber /></Field>
-                                    <Field name="TOT_OCO_VAT" :label="labels.SOB_OCO_VAT" @change="onDtlChange"><InputNumber /></Field>
-                                    <Field name="TOT_OCO_TXFRE_AMT" :label="labels.SOB_OCO_TXFRE_AMT" @change="onDtlChange"><InputNumber /></Field>
-                                    <Field name="TOT_OTHCO_CONT_AMT" :label="labels.SOB_OTHCO_CONT_AMT" readonly><InputNumber :value="TOT_OTHCO_CONT_AMT" /></Field>
+                                    <Field name="TOT_CONT_AMT"         :label="labels.MM_CONT_AMT" readonly><InputNumber :value="TOT_CONT_AMT" /></Field>
+                                    <Field name="TOT_SPLPRC_AMT"       :label="labels.EXA_SPLPRC_AMT" @change="onDtlChange"><InputNumber /></Field>
+                                    <Field name="TOT_VAT"              :label="labels.SOB_VAT" @change="onDtlChange"><InputNumber /></Field>
+                                    <Field name="TOT_TXFRE_AMT"        :label="labels.SOB_TXFRE_AMT" @change="onDtlChange"><InputNumber /></Field>
+                                    <Field name="TOT_OCO_CONT_AMT"     :label="labels.SOB_OCO_CONT_AMT" readonly><InputNumber :value="TOT_OCO_CONT_AMT" /></Field>
+                                    <Field name="TOT_OCO_SPLPRC_AMT"   :label="labels.SOB_OCO_SPLPRC_AMT" @change="onDtlChange"><InputNumber /></Field>
+                                    <Field name="TOT_OCO_VAT"          :label="labels.SOB_OCO_VAT" @change="onDtlChange"><InputNumber /></Field>
+                                    <Field name="TOT_OCO_TXFRE_AMT"    :label="labels.SOB_OCO_TXFRE_AMT" @change="onDtlChange"><InputNumber /></Field>
+                                    <Field name="TOT_OTHCO_CONT_AMT"   :label="labels.SOB_OTHCO_CONT_AMT" readonly><InputNumber :value="TOT_OTHCO_CONT_AMT" /></Field>
                                     <Field name="TOT_OTHCO_SPLPRC_AMT" :label="labels.SOB_OTHCO_SPLPRC_AMT" readonly><InputNumber :value="TOT_OTHCO_SPLPRC_AMT" /></Field>
-                                    <Field name="TOT_OTHCO_VAT" :label="labels.SOB_OTHCO_VAT" readonly><InputNumber :value="TOT_OTHCO_VAT" /></Field>
-                                    <Field name="TOT_OTHCO_TXFRE_AMT" :label="labels.SOB_OTHCO_TXFRE_AMT" readonly><InputNumber :value="TOT_OTHCO_TXFRE_AMT" /></Field>
+                                    <Field name="TOT_OTHCO_VAT"        :label="labels.SOB_OTHCO_VAT" readonly><InputNumber :value="TOT_OTHCO_VAT" /></Field>
+                                    <Field name="TOT_OTHCO_TXFRE_AMT"  :label="labels.SOB_OTHCO_TXFRE_AMT" readonly><InputNumber :value="TOT_OTHCO_TXFRE_AMT" /></Field>
                                 </FormPanel>                                
                             </VBox>
 
