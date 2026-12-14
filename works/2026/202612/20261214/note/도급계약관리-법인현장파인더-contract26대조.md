@@ -31,7 +31,7 @@
 | 1 | 법인 파인더, 필수 | `<Field name="CORP_CD" nameField="CORP_NM" finder="corp" required>` (766줄) | 구현 |
 | 2 | 법인 마지막 선택 기억 (cdfCkCd 쿠키) | 같은 Field의 `remember` 속성 (766줄) | 구현 |
 | 3 | 현장 파인더 (module SO, SO_SIT) | `<Field name="SCH_SIT_CD" nameField="SCH_SIT_NM" finder="soSit">` (767줄). soSit은 SO_SIT 이식 파인더(erp-common-codeFind.xml selectSoSit) | 구현 |
-| 4 | 현장 파인더에 법인코드 전달 (subParm &CORP_CD) | Field에 `:params` 없음. 서버 selectSoSit은 로그인 컨텍스트 법인(wrkCorp)으로만 거름. contract.js는 `:params="{ CORP_CD: searchCorpCd }"`를 전달함 | 미구현 |
+| 4 | 현장 파인더에 법인코드 전달 (subParm &CORP_CD) | Field에 `:params` 없음. 서버는 params의 CORP_CD를 받으면 그 법인으로, 비면 로그인 법인으로 거름(ErpCodeFindService 447줄). contract.js는 `:params="{ CORP_CD: searchCorpCd }"`를 전달함 | 미구현 |
 | 5 | 현장 파인더 열기 전 법인 선행 검사 (beforeOpen, "법인코드를 먼저 선택해주세요") | 템플릿에 검사 없음. 법인이 required라 조회 단계에서 걸릴 뿐 파인더 열기는 막지 않음. 플랫폼 finder 내부의 기본 동작 여부는 spec(Field)에 속성이 없어 확인되지 않음 | 미구현 |
 | 6 | 현장 값 매핑 SIT_CD→SCH_SIT_CD, SIT_NM→SCH_SIT_NM | fn 배열 대신 Field `name`/`nameField` 자동 바인딩. 모델 키명(SCH_SIT_CD/NM)은 AS-IS와 같음 | 다르게 구현 |
 | 7 | CHK_FINAL(0), CHK_ALL(1) hidden 체크 | search 모델에 기본값 '0', '1'만 둠 (48~49줄), 화면 필드 없음 | 구현 |
@@ -66,7 +66,7 @@
 ## 3. 영향 정리
 
 - 법인 변경 후 [조회] 전 상태: 이전 법인의 목록·선택 행·폼·탭이 남고 현장 조건도 이전 값이 남음. 이 상태에서 [삭제], [계약완료] 등이 이전 행에 대해 활성임. 서버는 사용자 법인 권한(`requireCorpScope`)으로만 막고 조회조건 법인과의 일치는 보지 않음
-- 현장 파인더 후보 범위: 조회조건 법인이 아니라 로그인 컨텍스트 법인 기준임. 두 법인이 다르면 선택 가능한 현장과 조회조건 법인이 어긋날 수 있음
+- 현장 파인더 후보 범위: params를 넘기지 않아 CORP_CD가 비므로 로그인 법인 기준임. 조회조건 법인과 로그인 법인이 다르면 선택 가능한 현장과 조회조건 법인이 어긋날 수 있음
 - 변경계약관리 등 다른 화면에서 이 화면을 열어 법인·현장을 넘기는 진입은 받지 못함. 반대 방향(이 화면에서 변경계약관리로 넘기기)은 구현됨
 
 ## 4. 조치 후보
@@ -76,7 +76,7 @@
 | 순위 | 대상 항목 | 조치 후보 | 참고 |
 |---|---|---|---|
 | 1 | 12~14, 15 | SearchBar에 `clearOnChange`, `clearTarget`(masterStore, detailStore 및 탭 스토어), `@field-change` 추가. 핸들러에서 폼·탭 초기화, 법인 변경 시 SCH_SIT_CD/NM 비움 | contract.js:984, 435~443. SearchBar spec에 해당 속성·이벤트 있음 |
-| 2 | 4, 5 | soSit Field에 `:params="{ CORP_CD: ... }"` 전달. 법인 선행 검사는 platform finder 지원 여부 확인 후 결정 | contract.js:988. 서버 selectSoSit이 params의 CORP_CD를 쓰는지도 함께 확인 필요 |
+| 2 | 4, 5 | soSit Field에 `:params="{ CORP_CD: ... }"` 전달. 법인 선행 검사는 platform finder 지원 여부 확인 후 결정 | contract.js:988. 서버는 params의 CORP_CD를 이미 사용함(확인 완료) |
 | 3 | 8 | `onLoad`에서 `app.getParams()`로 CORP_CD/NM, SIT_CD/NM 세팅, 법인이 있으면 자동 조회 | contract.js onLoad |
 | 4 | 9 | search 모델에 SCH_SIT_CD, SCH_SIT_NM, CORP_NM 선언 여부를 실화면 네트워크 본문으로 확인 | 선언 없이 동작하면 조치 불필요 |
 | 5 | 21~23 | 신규 추가 흐름과 현장선택 다이얼로그(`getGrd_Contract26SiteSel`) 구현 | 서버 측은 준비됨 |
