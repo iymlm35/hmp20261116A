@@ -45,9 +45,9 @@ public class Contract26Service {
     // ======== 조회 ========
 
     /**
-     * 목록 조회 — SP VPLUS40.PSOC_CONTRACT_Q.
+     * 목록 조회
      *
-     * @param parm 조회 조건 { CORP_CD · SCH_SIT_CD · CHK_FINAL(1 최종차수만) · CHK_ALL(1 계약종료건 포함) }
+     * @param parm 
      * @return 목록
      */
     @Transactional(readOnly = true)
@@ -63,10 +63,10 @@ public class Contract26Service {
     }
 
     /**
-     * 변경계약정보 조회(마스터 키 SIT_CD · DGR_CONT_SEQ).
+     * 변경계약정보 조회
      *
-     * @param parm { SIT_CD · DGR_CONT_SEQ }
-     * @return 디테일 목록
+     * @param parm 
+     * @return 목록
      */
     @Transactional(readOnly = true)
     public List<Map<String, Object>> listDtl(Map<String, Object> parm) {
@@ -76,8 +76,8 @@ public class Contract26Service {
     /**
      * 변경계약 탭 조회
      *
-     * @param parm { SIT_CD · DGR_CONT_SEQ }
-     * @return 변경계약 목록
+     * @param parm
+     * @return 목록
      */
     @Transactional(readOnly = true)
     public List<Map<String, Object>> listChgCont(Map<String, Object> parm) {
@@ -88,8 +88,8 @@ public class Contract26Service {
     /**
      * 공동도급사 조회
      *
-     * @param parm { SIT_CD · DGR_CONT_SEQ }
-     * @return 공동도급사 목록
+     * @param parm
+     * @return 목록
      */
     @Transactional(readOnly = true)
     public List<Map<String, Object>> listJoint(Map<String, Object> parm) {
@@ -98,10 +98,10 @@ public class Contract26Service {
     }
 
     /**
-     * 발주처/원도급사
+     * 발주처/원도급사 조회
      *
-     * @param parm { SIT_CD · DGR_CONT_SEQ · WRK_TP('Q' 발주/원도급(기본) · 'Q1' 감리/설계) }
-     * @return 거래처 목록
+     * @param parm
+     * @return 목록
      */
     @Transactional(readOnly = true)
     public List<Map<String, Object>> listCustInfo(Map<String, Object> parm) {
@@ -112,8 +112,8 @@ public class Contract26Service {
     /**
      * 보증증권 조회
      *
-     * @param parm { SIT_CD · DGR_CONT_SEQ }
-     * @return 보증증권 목록
+     * @param parm
+     * @return 목록
      */
     @Transactional(readOnly = true)
     public List<Map<String, Object>> listGntScrts(Map<String, Object> parm) {
@@ -124,8 +124,8 @@ public class Contract26Service {
     /**
      * 채권정보 조회
      *
-     * @param parm { SIT_CD · DGR_CONT_SEQ }
-     * @return 채권정보 목록
+     * @param parm
+     * @return 목록
      */
     @Transactional(readOnly = true)
     public List<Map<String, Object>> listBndInfo(Map<String, Object> parm) {
@@ -136,8 +136,8 @@ public class Contract26Service {
     /**
      * 현장선택 조회
      *
-     * @param parm { SRCH_CORP_CD · SRCH_STE_NM }
-     * @return 현장 목록
+     * @param parm
+     * @return 목록
      */
     @Transactional(readOnly = true)
     public List<Map<String, Object>> listSiteSel(Map<String, Object> parm) {
@@ -151,10 +151,10 @@ public class Contract26Service {
     }
 
     /**
-     * 첨부파일 코드 조회(평 SQL).
+     * 첨부파일 코드 조회
      *
-     * @param parm { CORP_CD · SIT_CD · DGR_CONT_SEQ }
-     * @return { ATFL_GRP } — 없으면 빈 Map
+     * @param parm
+     * @return
      */
     @Transactional(readOnly = true)
     public Map<String, Object> getAtflGrp(Map<String, Object> parm) {
@@ -163,10 +163,10 @@ public class Contract26Service {
     }
 
     /**
-     * 결재정보 조회(한 행).
+     * 결재정보 조회
      *
-     * @param parm { CORP_CD · SIT_CD · DGR_CONT_SEQ }
-     * @return { APRV_NO · APRV_NO_GW · APRV_STATS } — 없으면 빈 Map
+     * @param parm
+     * @return
      */
     @Transactional(readOnly = true)
     public Map<String, Object> getAprvInfo(Map<String, Object> parm) {
@@ -177,8 +177,8 @@ public class Contract26Service {
     /**
      * 전자결재 본문 조회
      *
-     * @param parm { CORP_CD · SIT_CD · DGR_CONT_SEQ }
-     * @return 결과 집합
+     * @param parm
+     * @return 
      */
     @Transactional(readOnly = true)
     public List<Map<String, Object>> listAprvBody(Map<String, Object> parm) {
@@ -187,7 +187,6 @@ public class Contract26Service {
         return SpModeSupport.call(() -> mapper.selectAprvBody(arg));
     }
 
-    /** 조회 SP 인자 — WRK_TP · SIT_CD · DGR_CONT_SEQ + 작업자(SpModeSupport.worker · WRK_USER_GROUP 은 비움). */
     private Map<String, Object> keyArg(Map<String, Object> parm, String wrkTp) {
         Map<String, Object> arg = new HashMap<>();
         arg.put("WRK_TP", wrkTp);
@@ -197,7 +196,6 @@ public class Contract26Service {
         return SpModeSupport.worker(arg);
     }
 
-    /** 첨부 · 결재 조회 인자 — SIT_CD · DGR_CONT_SEQ 로 법인 범위를 검사하고 CORP_CD 는 클라이언트 값 대신 그 계약의 서버 값으로 덮는다(계약이 없으면 null → 결과 없음). */
     private Map<String, Object> corpKeyArg(Map<String, Object> parm) {
         Map<String, Object> arg = new HashMap<>();
         arg.put("SIT_CD", MapSupport.nullIfEmpty(parm, "SIT_CD"));
@@ -209,7 +207,7 @@ public class Contract26Service {
     // ======== 저장 ========
 
     /**
-     * 변경계약정보 그리드 저장(CudEngine · 키 "SIT_CD", "DGR_CONT_SEQ", "CHG_CONT_SEQ").
+     * 변경계약정보 저장
      *
      * @param req 변경 행
      */
@@ -242,10 +240,10 @@ public class Contract26Service {
     }
 
     /**
-     * 계약정보 폼 저장
+     * 계약정보 저장
      *
-     * @param map 계약 폼 한 건(대문자 칼럼 키) + WRK_TP(I · U · D)
-     * @return { SIT_CD · DGR_CONT_SEQ } — 신규 채번이면 방금 넣은 행에서 다시 읽은 값
+     * @param
+     * @return
      */
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> saveForm(Map<String, Object> map) {
@@ -290,7 +288,7 @@ public class Contract26Service {
         return res;
     }
 
-    /** 계약정보 삭제(D) — SIT_CD · DGR_CONT_SEQ · JOINT_ASR_DEL_YN 만 SP 에 넘긴다. */
+    /** 계약정보 삭제 */
     private Map<String, Object> deleteForm(Map<String, Object> row) {
         Map<String, Object> arg = new HashMap<>();
         arg.put("WRK_TP", "D");
@@ -308,9 +306,9 @@ public class Contract26Service {
     }
 
     /**
-     * 공동도급사 그리드 저장
+     * 공동도급사 저장
      *
-     * @param req 변경 행(행마다 SIT_CD · DGR_CONT_SEQ 포함)
+     * @param
      */
     @Transactional(rollbackFor = Exception.class)
     public void saveJoint(GridSaveRequest<Map<String, Object>> req) {
@@ -325,9 +323,9 @@ public class Contract26Service {
     }
 
     /**
-     * 발주처/원도급사 그리드 저장
+     * 발주처/원도급사 저장
      *
-     * @param req 변경 행(행마다 SIT_CD · DGR_CONT_SEQ 포함)
+     * @param
      */
     @Transactional(rollbackFor = Exception.class)
     public void saveCustInfo(GridSaveRequest<Map<String, Object>> req) {
@@ -335,9 +333,9 @@ public class Contract26Service {
     }
 
     /**
-     * 보증증권 그리드 저장
+     * 보증증권 저장
      *
-     * @param req 변경 행(행마다 SIT_CD · DGR_CONT_SEQ 포함)
+     * @param
      */
     @Transactional(rollbackFor = Exception.class)
     public void saveGntScrts(GridSaveRequest<Map<String, Object>> req) {
@@ -345,9 +343,9 @@ public class Contract26Service {
     }
 
     /**
-     * 채권정보 그리드 저장
+     * 채권정보 저장
      *
-     * @param req 변경 행(행마다 SIT_CD · DGR_CONT_SEQ 포함)
+     * @param
      */
     @Transactional(rollbackFor = Exception.class)
     public void saveBndInfo(GridSaveRequest<Map<String, Object>> req) {
@@ -364,7 +362,7 @@ public class Contract26Service {
     /**
      * 진행상태 변경
      *
-     * @param map { WRK_TP · SIT_CD · DGR_CONT_SEQ · CONT_DT · CONT_DIV · SCNT_YN }
+     * @param
      */
     @Transactional(rollbackFor = Exception.class)
     public void saveProgress(Map<String, Object> map) {
@@ -381,7 +379,7 @@ public class Contract26Service {
     /**
      * 첨부 그룹 저장
      *
-     * @param map { SIT_CD · DGR_CONT_SEQ · ATFL_GRP }
+     * @param
      */
     @Transactional(rollbackFor = Exception.class)
     public void saveAtfl(Map<String, Object> map) {
@@ -394,7 +392,7 @@ public class Contract26Service {
     /**
      * 결재번호 저장
      *
-     * @param map { SIT_CD · DGR_CONT_SEQ · APRV_NO }
+     * @param
      */
     @Transactional(rollbackFor = Exception.class)
     public void saveAprvNo(Map<String, Object> map) {
@@ -408,26 +406,31 @@ public class Contract26Service {
      * 탭 그리드 4개(공동도급 · 발주처 · 보증증권 · 채권)가 같이 쓰는 저장
      */
     private void saveChildren(GridSaveRequest<Map<String, Object>> req, ToIntFunction<Map<String, Object>> sp, Consumer<Map<String, Object>> prep) {
-        List<Map<String, Object>> rows = new ArrayList<>();
+        List<Map<String, Object>> items = new ArrayList<>();
         Set<String> checked = new HashSet<>();
         for (Map<String, Object> src : SpModeSupport.rows(req)) {
-            Map<String, Object> row = blankToNull(src);
-            guard.checkChild(row);
-            if (checked.add(row.get("SIT_CD") + "|" + row.get("DGR_CONT_SEQ"))) {
-                requireCorpScope((String) row.get("SIT_CD"), (String) row.get("DGR_CONT_SEQ"));
+            Map<String, Object> currItem = blankToNull(src);
+            guard.checkChild(currItem);
+            if (checked.add(currItem.get("SIT_CD") + "|" + currItem.get("DGR_CONT_SEQ"))) {
+                requireCorpScope((String) currItem.get("SIT_CD"), (String) currItem.get("DGR_CONT_SEQ"));
             }
-            prep.accept(row);
-            AuditSupport.stamp(row);
-            rows.add(row);
+            prep.accept(currItem);
+            AuditSupport.stamp(currItem);
+            items.add(currItem);
         }
-        for (Map<String, Object> row : rows) {
-            SpModeSupport.run(() -> sp.applyAsInt(row));
+        for (Map<String, Object> currItem : items) {
+            SpModeSupport.run(() -> sp.applyAsInt(currItem));
         }
     }
 
     // ======== 공용 ========
 
-    /** 계약 행이 세션 법인 범위 안인지 다시 본다 — 범위 밖이면 ACCESS_DENIED · 반환 = 그 계약의 법인(행이 없으면 null — 없는 계약은 SP 가 판정). */
+    /**
+     * 법인코드에 대한 현장코드, 차수 검사 
+     * @param sitCd
+     * @param dgrContSeq
+     * @return
+     */
     private String requireCorpScope(String sitCd, String dgrContSeq) {
         Map<String, Object> arg = new HashMap<>();
         arg.put("SIT_CD", sitCd);
@@ -441,7 +444,12 @@ public class Contract26Service {
         return corp;
     }
 
-    /** 빈 · 공백 문자열을 null 로 바꾼 사본 — SP 인자는 빈 값을 NULL 로 받고 숫자 칸은 '' 면 JDBC 가 깨진다. */
+
+    /**
+     * Map의 빈 문자열 값을 null로 바꾼 사본을 반환하는 헬퍼
+     * @param src
+     * @return
+     */
     private Map<String, Object> blankToNull(Map<String, Object> src) {
         Map<String, Object> out = new HashMap<>();
         for (Map.Entry<String, Object> e : src.entrySet()) {
@@ -451,6 +459,11 @@ public class Contract26Service {
         return out;
     }
 
+    /**
+     * 감사 컬럼(입력·수정자와 일시)을 채우는 private 헬퍼
+     * @param row
+     * @return
+     */
     private Map<String, Object> stamp(Map<String, Object> row) {
         return AuditSupport.stamp(MapSupport.emptyToNull(new HashMap<>(row)));
     }
