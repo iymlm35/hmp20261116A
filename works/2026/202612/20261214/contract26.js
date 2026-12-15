@@ -338,18 +338,21 @@
             page.resetTabs(currItem);
             if (!currItem || app.isEmpty(currItem.SIT_CD) || currItem.rowStatus === 'C') { vm.detailStore.clear(); return; }
         },
-        // 탭 이동 — 폼(ui.dirty)이나 떠나는 탭의 그리드·첨부를 고쳤으면 확인(WRN002) · 확인하면 폼 변경을 버리고 · 이동한 탭을 조회한다(contract.js activeTab watch). hasChange 는 폼 한정 그대로 두고 탭 변경은 tabDirty 로 따로 본다
+        
+        /**
+         * ibtab handler  
+         */ 
         activeTab: async function (to, from) {
             if (vm.getData('ui.tabBack')) { vm.setData('ui.tabBack', false); return; }
-            const row = vm.getData('masterSel');
-            if (!row || to === from) { return; }
-            if (page.hasChange() || page.tabDirty(from)) {
+            const currItem = vm.getData('masterSel');
+            if (!currItem || to === from) { return; }
+            if (page.hasChangeContractForm() || page.hasChangeTabGrid(from)) {
                 if (!await app.confirm(app.msg('WRN002'))) {
                     vm.setData('ui.tabBack', true);
                     vm.setData('activeTab', from);
                     return;
                 }
-                if (page.hasChange()) { page.fillDetails(row); }
+                if (page.hasChangeContractForm()) { page.fillDetails(currItem); }
             }
             page.fnSearchSelTab(to);
         }
@@ -434,7 +437,7 @@
             return page.saveDetails();
         },
         
-        onSaveJointConstructors: function (ch) { return page.setJointConstructors(ch); },
+        onSaveJointConstructors: function () { return app.save('/sob/setGrd_Contract26Joint', 'jointConstructorsStore', { beforeReload: page.getJointConstructors }); },
         onSaveCustomers: function () { return app.save('/sob/setGrd_Contract26Cust', 'customersStore', { beforeReload: page.getCustomers }); },
         onSaveGuaranteeCerts: function () { return app.save('/sob/setGrd_Contract26GntScrts', 'guaranteeCertsStore', { beforeReload: page.getGuaranteeCerts }); },
         onSaveBondInfos: function () { return app.save('/sob/setGrd_Contract26BndInfo', 'bondInfosStore', { beforeReload: page.getBondInfos }); },
@@ -516,13 +519,16 @@
             vm.setData('currDetails', d);
             vm.setData('ui.dirty', false);
         },
-        // GridPanel guard(행 이동 전 WRN002) · SearchBar guard(조회 전 WRN001)가 부르는 미저장 판정 — 기본(store·FormPanel)이 아니라 화면 판정 hasChange 를 쓴다
+        // GridPanel guard(행 이동 전 WRN002) · SearchBar guard(조회 전 WRN001)가 부르는 미저장 판정 — 기본(store·FormPanel)이 아니라 화면 판정 hasChangeContractForm 를 쓴다
         hasPendingChanges: function () {
-            return page.hasChange();
+            return page.hasChangeContractForm();
         },
-        // 미저장 변경 — 폼(currDetails)만 본다(탭 그리드·스토어 변경은 넣지 않는다)
-        hasChange: function () {
-            return !!vm.getData('ui.dirty');
+        /**
+         * 계약정보 탭의 폼 변경여부 확인
+         * @returns 
+         */
+        hasChangeContractForm: function () {
+            return vm.getData('ui.dirty');
         },
 
         // ---- 폼 칸 변경(Field @change) — 값 반영 뒤 자동계산 ----
@@ -718,11 +724,15 @@
             const t = vm.getData('activeTab');
             if (t !== 0 && page.getPkProps()) { page.fnSearchSelTab(t); }
         },
-        // 떠나는 탭의 미저장 변경 — 탭 그리드(2~5)와 첨부(6)
-        tabDirty: function (tab) {
-            const names = { 2: 'jointConstructorsStore', 3: 'customersStore', 4: 'guaranteeCertsStore', 5: 'bondInfosStore' };
-            if (tab === 6) { return (vm.getData('attach.uploadId') || '') !== (vm.getData('attach.orig') || ''); }
-            return !!names[tab] && !!app.isDirty(names[tab]);
+        /**
+         * 공동도급-채권정보탭 변경감지
+         * @param {} currTabIndex 
+         * @returns 
+         */
+        hasChangeTabGrid: function (currTabIndex) {
+            const targetArr = { 2: 'jointConstructorsStore', 3: 'customersStore', 4: 'guaranteeCertsStore', 5: 'bondInfosStore' };
+            if (currTabIndex === 6) { return (vm.getData('attach.uploadId') || '') !== (vm.getData('attach.orig') || ''); }
+            return !!targetArr[currTabIndex] && !!app.isDirty(targetArr[currTabIndex]);
         },
         // AS-IS fnSearchSelTab — 선택한 탭 조회(0 은 폼이라 읽을 것 없음)
         fnSearchSelTab: function (selTab) {
@@ -843,29 +853,6 @@
             const currParams = page.getPkProps();
             if (!currParams) { return; }
             return app.post('/sob/getGrd_Contract26BndInfo', currParams, 'bondInfosStore');
-        },
-        // 공동도급사 저장 — 행 필수 문구(CO_CTRY_GRID_REQUIRED) · 도급금액 = 공급가 + 부가세 + 면세를 보낸 뒤 그 탭만 다시 읽는다
-        setJointConstructors: async function (ch) {
-            debugger;
-            const live = (ch.inserted || []).concat(ch.updated || []);
-            if (!live.length && !(ch.deleted || []).length) { return; }
-            const all = vm.getStore('jointConstructorsStore').getData() || [];
-            // AS-IS 칼럼 순서: BRNO Required · CUST_NM RelatedRequired:BRNO(= CUST_CD) · LM_YN · UNTK_TP Required
-            const req = [['BRNO', '사업자번호'], ['CUST_CD', '공동도급사명'], ['LM_YN', '주간사여부'], ['UNTK_TP', '도급유형']];
-            for (let j = 0; j < live.length; j++) {
-                for (let k = 0; k < req.length; k++) {
-                    if (!app.isEmpty(live[j][req[k][0]])) { continue; }
-                    // ch 의 행은 엔진 복사본이라 참조 비교가 안 된다 — 값이 같은 원본 그리드 행의 순번을 쓴다
-                    const n = all.findIndex(function (o) {
-                        return Object.keys(live[j]).every(function (p) { return p.charAt(0) === '_' || o[p] === live[j][p] || (app.isEmpty(o[p]) && app.isEmpty(live[j][p])); });
-                    }) + 1;
-                    app.alert(app.msg('CO_CTRY_GRID_REQUIRED', [n > 0 ? n : j + 1, req[k][1]]));
-                    return;
-                }
-            }
-            live.forEach(function (r) { r.UNTK_AMT = page.num(r.SPLPRC_AMT) + page.num(r.VAT) + page.num(r.TXFRE_AMT); });
-            await app.post('/sob/setGrd_Contract26Joint', { inserted: ch.inserted || [], updated: ch.updated || [], deleted: ch.deleted || [] });
-            return page.getJointConstructors();
         },
         // 공동도급사 셀 편집 — 사업자번호를 직접 고치면 거래처 초기화 · 공급가액 → 부가세 = 절사(공급가 × 0.1)
         onJointCellEdit: function (args) {
@@ -1312,7 +1299,7 @@
                     <TabPanel :value="5">
                         <GridPanel :store="bondInfosStore" :sortable="false" :frozen="1" flex="1" actionBar="toolbar" :editable="hasRow()" add delete save rowStatus filterable rowNumHeader="순번"
                                    @add="onAddCurrTabItem" @save="onSaveBondInfos">
-                            <Column field="BND_DIV" type="select" codeGroup="SOC005" header="채권구분" minWidth="100" align="start" editable />
+                            <Column field="BND_DIV" type="select" codeGroup="SOC005" header="채권구분" minWidth="100" align="middle" editable />
                             <Column field="DMD_ORG" type="text" header="징구기관" minWidth="150" align="start" editable :maxLength="100" />
                             <Column field="USAGE" type="text" header="용도" minWidth="180" align="start" editable :maxLength="200" />
                             <Column field="SALE_DT" type="date" header="매입일자" minWidth="100" align="middle" format="ymd" editable />

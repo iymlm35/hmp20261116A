@@ -300,12 +300,19 @@ public class Contract26Service {
 
     /**
      * 공동도급사 그리드 저장 — 삭제 → 수정 → 추가 순으로 행마다 SP VPLUS40.PSOC_JOINT_INFO_S(행 키 CUST_CD → @p_COLL_UNTKCO_CD).
+     * 도급금액(UNTK_AMT)은 화면 값을 믿지 않고 서버에서 공급가(SPLPRC_AMT) + 부가세(VAT) + 면세(TXFRE_AMT)로 다시 계산한다(삭제 행 제외).
      *
      * @param req 변경 행(행마다 SIT_CD · DGR_CONT_SEQ 포함)
      */
     @Transactional(rollbackFor = Exception.class)
     public void saveJoint(GridSaveRequest<Map<String, Object>> req) {
-        saveChildren(req, mapper::callJointS, row -> { });
+        saveChildren(req, mapper::callJointS, row -> {
+            if (!"D".equals(row.get("WRK_TP"))) {
+                row.put("UNTK_AMT", MapSupport.numOrZero(row, "SPLPRC_AMT")
+                        .add(MapSupport.numOrZero(row, "VAT"))
+                        .add(MapSupport.numOrZero(row, "TXFRE_AMT")));
+            }
+        });
     }
 
     /**
