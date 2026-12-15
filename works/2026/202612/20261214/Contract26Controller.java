@@ -32,97 +32,97 @@ public class Contract26Controller {
     /**
      * 목록 조회.
      *
-     * @param parm 조회 조건
+     * @param params 조회 조건
      * @return 목록
      */
     @Auth(authLevel = 1)
     @PostMapping("/getGrd_Contract26")
-    public Result<List<Map<String, Object>>> getGrd_Contract26(@RequestBody Map<String, Object> parm) {
-        return Result.of(service.list(parm));
+    public Result<List<Map<String, Object>>> getGrd_Contract26(@RequestBody Map<String, Object> params) {
+        return Result.of(service.list(params));
     }
 
     /**
      * 변경계약 탭 조회
      *
-     * @param parm { SIT_CD · DGR_CONT_SEQ }
-     * @return 변경계약 목록
+     * @param params
+     * @return 목록
      */
     @Auth(authLevel = 1)
     @PostMapping("/getGrd_Contract26ChgCont")
-    public Result<List<Map<String, Object>>> getGrd_Contract26ChgCont(@RequestBody Map<String, Object> parm) {
-        return Result.of(service.listChgCont(parm));
+    public Result<List<Map<String, Object>>> getGrd_Contract26ChgCont(@RequestBody Map<String, Object> params) {
+        return Result.of(service.listChgCont(params));
     }
 
     /**
      * 공동도급사 조회
      *
-     * @param parm { SIT_CD · DGR_CONT_SEQ }
-     * @return 공동도급사 목록
+     * @param params
+     * @return 목록
      */
     @Auth(authLevel = 1)
     @PostMapping("/getGrd_Contract26Joint")
-    public Result<List<Map<String, Object>>> getGrd_Contract26Joint(@RequestBody Map<String, Object> parm) {
-        return Result.of(service.listJoint(parm));
+    public Result<List<Map<String, Object>>> getGrd_Contract26Joint(@RequestBody Map<String, Object> params) {
+        return Result.of(service.listJoint(params));
     }
 
     /**
      * 발주처/원도급사 조회
      *
-     * @param parm { SIT_CD · DGR_CONT_SEQ · WRK_TP }
-     * @return 거래처 목록
+     * @param params
+     * @return 목록
      */
     @Auth(authLevel = 1)
     @PostMapping("/getGrd_Contract26Cust")
-    public Result<List<Map<String, Object>>> getGrd_Contract26Cust(@RequestBody Map<String, Object> parm) {
-        return Result.of(service.listCustInfo(parm));
+    public Result<List<Map<String, Object>>> getGrd_Contract26Cust(@RequestBody Map<String, Object> params) {
+        return Result.of(service.listCustInfo(params));
     }
 
     /**
      * 보증증권 조회
      *
-     * @param parm { SIT_CD · DGR_CONT_SEQ }
-     * @return 보증증권 목록
+     * @param params
+     * @return 목록
      */
     @Auth(authLevel = 1)
     @PostMapping("/getGrd_Contract26GntScrts")
-    public Result<List<Map<String, Object>>> getGrd_Contract26GntScrts(@RequestBody Map<String, Object> parm) {
-        return Result.of(service.listGntScrts(parm));
+    public Result<List<Map<String, Object>>> getGrd_Contract26GntScrts(@RequestBody Map<String, Object> params) {
+        return Result.of(service.listGntScrts(params));
     }
 
     /**
      * 채권정보 조회
      *
-     * @param parm { SIT_CD · DGR_CONT_SEQ }
-     * @return 채권정보 목록
+     * @param params
+     * @return 목록
      */
     @Auth(authLevel = 1)
     @PostMapping("/getGrd_Contract26BndInfo")
-    public Result<List<Map<String, Object>>> getGrd_Contract26BndInfo(@RequestBody Map<String, Object> parm) {
-        return Result.of(service.listBndInfo(parm));
+    public Result<List<Map<String, Object>>> getGrd_Contract26BndInfo(@RequestBody Map<String, Object> params) {
+        return Result.of(service.listBndInfo(params));
     }
 
     /**
      * 현장선택 조회
      *
-     * @param parm { SRCH_CORP_CD · SRCH_STE_NM }
-     * @return 현장 목록
+     * @param params
+     * @return 목록
      */
     @Auth(authLevel = 1)
     @PostMapping("/getGrd_Contract26SiteSel")
-    public Result<List<Map<String, Object>>> getGrd_Contract26SiteSel(@RequestBody Map<String, Object> parm) {
-        return Result.of(service.listSiteSel(parm));
+    public Result<List<Map<String, Object>>> getGrd_Contract26SiteSel(@RequestBody Map<String, Object> params) {
+        return Result.of(service.listSiteSel(params));
     }
 
     /**
      * 첨부파일 코드 조회.
      *
-     * @param parm { SIT_CD · DGR_CONT_SEQ }
-     * @return { ATFL_GRP }
+     * @param params
+     * @return
      */
     @Auth(authLevel = 1)
     @PostMapping("/getFrm_Contract26Atfl")
-    public Result<Map<String, Object>> getFrm_Contract26Atfl(@RequestBody Map<String, Object> parm) {
-        return Result.of(service.getAtflGrp(parm));
+    public Result<Map<String, Object>> getFrm_Contract26Atfl(@RequestBody Map<String, Object> params) {
+        return Result.of(service.getAtflGrp(params));
     }
 
     // ======== 저장 ========
@@ -130,8 +130,8 @@ public class Contract26Controller {
     /**
      * 계약정보 폼 저장
      *
-     * @param body 폼 
-     * @return { SIT_CD · DGR_CONT_SEQ }
+     * @param
+     * @return
      */
     @Auth(authLevel = 2)
     @PostMapping("/setFrm_Contract26")
@@ -142,8 +142,8 @@ public class Contract26Controller {
     /**
      * 공동도급사 그리드 저장
      *
-     * @param req 변경 행
-     * @return 저장 완료 안내
+     * @param
+     * @return
      */
     @Auth(authLevel = 2)
     @PostMapping("/setGrd_Contract26Joint")
@@ -156,7 +156,7 @@ public class Contract26Controller {
      * 발주처/원도급사 그리드 저장
      *
      * @param req 변경 행
-     * @return 저장 완료 안내
+     * @return
      */
     @Auth(authLevel = 2)
     @PostMapping("/setGrd_Contract26Cust")
@@ -168,8 +168,8 @@ public class Contract26Controller {
     /**
      * 보증증권 그리드 저장
      *
-     * @param req 변경 행
-     * @return 저장 완료 안내
+     * @param
+     * @return
      */
     @Auth(authLevel = 2)
     @PostMapping("/setGrd_Contract26GntScrts")
@@ -181,8 +181,8 @@ public class Contract26Controller {
     /**
      * 채권정보 그리드 저장
      *
-     * @param req 변경 행
-     * @return 저장 완료 안내
+     * @param
+     * @return
      */
     @Auth(authLevel = 2)
     @PostMapping("/setGrd_Contract26BndInfo")
@@ -194,8 +194,8 @@ public class Contract26Controller {
     /**
      * 진행상태 변경
      *
-     * @param body { WRK_TP · SIT_CD · DGR_CONT_SEQ · CONT_DT · CONT_DIV · SCNT_YN }
-     * @return 저장 완료 안내
+     * @param
+     * @return
      */
     @Auth(authLevel = 2)
     @PostMapping("/setFrm_Contract26Prg")
@@ -207,8 +207,8 @@ public class Contract26Controller {
     /**
      * 첨부 그룹 저장.
      *
-     * @param body { SIT_CD · DGR_CONT_SEQ · ATFL_GRP }
-     * @return 저장 완료 안내
+     * @param
+     * @return
      */
     @Auth(authLevel = 2)
     @PostMapping("/setFrm_Contract26Atfl")

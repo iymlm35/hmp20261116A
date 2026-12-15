@@ -29,7 +29,7 @@
             AND DGR_CONT_SEQ = #{DGR_CONT_SEQ,jdbcType=VARCHAR}
     </select>
 
-    <!-- 계약정보 : 서버 채움 칸(수정 저장 때 요청 값 대신 DB 현재 값을 유지) -->
+    <!-- 계약정보 : 관련 속성 추가 -->
     <select id="selectContKeep" resultType="map">
          SELECT CONT_PRGS_STATS, CTP_DIV, SCNT_YN
            FROM VPLUS40.TSOC_CONTRACT
@@ -37,7 +37,7 @@
             AND DGR_CONT_SEQ = #{DGR_CONT_SEQ,jdbcType=VARCHAR}
     </select>
 
-    <!-- 계약정보 : 신규 채번 현장코드 — PSOC_CONTRACT_S I 는 차수 '001' 로 넣고 채번 현장코드를 돌려주지 않는다 · 같은 트랜잭션에서 방금 넣은 행을 찾는다 -->
+    <!-- 계약정보 : 신규 채번 현장코드 -->
     <select id="selectNewSitCd" resultType="string">
          SELECT SIT_CD
            FROM VPLUS40.TSOC_CONTRACT
@@ -364,7 +364,7 @@
     <!-- 첨부파일 저장 -->
     <update id="updateAtfl">
          UPDATE VPLUS40.TSOC_CONTRACT
-            SET ATFL_GRP = #{ATFL_GRP,jdbcType=VARCHAR}   -- 첨부파일그룹
+            SET ATFL_GRP = #{ATFL_GRP,jdbcType=VARCHAR}
               , upd_user_id = #{updUserId,jdbcType=VARCHAR}
               , upd_datetime = #{updDatetime,jdbcType=TIMESTAMP}
               , upd_ip = #{updIp,jdbcType=VARCHAR}
