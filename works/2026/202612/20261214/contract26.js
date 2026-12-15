@@ -373,48 +373,91 @@
          * @returns {Promise|undefined} 자동 조회 결과
          */
         onLoad: function () {
-            const p = app.getParams() || {};
-            const s = vm.get('search');
-            const ok = function (v) { return !app.isEmpty(v) && v !== 'undefined'; };
-            if (ok(p.CORP_CD)) { app.silentSet(s, 'CORP_CD', p.CORP_CD); }
-            if (ok(p.CORP_NM)) { app.silentSet(s, 'CORP_NM', p.CORP_NM); }
-            if (ok(p.SIT_CD)) { app.silentSet(s, 'SCH_SIT_CD', p.SIT_CD); }
-            if (ok(p.SIT_NM)) { app.silentSet(s, 'SCH_SIT_NM', p.SIT_NM); }
+            const entryParams = app.getParams() || {};
+            const search = vm.get('search');
+            const ok = function (value) { return !app.isEmpty(value) && value !== 'undefined'; };
+            if (ok(entryParams.CORP_CD)) { app.silentSet(search, 'CORP_CD', entryParams.CORP_CD); }
+            if (ok(entryParams.CORP_NM)) { app.silentSet(search, 'CORP_NM', entryParams.CORP_NM); }
+            if (ok(entryParams.SIT_CD)) { app.silentSet(search, 'SCH_SIT_CD', entryParams.SIT_CD); }
+            if (ok(entryParams.SIT_NM)) { app.silentSet(search, 'SCH_SIT_NM', entryParams.SIT_NM); }
             vm.setData('ui.ready', true);
-            if (ok(p.CORP_CD) && ok(p.CORP_NM)) { return page.loadMaster(); }   // AS-IS onRenderFirstFinish → vpAction.search()
+            if (ok(entryParams.CORP_CD) && ok(entryParams.CORP_NM)) { return page.loadMaster(); }   // AS-IS onRenderFirstFinish → vpAction.search()
         },
         /**
          * 조회조건 변경 — 선택·폼·탭을 비운다(AS-IS frmRibbon change · 목록 비움은 SearchBar clearOnChange) · 법인이 바뀌면 현장도 비운다.
          * 미저장 확인은 SearchBar guard 가 먼저 묻고, 확인한 뒤에만 이 핸들러가 불린다.
          *
-         * @param {Object} c { field, value, old }
+         * @param {Object} change { field, value, old }
          */
-        onSearchFieldChange: function (c) {
-            if (!c || !vm.getData('ui.ready')) { return; }
-            page.resetAll();
-            if (c.field === 'CORP_CD' && c.old) {
-                const s = vm.get('search');
-                app.silentSet(s, 'SCH_SIT_CD', '');
-                app.silentSet(s, 'SCH_SIT_NM', '');
+        onSearchFieldChange: function (change) {
+            if (!change || !vm.getData('ui.ready')) { return; }
+            // 선택 해제는 silentSet(GridPanel guard 가 한 번 더 묻지 않게) 이라 masterSel watch 가 안 불리므로 폼·탭도 직접 비운다
+            vm.setData('ui.newMode', false);
+            app.silentSet(vm.dataMap, 'masterSel', null);
+            page.fillDetails(null);
+            page.resetTabs();
+            vm.detailStore.clear();
+            if (change.field === 'CORP_CD' && change.old) {
+                const search = vm.get('search');
+                app.silentSet(search, 'SCH_SIT_CD', '');
+                app.silentSet(search, 'SCH_SIT_NM', '');
             }
         },
         /**
          * 상세내용 [추가] — AS-IS vpAction.addTab1.
          */
         onChkDtl: function () {
-            return page.addTab1();
+            // 폼 편집 열기 · 비움 · WRK_TP I · 법인=조회조건 법인 · 계약구분 10 · 진행상태 1010 · 당사지분 100 · 과세비율 100 (타사지분율은 AS-IS 도 넣지 않는다)
+            const details = page.blankDetails();
+            details.CORP_CD = vm.getData('search.CORP_CD');
+            details.CONT_DIV = '10';
+            details.CONT_PRGS_STATS = '1010';
+            details.OCO_SKAT_RT = 100;
+            details.TXTN_RT = 100;
+            vm.setData('ui.newMode', true);
+            vm.setData('currDetails', details);
+            vm.setData('ui.dirty', false);
+            page.resetTabs();
+            vm.detailStore.clear();
         },
         /**
          * 현장선택 팝업 — 조회 · 확인 · 닫기 · 한 건만 체크.
          */
         onSiteSearch: function () { return page.getTargetSiteItem(); },
-        onSiteOk: function () { return page.okSiteSel(); },
-        onSiteClose: function () { page.closeSiteSel(); },
-        onSiteCellClick: function (e) {
-            if (!e || e.field !== 'CHK') { return; }
+        // AS-IS dialog-SiteSel [확인] — 체크한 현장을 폼에 넣고 신규 저장(WRK_TP I · AS-IS set_Form1 I · 확인 CNF001) · 저장이 성공해야 팝업이 닫히고 새 행(현장+001+000)을 따라가며 재조회(확인창 없음)
+        onSiteOk: async function () {
+            const rows = (vm.getStore('siteStore').getData() || []).filter(function (siteRow) { return String(siteRow.CHK) === '1'; });
+            if (!rows.length) {   // 현장이 선택 되어있지 않습니다
+                app.alert(app.msg('SOB_CONT_NO_SITE_SEL'));
+                return;
+            }
+            vm.setData('currDetails.SIT_CD', rows[0].CRDCO_CD);
+            vm.setData('currDetails.SIT_NM', rows[0].CRDCO_NM);
+            if (!await app.confirm(app.msg('SAVE_CONFIRM'))) return;   // AS-IS CNF001 「저장하시겠습니까?」
+            const res = await app.post('/sob/setFrm_Contract26', Object.assign({}, vm.getData('currDetails'), { WRK_TP: 'I' }));
+            if (!res || app.isEmpty(res.SIT_CD)) return;   // 실패면 팝업을 닫지 않는다
+            vm.setData('ui.dirty', false);
+            vm.setData('ui.newMode', false);
+            vm.setData('ui.dlgSite', false);
+            vm.setData('siteSearch.srchSteNm', '');
+            vm.getStore('siteStore').clear();
+            return page.reloadMaster(res.SIT_CD + page.pad3(res.DGR_CONT_SEQ || '001') + '000');
+        },
+        // 닫기 — 검색어와 목록을 비운다(AS-IS dialog close) · 저장 전에 고른 현장은 폼에서도 비운다
+        onSiteClose: function () {
+            vm.setData('ui.dlgSite', false);
+            vm.setData('siteSearch.srchSteNm', '');
+            vm.getStore('siteStore').clear();
+            if (vm.getData('ui.newMode')) {
+                vm.setData('currDetails.SIT_CD', '');
+                vm.setData('currDetails.SIT_NM', '');
+            }
+        },
+        onSiteCellClick: function (event) {
+            if (!event || event.field !== 'CHK') { return; }
             const store = vm.getStore('siteStore');
-            (store.getData() || []).forEach(function (r) {
-                if (r !== e.row && String(r.CHK) === '1') { store.update(r, { CHK: '0' }); }
+            (store.getData() || []).forEach(function (siteRow) {
+                if (siteRow !== event.row && String(siteRow.CHK) === '1') { store.update(siteRow, { CHK: '0' }); }
             });
         },
         /**
@@ -475,48 +518,39 @@
                 return items;
             });
         },
-        /**
-         * 디테일 조회.
-         *
-         * @param {*} currItem 마스터 선택항목(SIT_CD · DGR_CONT_SEQ)
-         * @returns {Promise} 조회 결과
-         */
-        loadDetail: function (currItem) {
-            return app.post('/sob/getGrd_Contract26Dtl', { SIT_CD: currItem.SIT_CD, DGR_CONT_SEQ: currItem.DGR_CONT_SEQ }, 'detailStore');
-        },
 
         // ---- 폼(currDetails) — contract.js 의 dtl 과 같은 구조 ----
-        num: function (v) {
-            const n = parseFloat(String(v == null ? '' : v).replace(/,/g, ''));
-            return isNaN(n) ? 0 : n;
+        num: function (value) {
+            const parsed = parseFloat(String(value == null ? '' : value).replace(/,/g, ''));
+            return isNaN(parsed) ? 0 : parsed;
         },
         // 결재 통제 — 1010 상신 · 1030 진행 · 3010 완료
         rowLocked: function () {
-            const r = vm.getData('masterSel');
-            return !!r && (r.APRV_STATS === '1010' || r.APRV_STATS === '1030' || r.APRV_STATS === '3010');
+            const currItem = vm.getData('masterSel');
+            return !!currItem && (currItem.APRV_STATS === '1010' || currItem.APRV_STATS === '1030' || currItem.APRV_STATS === '3010');
         },
         // 신규 폼([추가] 모드)에서는 선택 행이 있어도 행 대상 버튼을 쓰지 않는다(AS-IS 와 달리 이전 행을 지우는 사고 방지)
-        hasRow: function () { const r = vm.getData('masterSel'); return !!r && r.rowStatus !== 'C' && !vm.getData('ui.newMode'); },
+        hasRow: function () { const currItem = vm.getData('masterSel'); return !!currItem && currItem.rowStatus !== 'C' && !vm.getData('ui.newMode'); },
         // 폼 편집: 결재 통제가 아니고 계약미완료
         canEditRow: function () {
-            const r = vm.getData('masterSel');
-            return page.hasRow() && !page.rowLocked() && String(r.CONT_FIX) === '0';
+            const currItem = vm.getData('masterSel');
+            return page.hasRow() && !page.rowLocked() && String(currItem.CONT_FIX) === '0';
         },
-        formLocked: function () { const r = vm.getData('masterSel'); return !(!!vm.getData('ui.newMode') || (!!r && r.rowStatus === 'C') || page.canEditRow()); },
+        formLocked: function () { const currItem = vm.getData('masterSel'); return !(!!vm.getData('ui.newMode') || (!!currItem && currItem.rowStatus === 'C') || page.canEditRow()); },
         // 일반공사(CONT_DIV=10)는 총차 칸 잠금(AS-IS $("input[name^='TOT']") readonly)
         totLocked: function () { return page.formLocked() || vm.getData('currDetails.CONT_DIV') === '10'; },
         blankDetails: function () {
-            const d = {};
-            page.define.FORM_FIELDS.forEach(function (f) { d[f] = ''; });
-            return d;
+            const details = {};
+            page.define.FORM_FIELDS.forEach(function (field) { details[field] = ''; });
+            return details;
         },
         // 선택 행에서 폼 칸 이름과 같은 값만 복사, gfnCopySheet2Form 대응
         fillDetails: function (row) {
-            const d = page.blankDetails();
+            const details = page.blankDetails();
             if (row && row.rowStatus !== 'C') {
-                page.define.FORM_FIELDS.forEach(function (f) { if (row[f] != null) { d[f] = row[f]; } });
+                page.define.FORM_FIELDS.forEach(function (field) { if (row[field] != null) { details[field] = row[field]; } });
             }
-            vm.setData('currDetails', d);
+            vm.setData('currDetails', details);
             vm.setData('ui.dirty', false);
         },
         // GridPanel guard(행 이동 전 WRN002) · SearchBar guard(조회 전 WRN001)가 부르는 미저장 판정 — 기본(store·FormPanel)이 아니라 화면 판정 hasChangeContractForm 를 쓴다
@@ -533,93 +567,62 @@
 
         // ---- 폼 칸 변경(Field @change) — 값 반영 뒤 자동계산 ----
         // Field @change 페이로드의 칸 이름 — { value, name, field: { name } }
-        fieldName: function (a) {
-            if (!a) { return null; }
-            return a.name || (a.field && (a.field.name || (typeof a.field === 'string' ? a.field : null))) || null;
+        fieldName: function (event) {
+            if (!event) { return null; }
+            return event.name || (event.field && (event.field.name || (typeof event.field === 'string' ? event.field : null))) || null;
         },
-        onDtlPlain: function (a) {
-            const f = page.fieldName(a);
-            if (!f || page.formLocked()) { return; }
-            vm.setData('currDetails.' + f, a.value);
+        onDtlPlain: function (event) {
+            const field = page.fieldName(event);
+            if (!field || page.formLocked()) { return; }
+            vm.setData('currDetails.' + field, event.value);
             vm.setData('ui.dirty', true);
-            if (f === 'OCO_SKAT_RT') { page.onSkatRt(); }   // 당사 지분율 변경
-            if (f === 'ZPCD' && !vm.getData('ui.zipBusy')) {   // 우편번호를 직접 고치면 주소1·2 비움
+            if (field === 'OCO_SKAT_RT') {   // 당사 지분율 변경 → 타사 지분율 = 100 − 당사 · 차수·총차 재계산
+                page.ds('OTHCO_SKAT_RT', 100 - page.dg('OCO_SKAT_RT'));
+                page.calc('', 'OCO_SKAT_RT');
+                page.calc('TOT_', 'OCO_SKAT_RT');
+            }
+            if (field === 'ZPCD' && !vm.getData('ui.zipBusy')) {   // 우편번호를 직접 고치면 주소1·2 비움
                 vm.setData('currDetails.ADDR1', '');
                 vm.setData('currDetails.ADDR2', '');
             }
         },
-        onDtlChange: function (a) {
-            const f = page.fieldName(a);
-            if (!f || page.formLocked()) { return; }
-            vm.setData('currDetails.' + f, a.value);
+        onDtlChange: function (event) {
+            const field = page.fieldName(event);
+            if (!field || page.formLocked()) { return; }
+            vm.setData('currDetails.' + field, event.value);
             vm.setData('ui.dirty', true);
-            page.calc(f.indexOf('TOT_') === 0 ? 'TOT_' : '', f);
+            page.calc(field.indexOf('TOT_') === 0 ? 'TOT_' : '', field);
         },
-        dg: function (k) { return page.num(vm.getData('currDetails.' + k)); },
-        ds: function (k, v) { vm.setData('currDetails.' + k, v); },
-        // 당사 지분율 → 타사 지분율 = 100 − 당사 · 차수·총차 재계산
-        onSkatRt: function () {
-            page.ds('OTHCO_SKAT_RT', 100 - page.dg('OCO_SKAT_RT'));
-            page.calc('', 'OCO_SKAT_RT');
-            page.calc('TOT_', 'OCO_SKAT_RT');
-        },
+        dg: function (key) { return page.num(vm.getData('currDetails.' + key)); },
+        ds: function (key, value) { vm.setData('currDetails.' + key, value); },
         // pfx ''(차수) · 'TOT_'(총차) — 공급가 → 부가세(절사 10%) · 전체 변경 → 당사 = 절사(전체 × 지분율) · 합계 · 타사 = 전체 − 당사
         calc: function (pfx, target) {
             // 금액 칸 접두(차수 '' · 총차 'TOT_') 별 편집 가능 칸 — 공급가·부가세·면세 + 당사 공급가·부가세·면세
-            const B = ['SPLPRC_AMT', 'VAT', 'TXFRE_AMT'];
+            const amtFields = ['SPLPRC_AMT', 'VAT', 'TXFRE_AMT'];
             const rt = page.dg('OCO_SKAT_RT') / 100;
             if (target === pfx + 'SPLPRC_AMT') { page.ds(pfx + 'VAT', Math.trunc(page.dg(pfx + 'SPLPRC_AMT') * 10 / 100)); }
             if (target === pfx + 'OCO_SPLPRC_AMT') { page.ds(pfx + 'OCO_VAT', Math.trunc(page.dg(pfx + 'OCO_SPLPRC_AMT') * 10 / 100)); }
             // 전체 금액(공급가·부가세·면세)이나 지분율이 바뀌면 당사 재계산
-            if (target === 'OCO_SKAT_RT' || B.some(function (b) { return pfx + b === target; }) || target === pfx + 'SPLPRC_AMT') {
-                B.forEach(function (b) { page.ds(pfx + 'OCO_' + b, Math.floor(page.dg(pfx + b) * rt)); });
+            if (target === 'OCO_SKAT_RT' || amtFields.some(function (amtField) { return pfx + amtField === target; }) || target === pfx + 'SPLPRC_AMT') {
+                amtFields.forEach(function (amtField) { page.ds(pfx + 'OCO_' + amtField, Math.floor(page.dg(pfx + amtField) * rt)); });
             }
             // 합계 · 타사
-            page.ds(pfx + 'CONT_AMT', B.reduce(function (s, b) { return s + page.dg(pfx + b); }, 0));
-            page.ds(pfx + 'OCO_CONT_AMT', B.reduce(function (s, b) { return s + page.dg(pfx + 'OCO_' + b); }, 0));
+            page.ds(pfx + 'CONT_AMT', amtFields.reduce(function (sum, amtField) { return sum + page.dg(pfx + amtField); }, 0));
+            page.ds(pfx + 'OCO_CONT_AMT', amtFields.reduce(function (sum, amtField) { return sum + page.dg(pfx + 'OCO_' + amtField); }, 0));
             page.ds(pfx + 'OTHCO_CONT_AMT', page.dg(pfx + 'CONT_AMT') - page.dg(pfx + 'OCO_CONT_AMT'));
-            B.forEach(function (b) { page.ds(pfx + 'OTHCO_' + b, page.dg(pfx + b) - page.dg(pfx + 'OCO_' + b)); });
+            amtFields.forEach(function (amtField) { page.ds(pfx + 'OTHCO_' + amtField, page.dg(pfx + amtField) - page.dg(pfx + 'OCO_' + amtField)); });
         },
         // 주소검색 결과(공통 AddressFinder) → 우편번호·주소1 · 주소2 비움
-        onAddrSelect: function (a) {
-            if (!a || page.formLocked()) { return; }
+        onAddrSelect: function (address) {
+            if (!address || page.formLocked()) { return; }
             vm.setData('ui.zipBusy', true);
             setTimeout(function () { vm.setData('ui.zipBusy', false); }, 500);
-            vm.setData('currDetails.ZPCD', a.zipCd || '');   // 5자리 새우편번호
-            vm.setData('currDetails.ADDR1', a.addr || '');
+            vm.setData('currDetails.ZPCD', address.zipCd || '');   // 5자리 새우편번호
+            vm.setData('currDetails.ADDR1', address.addr || '');
             vm.setData('currDetails.ADDR2', '');
             vm.setData('ui.dirty', true);
         },
 
-        // 조회조건이 바뀌면 선택·폼·탭을 비운다 — 선택 해제는 silentSet(GridPanel guard 가 한 번 더 묻지 않게) 이라 watch 가 안 불리므로 폼·탭도 직접 비운다
-        resetAll: function () {
-            vm.setData('ui.newMode', false);
-            app.silentSet(vm.dataMap, 'masterSel', null);
-            page.fillDetails(null);
-            page.resetTabs();
-            vm.detailStore.clear();
-        },
-        // AS-IS vpAction.addTab1 — 폼 편집 열기 · 비움 · WRK_TP I · 법인=조회조건 법인 · 계약구분 10 · 진행상태 1010 · 당사지분 100 · 과세비율 100 (타사지분율은 AS-IS 도 넣지 않는다)
-        addTab1: function () {
-            const d = page.blankDetails();
-            d.CORP_CD = vm.getData('search.CORP_CD');
-            d.CONT_DIV = '10';
-            d.CONT_PRGS_STATS = '1010';
-            d.OCO_SKAT_RT = 100;
-            d.TXTN_RT = 100;
-            vm.setData('ui.newMode', true);
-            vm.setData('currDetails', d);
-            vm.setData('ui.dirty', false);
-            page.resetTabs();
-            vm.detailStore.clear();
-        },
-        // 계약정보 탭에서 저장직전 현장코드 선택 팝업열기
-        openPopTargetSites: function () {
-            vm.setData('siteSearch.srchSteNm', '');
-            vm.getStore('siteStore').clear();
-            vm.setData('ui.dlgSite', true);
-            return page.getTargetSiteItem();
-        },
         //  법인별 계약정보에 현장정보 입수
         getTargetSiteItem: function () {
             return app.post('/sob/getGrd_Contract26SiteSel', {
@@ -630,39 +633,6 @@
                 if (resItems.length === 1) { resItems[0].CHK = '1'; }
                 vm.getStore('siteStore').setData(resItems);
             });
-        },
-        // AS-IS dialog-SiteSel [확인] — 체크한 현장을 폼에 넣고 신규 저장(저장이 성공해야 팝업이 닫힌다)
-        okSiteSel: function () {
-            const rows = (vm.getStore('siteStore').getData() || []).filter(function (r) { return String(r.CHK) === '1'; });
-            if (!rows.length) {   // 현장이 선택 되어있지 않습니다
-                app.alert(app.msg('SOB_CONT_NO_SITE_SEL'));
-                return;
-            }
-            vm.setData('currDetails.SIT_CD', rows[0].CRDCO_CD);
-            vm.setData('currDetails.SIT_NM', rows[0].CRDCO_NM);
-            return page.saveNew();
-        },
-        // 닫기 — 검색어와 목록을 비운다(AS-IS dialog close) · 저장 전에 고른 현장은 폼에서도 비운다
-        closeSiteSel: function () {
-            vm.setData('ui.dlgSite', false);
-            vm.setData('siteSearch.srchSteNm', '');
-            vm.getStore('siteStore').clear();
-            if (vm.getData('ui.newMode')) {
-                vm.setData('currDetails.SIT_CD', '');
-                vm.setData('currDetails.SIT_NM', '');
-            }
-        },
-        // 신규 저장(WRK_TP I) — AS-IS set_Form1 I · 확인 CNF001 · 성공하면 새 행(현장+001+000)을 따라가며 재조회(확인창 없음)
-        saveNew: async function () {
-            if (!await app.confirm(app.msg('SAVE_CONFIRM'))) return;   // AS-IS CNF001 「저장하시겠습니까?」
-            const res = await app.post('/sob/setFrm_Contract26', Object.assign({}, vm.getData('currDetails'), { WRK_TP: 'I' }));
-            if (!res || app.isEmpty(res.SIT_CD)) return;   // 실패면 팝업을 닫지 않는다
-            vm.setData('ui.dirty', false);
-            vm.setData('ui.newMode', false);
-            vm.setData('ui.dlgSite', false);
-            vm.setData('siteSearch.srchSteNm', '');
-            vm.getStore('siteStore').clear();
-            return page.reloadMaster(res.SIT_CD + page.pad3(res.DGR_CONT_SEQ || '001') + '000');
         },
 
         // ---- 저장 ----
@@ -677,14 +647,19 @@
             const form = view.refs.masterForm;
             const newMode = !!vm.getData('ui.newMode');
             if ((!newMode && !vm.getData('masterSel')) || (form && !form.isValid())) return;
-            const d = vm.getData('currDetails');
+            const details = vm.getData('currDetails');
             // AS-IS saveTab1 — 착공일 > 준공일이면 알림 후 중단(SP 에는 이 검사가 없다)
-            if ((newMode || vm.getData('ui.dirty')) && String(d.SCNST_DT) > String(d.CCNST_DT)) {
+            if ((newMode || vm.getData('ui.dirty')) && String(details.SCNST_DT) > String(details.CCNST_DT)) {
                 app.alert(app.msg('SOB_CONT_PERD_ERR'));
                 return;
             }
             // AS-IS saveTab1 — 현장코드가 비어 있는 신규는 공통현장 선택 팝업(SIT_CD 없음 분기)
-            if (newMode) return page.openPopTargetSites();
+            if (newMode) {
+                vm.setData('siteSearch.srchSteNm', '');
+                vm.getStore('siteStore').clear();
+                vm.setData('ui.dlgSite', true);
+                return page.getTargetSiteItem();
+            }
             const formDirty = !!vm.getData('ui.dirty');
             const detailDirty = app.isDirty('detailStore');
             if (!formDirty && !detailDirty) return app.save('/sob/setGrd_Contract26Dtl', 'detailStore');   // 변경 없음 안내
@@ -698,11 +673,11 @@
         },
 
         // ---- 탭(변경계약내역 · 공동도급사 · 발주처/원도급사 · 보증증권 · 채권정보 · 첨부) · 진행 · 삭제 — contract.js 흐름을 contract26 엔드포인트(요청 키 UPPER_SNAKE)로 ----
-        pad3: function (n) { return ('000' + n).slice(-3); },
+        pad3: function (value) { return ('000' + value).slice(-3); },
         // 결재 통제가 아니고 계약완료 — [완료취소]
         canCnc: function () {
-            const r = vm.getData('masterSel');
-            return page.hasRow() && !page.rowLocked() && String(r.CONT_FIX) !== '0';
+            const currItem = vm.getData('masterSel');
+            return page.hasRow() && !page.rowLocked() && String(currItem.CONT_FIX) !== '0';
         },
         // 선택된 도급계약정보의 주요값(SIT_CD, DGR_CONT_SEQ, CORP_CD)을 추출
         getPkProps: function () {
@@ -713,16 +688,16 @@
         // 마스터 조회 뒤 focusKey(KEY) 행을 다시 선택 — 차수공사계약증가는 새 차수 행으로
         reloadMaster: function (focusKey) {
             return page.loadMaster().then(function (rows) {
-                const hit = focusKey ? (rows || []).filter(function (r) { return r.KEY === focusKey; })[0] : null;
+                const hit = focusKey ? (rows || []).filter(function (item) { return item.KEY === focusKey; })[0] : null;
                 if (hit) { vm.setData('masterSel', hit); }
             });
         },
         // 마스터 행이 바뀌면 탭 데이터를 비우고 활성 탭이 0 이 아니면 그 탭을 다시 읽는다(AS-IS fnResetAllDtl + fnSearchSelTab)
         resetTabs: function () {
-            ['contractHistItemsStore', 'jointConstructorsStore', 'customersStore', 'guaranteeCertsStore', 'bondInfosStore'].forEach(function (n) { vm.getStore(n).clear(); });
+            ['contractHistItemsStore', 'jointConstructorsStore', 'customersStore', 'guaranteeCertsStore', 'bondInfosStore'].forEach(function (storeName) { vm.getStore(storeName).clear(); });
             vm.setData('attach', { uploadId: '', orig: '' });
-            const t = vm.getData('activeTab');
-            if (t !== 0 && page.getPkProps()) { page.fnSearchSelTab(t); }
+            const tabIndex = vm.getData('activeTab');
+            if (tabIndex !== 0 && page.getPkProps()) { page.fnSearchSelTab(tabIndex); }
         },
         /**
          * 공동도급-채권정보탭 변경감지
@@ -877,9 +852,9 @@
         getAtfl: function () {
             const currParams = page.getPkProps();
             if (!currParams) { return; }
-            return app.post('/sob/getFrm_Contract26Atfl', currParams).then(function (d) {
-                const g = (d && d.ATFL_GRP) || '';
-                vm.setData('attach', { uploadId: g, orig: g });
+            return app.post('/sob/getFrm_Contract26Atfl', currParams).then(function (res) {
+                const atflGrp = (res && res.ATFL_GRP) || '';
+                vm.setData('attach', { uploadId: atflGrp, orig: atflGrp });
             });
         },
         saveAtfl: function () {
@@ -900,11 +875,11 @@
         // ---- 계약 진행(PSOC_CONTRACT_W) — WRK_TP DGR_CONT 차수공사계약증가 · CONT_CMPL 계약완료 · CONT_CNC 완료취소 · CONT_END 계약종료 ----
         // 법인은 서버가 DB 값으로 채운다 · 본문 값은 저장된 선택 행에서(폼의 저장 전 편집값은 보내지 않는다) · 성공 뒤 재조회 · 차수공사계약증가는 새 차수 행(현장+차수+1+000)을 다시 선택
         setProgress: function (div) {
-            const r = vm.getData('masterSel');
-            if (!r) { return; }
-            const key = div === 'DGR_CONT' ? r.SIT_CD + page.pad3(parseInt(r.DGR_CONT_SEQ, 10) + 1) + '000' : r.KEY;
+            const currItem = vm.getData('masterSel');
+            if (!currItem) { return; }
+            const key = div === 'DGR_CONT' ? currItem.SIT_CD + page.pad3(parseInt(currItem.DGR_CONT_SEQ, 10) + 1) + '000' : currItem.KEY;
             return app.post('/sob/setFrm_Contract26Prg', {
-                WRK_TP: div, SIT_CD: r.SIT_CD, DGR_CONT_SEQ: r.DGR_CONT_SEQ, CONT_DT: r.CONT_DT, CONT_DIV: r.CONT_DIV, SCNT_YN: r.SCNT_YN
+                WRK_TP: div, SIT_CD: currItem.SIT_CD, DGR_CONT_SEQ: currItem.DGR_CONT_SEQ, CONT_DT: currItem.CONT_DT, CONT_DIV: currItem.CONT_DIV, SCNT_YN: currItem.SCNT_YN
             }).then(function () { return page.reloadMaster(key); });
         },
         btnContDgr: async function () {
