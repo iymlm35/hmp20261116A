@@ -8,7 +8,7 @@
     /****************************************************************************
      * pageProps
      ****************************************************************************/
-    title: labels.CONTRACT26_TITLE,
+    title: 'contract26',
     dirtyCheck: true,   // GridPanel·SearchBar guard(WRN002 · WRN001)가 hasPendingChanges 를 부른다
     unsavedConfirm: 'WRN001',   // 조건 변경 시 미저장 확인 문구(AS-IS WRN001 · SearchBar guardMessage 와 같은 문구)
     searchOnLoad: false,
@@ -758,7 +758,7 @@
                 const dictArr = [
                                   { 
                                     TYPE: 'BF'
-                                  , GUBUN: labels.SOB_CONT_GB_BF
+                                  , GUBUN: '변경전'
                                   , SCNST_DT: currItem.BFCHG_SCNST_DT
                                   , CCNST_DT: currItem.BFCHG_CCNST_DT
                                   , TSCNST_DT: currItem.TOT_BFCHG_SCNST_DT
@@ -766,7 +766,7 @@
                                   }
                                 , { 
                                     TYPE: 'AF'
-                                  , GUBUN: labels.SOB_CONT_GB_AF
+                                  , GUBUN: '변경후'
                                   , SCNST_DT: currItem.AFCHG_SCNST_DT
                                   , CCNST_DT: currItem.AFCHG_CCNST_DT
                                   , TSCNST_DT: currItem.TOT_AFCHG_SCNST_DT
@@ -774,7 +774,7 @@
                                   }
                                 , { 
                                     TYPE: 'CHA'
-                                  , GUBUN: labels.SOB_CONT_GB_CHA
+                                  , GUBUN: '증감'
                                   , SCNST_DT: ''
                                   , CCNST_DT: ''
                                   , TSCNST_DT: ''
@@ -836,7 +836,7 @@
             if (!live.length && !(ch.deleted || []).length) { return; }
             const all = vm.getStore('jointStore').getData() || [];
             // AS-IS 칼럼 순서: BRNO Required · CUST_NM RelatedRequired:BRNO(= CUST_CD) · LM_YN · UNTK_TP Required
-            const req = [['BRNO', labels.BRNO], ['CUST_CD', labels.SOB_CONT_JOINT_NM], ['LM_YN', labels.LM_YN], ['UNTK_TP', labels.SOB_CONT_UNTK_TP]];
+            const req = [['BRNO', '사업자번호'], ['CUST_CD', '공동도급사명'], ['LM_YN', '주간사여부'], ['UNTK_TP', '도급유형']];
             for (let j = 0; j < live.length; j++) {
                 for (let k = 0; k < req.length; k++) {
                     if (!app.isEmpty(live[j][req[k][0]])) { continue; }
@@ -1035,16 +1035,16 @@
             <Column field="FNL_APRV_DTM",           header="최종결재일시"      type="text" />
             <Column field="GW_CTL_YN",              header="결재통제여부"      type="text" />
             <!--
-            <Column field="TXFRE_AMT"    type="number"  header="labels.SOB_TXFRE_AMT"     minWidth="120" align="end" format="#,##0" />
-            <Column field="CORP_CD"      type="text"    header="labels.CORP_CD" hidden />
-            <Column field="G_CONT_NM"    type="text"    header="labels.SIT_NM" hidden />
-            <Column field="CONT_NO"      type="text"    header="labels.CONT_NO" hidden />
-            <Column field="CONT_NM"      type="text"    header="labels.CONT_NM" hidden />
+            <Column field="TXFRE_AMT"    type="number"  header="공급가액(면세)"     minWidth="120" align="end" format="#,##0" />
+            <Column field="CORP_CD"      type="text"    header="법인코드" hidden />
+            <Column field="G_CONT_NM"    type="text"    header="현장명" hidden />
+            <Column field="CONT_NO"      type="text"    header="계약번호" hidden />
+            <Column field="CONT_NM"      type="text"    header="계약명" hidden />
             <Column field="KEY"          type="text"    header="KEY" hidden />
-            <Column field="ATFL_GRP"     type="text"    header="labels.ATFL" hidden />
-            <Column field="APRV_NO"      type="text"    header="labels.APRV_NO" hidden />
-            <Column field="APRV_STATS"   type="text"    header="labels.APRV_STATS" hidden />
-            <Column field="GW_CTL_YN"    type="select"  header="labels.SOB_CONT_GW_CTL_YN" hidden :options="[{ label: 'Y', value: '1' }, { label: 'N', value: '0' }]"/>
+            <Column field="ATFL_GRP"     type="text"    header="첨부파일" hidden />
+            <Column field="APRV_NO"      type="text"    header="결재번호" hidden />
+            <Column field="APRV_STATS"   type="text"    header="결재상태" hidden />
+            <Column field="GW_CTL_YN"    type="select"  header="결재통제여부" hidden :options="[{ label: 'Y', value: '1' }, { label: 'N', value: '0' }]"/>
             -->
         </GridPanel>
         <Splitter />
@@ -1064,8 +1064,8 @@
                             <VBox flex="1" overflow="auto">
                                 <FormPanel title="상세내용" ref="masterForm" :model="currDetails" columns="3" labelWidth="100px" :disabled="formLocked()">
                                     <Tools>
-                                        <Button :label="labels.CHK"      authLevel="2" searchGate="on" @click="onChkDtl" />
-                                        <Button :label="labels.SAVE_DTL" authLevel="2" searchGate="on" @click="onSaveDtl" />
+                                        <Button label="추가"      authLevel="2" searchGate="on" @click="onChkDtl" />
+                                        <Button label="저장" authLevel="2" searchGate="on" @click="onSaveDtl" />
                                     </Tools>
                                     <Field name="CONT_NM" label="계약명" colspan="3" required compound>
                                         <InputText :value="CONT_NO" width="70px" align="center" disabled />
@@ -1124,7 +1124,7 @@
                                     </Field>
                                     <Field name="STAMPTX_DT" label="인지세" colspan="2" compound>
                                         <DatePicker :value="STAMPTX_DT" dateFormat="yyyy-mm-dd" valueFormat="yyyyMMdd" @update:value="onDtlPlain({ name: 'STAMPTX_DT', value: $event })" />
-                                        <InputNumber :value="STAMPTX_AMT" :aria-label="labels.SOB_CONT_STAMPTX_AMT" :maxFractionDigits="0" @update:value="onDtlPlain({ name: 'STAMPTX_AMT', value: $event })" />
+                                        <InputNumber :value="STAMPTX_AMT" aria-label="인지세납부금액" :maxFractionDigits="0" @update:value="onDtlPlain({ name: 'STAMPTX_AMT', value: $event })" />
                                     </Field>
                                     <Field name="KISCON_ID" label="KISCON_ID" @change="onDtlPlain">
                                         <InputText :maxLength="30" />
@@ -1153,31 +1153,31 @@
                                 </FormPanel>
                                 <FormPanel :model="currDetails" title="(차수)계약" columns="4" labelWidth="110px" :disabled="formLocked()">
                                     <Field name="CONT_AMT"         :label="구분" readonly><InputNumber :value="CONT_AMT" /></Field>
-                                    <Field name="SPLPRC_AMT"       :label="labels.EXA_SPLPRC_AMT" @change="onDtlChange"><InputNumber /></Field>
-                                    <Field name="VAT"              :label="labels.SOB_VAT" @change="onDtlChange"><InputNumber /></Field>
-                                    <Field name="TXFRE_AMT"        :label="labels.SOB_TXFRE_AMT" @change="onDtlChange"><InputNumber /></Field>
-                                    <Field name="OCO_CONT_AMT"     :label="labels.SOB_OCO_CONT_AMT" readonly><InputNumber :value="OCO_CONT_AMT" /></Field>
-                                    <Field name="OCO_SPLPRC_AMT"   :label="labels.SOB_OCO_SPLPRC_AMT" @change="onDtlChange"><InputNumber /></Field>
-                                    <Field name="OCO_VAT"          :label="labels.SOB_OCO_VAT" @change="onDtlChange"><InputNumber /></Field>
-                                    <Field name="OCO_TXFRE_AMT"    :label="labels.SOB_OCO_TXFRE_AMT" @change="onDtlChange"><InputNumber /></Field>
-                                    <Field name="OTHCO_CONT_AMT"   :label="labels.SOB_OTHCO_CONT_AMT" readonly><InputNumber :value="OTHCO_CONT_AMT" /></Field>
-                                    <Field name="OTHCO_SPLPRC_AMT" :label="labels.SOB_OTHCO_SPLPRC_AMT" readonly><InputNumber :value="OTHCO_SPLPRC_AMT" /></Field>
-                                    <Field name="OTHCO_VAT"        :label="labels.SOB_OTHCO_VAT" readonly><InputNumber :value="OTHCO_VAT" /></Field>
-                                    <Field name="OTHCO_TXFRE_AMT"  :label="labels.SOB_OTHCO_TXFRE_AMT" readonly><InputNumber :value="OTHCO_TXFRE_AMT" /></Field>
+                                    <Field name="SPLPRC_AMT"       label="공급가액" @change="onDtlChange"><InputNumber /></Field>
+                                    <Field name="VAT"              label="부가세액" @change="onDtlChange"><InputNumber /></Field>
+                                    <Field name="TXFRE_AMT"        label="공급가액(면세)" @change="onDtlChange"><InputNumber /></Field>
+                                    <Field name="OCO_CONT_AMT"     label="당사_계약금액" readonly><InputNumber :value="OCO_CONT_AMT" /></Field>
+                                    <Field name="OCO_SPLPRC_AMT"   label="당사_공급가액" @change="onDtlChange"><InputNumber /></Field>
+                                    <Field name="OCO_VAT"          label="당사_부가세액" @change="onDtlChange"><InputNumber /></Field>
+                                    <Field name="OCO_TXFRE_AMT"    label="당사_공급가액(면세)" @change="onDtlChange"><InputNumber /></Field>
+                                    <Field name="OTHCO_CONT_AMT"   label="타사_계약금액" readonly><InputNumber :value="OTHCO_CONT_AMT" /></Field>
+                                    <Field name="OTHCO_SPLPRC_AMT" label="타사_공급가액" readonly><InputNumber :value="OTHCO_SPLPRC_AMT" /></Field>
+                                    <Field name="OTHCO_VAT"        label="타사_부가세액" readonly><InputNumber :value="OTHCO_VAT" /></Field>
+                                    <Field name="OTHCO_TXFRE_AMT"  label="타사_공급가액(면세)" readonly><InputNumber :value="OTHCO_TXFRE_AMT" /></Field>
                                 </FormPanel>
-                                <FormPanel :model="currDetails" :title="labels.SOB_CONT_T_TOT" columns="4" labelWidth="110px" :disabled="totLocked()">
-                                    <Field name="TOT_CONT_AMT"         :label="labels.MM_CONT_AMT" readonly><InputNumber :value="TOT_CONT_AMT" /></Field>
-                                    <Field name="TOT_SPLPRC_AMT"       :label="labels.EXA_SPLPRC_AMT" @change="onDtlChange"><InputNumber /></Field>
-                                    <Field name="TOT_VAT"              :label="labels.SOB_VAT" @change="onDtlChange"><InputNumber /></Field>
-                                    <Field name="TOT_TXFRE_AMT"        :label="labels.SOB_TXFRE_AMT" @change="onDtlChange"><InputNumber /></Field>
-                                    <Field name="TOT_OCO_CONT_AMT"     :label="labels.SOB_OCO_CONT_AMT" readonly><InputNumber :value="TOT_OCO_CONT_AMT" /></Field>
-                                    <Field name="TOT_OCO_SPLPRC_AMT"   :label="labels.SOB_OCO_SPLPRC_AMT" @change="onDtlChange"><InputNumber /></Field>
-                                    <Field name="TOT_OCO_VAT"          :label="labels.SOB_OCO_VAT" @change="onDtlChange"><InputNumber /></Field>
-                                    <Field name="TOT_OCO_TXFRE_AMT"    :label="labels.SOB_OCO_TXFRE_AMT" @change="onDtlChange"><InputNumber /></Field>
-                                    <Field name="TOT_OTHCO_CONT_AMT"   :label="labels.SOB_OTHCO_CONT_AMT" readonly><InputNumber :value="TOT_OTHCO_CONT_AMT" /></Field>
-                                    <Field name="TOT_OTHCO_SPLPRC_AMT" :label="labels.SOB_OTHCO_SPLPRC_AMT" readonly><InputNumber :value="TOT_OTHCO_SPLPRC_AMT" /></Field>
-                                    <Field name="TOT_OTHCO_VAT"        :label="labels.SOB_OTHCO_VAT" readonly><InputNumber :value="TOT_OTHCO_VAT" /></Field>
-                                    <Field name="TOT_OTHCO_TXFRE_AMT"  :label="labels.SOB_OTHCO_TXFRE_AMT" readonly><InputNumber :value="TOT_OTHCO_TXFRE_AMT" /></Field>
+                                <FormPanel :model="currDetails" title="총차계약" columns="4" labelWidth="110px" :disabled="totLocked()">
+                                    <Field name="TOT_CONT_AMT"         label="계약금액" readonly><InputNumber :value="TOT_CONT_AMT" /></Field>
+                                    <Field name="TOT_SPLPRC_AMT"       label="공급가액" @change="onDtlChange"><InputNumber /></Field>
+                                    <Field name="TOT_VAT"              label="부가세액" @change="onDtlChange"><InputNumber /></Field>
+                                    <Field name="TOT_TXFRE_AMT"        label="공급가액(면세)" @change="onDtlChange"><InputNumber /></Field>
+                                    <Field name="TOT_OCO_CONT_AMT"     label="당사_계약금액" readonly><InputNumber :value="TOT_OCO_CONT_AMT" /></Field>
+                                    <Field name="TOT_OCO_SPLPRC_AMT"   label="당사_공급가액" @change="onDtlChange"><InputNumber /></Field>
+                                    <Field name="TOT_OCO_VAT"          label="당사_부가세액" @change="onDtlChange"><InputNumber /></Field>
+                                    <Field name="TOT_OCO_TXFRE_AMT"    label="당사_공급가액(면세)" @change="onDtlChange"><InputNumber /></Field>
+                                    <Field name="TOT_OTHCO_CONT_AMT"   label="타사_계약금액" readonly><InputNumber :value="TOT_OTHCO_CONT_AMT" /></Field>
+                                    <Field name="TOT_OTHCO_SPLPRC_AMT" label="타사_공급가액" readonly><InputNumber :value="TOT_OTHCO_SPLPRC_AMT" /></Field>
+                                    <Field name="TOT_OTHCO_VAT"        label="타사_부가세액" readonly><InputNumber :value="TOT_OTHCO_VAT" /></Field>
+                                    <Field name="TOT_OTHCO_TXFRE_AMT"  label="타사_공급가액(면세)" readonly><InputNumber :value="TOT_OTHCO_TXFRE_AMT" /></Field>
                                 </FormPanel>                                
                             </VBox>
 
@@ -1185,153 +1185,153 @@
                     <!-- 변경계약내역 -->
                     <TabPanel :value="1">
                         <GridPanel :store="chgStore" :sortable="false" :rowNum="false" flex="1" :editable="false" :rowStatus="false" :frozen="2">
-                            <Column field="CHG_CONT_SEQ" type="text" :header="labels.SOB_CONT_CHG_DGR" minWidth="60" align="middle" merge />
-                            <Column field="GUBUN" type="text" :header="labels.DIV" width="60" align="middle" />
-                            <Column field="GA_SCNST_DT" type="date" :header="labels.SOB_CONT_SCNST_DT2" :headerGroup="labels.SOB_CONT_G_ALL" width="90" align="middle" format="ymd" />
-                            <Column field="GA_CCNST_DT" type="date" :header="labels.SOB_CONT_CCNST_DT2" :headerGroup="labels.SOB_CONT_G_ALL" width="90" align="middle" format="ymd" />
-                            <Column field="GA_CONT_AMT" type="number" :header="labels.MM_CONT_AMT" :headerGroup="labels.SOB_CONT_G_ALL" width="110" align="end" format="#,##0" />
-                            <Column field="GA_SPLPRC_AMT" type="number" :header="labels.EXA_SPLPRC_AMT" :headerGroup="labels.SOB_CONT_G_ALL" width="110" align="end" format="#,##0" />
-                            <Column field="GA_VAT" type="number" :header="labels.SOB_VAT" :headerGroup="labels.SOB_CONT_G_ALL" width="110" align="end" format="#,##0" />
-                            <Column field="GA_TXFRE_AMT" type="number" :header="labels.SOB_TXFRE_AMT" :headerGroup="labels.SOB_CONT_G_ALL" width="110" align="end" format="#,##0" />
-                            <Column field="GO_CONT_AMT" type="number" :header="labels.MM_CONT_AMT" :headerGroup="labels.SOB_CONT_G_OCO" width="110" align="end" format="#,##0" />
-                            <Column field="GO_SPLPRC_AMT" type="number" :header="labels.EXA_SPLPRC_AMT" :headerGroup="labels.SOB_CONT_G_OCO" width="110" align="end" format="#,##0" />
-                            <Column field="GO_VAT" type="number" :header="labels.SOB_VAT" :headerGroup="labels.SOB_CONT_G_OCO" width="110" align="end" format="#,##0" />
-                            <Column field="GO_TXFRE_AMT" type="number" :header="labels.SOB_TXFRE_AMT" :headerGroup="labels.SOB_CONT_G_OCO" width="110" align="end" format="#,##0" />
-                            <Column field="GT_CONT_AMT" type="number" :header="labels.MM_CONT_AMT" :headerGroup="labels.SOB_CONT_G_OTH" width="110" align="end" format="#,##0" />
-                            <Column field="GT_SPLPRC_AMT" type="number" :header="labels.EXA_SPLPRC_AMT" :headerGroup="labels.SOB_CONT_G_OTH" width="110" align="end" format="#,##0" />
-                            <Column field="GT_VAT" type="number" :header="labels.SOB_VAT" :headerGroup="labels.SOB_CONT_G_OTH" width="110" align="end" format="#,##0" />
-                            <Column field="GT_TXFRE_AMT" type="number" :header="labels.SOB_TXFRE_AMT" :headerGroup="labels.SOB_CONT_G_OTH" width="110" align="end" format="#,##0" />
-                            <Column field="TA_SCNST_DT" type="date" :header="labels.SOB_CONT_SCNST_DT2" :headerGroup="labels.SOB_CONT_T_ALL" width="90" align="middle" format="ymd" />
-                            <Column field="TA_CCNST_DT" type="date" :header="labels.SOB_CONT_CCNST_DT2" :headerGroup="labels.SOB_CONT_T_ALL" width="90" align="middle" format="ymd" />
-                            <Column field="TA_CONT_AMT" type="number" :header="labels.MM_CONT_AMT" :headerGroup="labels.SOB_CONT_T_ALL" width="110" align="end" format="#,##0" />
-                            <Column field="TA_SPLPRC_AMT" type="number" :header="labels.EXA_SPLPRC_AMT" :headerGroup="labels.SOB_CONT_T_ALL" width="110" align="end" format="#,##0" />
-                            <Column field="TA_VAT" type="number" :header="labels.SOB_VAT" :headerGroup="labels.SOB_CONT_T_ALL" width="110" align="end" format="#,##0" />
-                            <Column field="TA_TXFRE_AMT" type="number" :header="labels.SOB_TXFRE_AMT" :headerGroup="labels.SOB_CONT_T_ALL" width="110" align="end" format="#,##0" />
-                            <Column field="TO_CONT_AMT" type="number" :header="labels.MM_CONT_AMT" :headerGroup="labels.SOB_CONT_T_OCO" width="110" align="end" format="#,##0" />
-                            <Column field="TO_SPLPRC_AMT" type="number" :header="labels.EXA_SPLPRC_AMT" :headerGroup="labels.SOB_CONT_T_OCO" width="110" align="end" format="#,##0" />
-                            <Column field="TO_VAT" type="number" :header="labels.SOB_VAT" :headerGroup="labels.SOB_CONT_T_OCO" width="110" align="end" format="#,##0" />
-                            <Column field="TO_TXFRE_AMT" type="number" :header="labels.SOB_TXFRE_AMT" :headerGroup="labels.SOB_CONT_T_OCO" width="110" align="end" format="#,##0" />
-                            <Column field="TT_CONT_AMT" type="number" :header="labels.MM_CONT_AMT" :headerGroup="labels.SOB_CONT_T_OTH" width="110" align="end" format="#,##0" />
-                            <Column field="TT_SPLPRC_AMT" type="number" :header="labels.EXA_SPLPRC_AMT" :headerGroup="labels.SOB_CONT_T_OTH" width="110" align="end" format="#,##0" />
-                            <Column field="TT_VAT" type="number" :header="labels.SOB_VAT" :headerGroup="labels.SOB_CONT_T_OTH" width="110" align="end" format="#,##0" />
-                            <Column field="TT_TXFRE_AMT" type="number" :header="labels.SOB_TXFRE_AMT" :headerGroup="labels.SOB_CONT_T_OTH" width="110" align="end" format="#,##0" />
+                            <Column field="CHG_CONT_SEQ" type="text" header="변경차수" minWidth="60" align="middle" merge />
+                            <Column field="GUBUN" type="text" header="구분" width="60" align="middle" />
+                            <Column field="GA_SCNST_DT" type="date" header="착공일자" headerGroup="(차수)전체" width="90" align="middle" format="ymd" />
+                            <Column field="GA_CCNST_DT" type="date" header="준공일자" headerGroup="(차수)전체" width="90" align="middle" format="ymd" />
+                            <Column field="GA_CONT_AMT" type="number" header="계약금액" headerGroup="(차수)전체" width="110" align="end" format="#,##0" />
+                            <Column field="GA_SPLPRC_AMT" type="number" header="공급가액" headerGroup="(차수)전체" width="110" align="end" format="#,##0" />
+                            <Column field="GA_VAT" type="number" header="부가세액" headerGroup="(차수)전체" width="110" align="end" format="#,##0" />
+                            <Column field="GA_TXFRE_AMT" type="number" header="공급가액(면세)" headerGroup="(차수)전체" width="110" align="end" format="#,##0" />
+                            <Column field="GO_CONT_AMT" type="number" header="계약금액" headerGroup="(차수)당사" width="110" align="end" format="#,##0" />
+                            <Column field="GO_SPLPRC_AMT" type="number" header="공급가액" headerGroup="(차수)당사" width="110" align="end" format="#,##0" />
+                            <Column field="GO_VAT" type="number" header="부가세액" headerGroup="(차수)당사" width="110" align="end" format="#,##0" />
+                            <Column field="GO_TXFRE_AMT" type="number" header="공급가액(면세)" headerGroup="(차수)당사" width="110" align="end" format="#,##0" />
+                            <Column field="GT_CONT_AMT" type="number" header="계약금액" headerGroup="(차수)타사" width="110" align="end" format="#,##0" />
+                            <Column field="GT_SPLPRC_AMT" type="number" header="공급가액" headerGroup="(차수)타사" width="110" align="end" format="#,##0" />
+                            <Column field="GT_VAT" type="number" header="부가세액" headerGroup="(차수)타사" width="110" align="end" format="#,##0" />
+                            <Column field="GT_TXFRE_AMT" type="number" header="공급가액(면세)" headerGroup="(차수)타사" width="110" align="end" format="#,##0" />
+                            <Column field="TA_SCNST_DT" type="date" header="착공일자" headerGroup="(총차)전체" width="90" align="middle" format="ymd" />
+                            <Column field="TA_CCNST_DT" type="date" header="준공일자" headerGroup="(총차)전체" width="90" align="middle" format="ymd" />
+                            <Column field="TA_CONT_AMT" type="number" header="계약금액" headerGroup="(총차)전체" width="110" align="end" format="#,##0" />
+                            <Column field="TA_SPLPRC_AMT" type="number" header="공급가액" headerGroup="(총차)전체" width="110" align="end" format="#,##0" />
+                            <Column field="TA_VAT" type="number" header="부가세액" headerGroup="(총차)전체" width="110" align="end" format="#,##0" />
+                            <Column field="TA_TXFRE_AMT" type="number" header="공급가액(면세)" headerGroup="(총차)전체" width="110" align="end" format="#,##0" />
+                            <Column field="TO_CONT_AMT" type="number" header="계약금액" headerGroup="(총차)당사" width="110" align="end" format="#,##0" />
+                            <Column field="TO_SPLPRC_AMT" type="number" header="공급가액" headerGroup="(총차)당사" width="110" align="end" format="#,##0" />
+                            <Column field="TO_VAT" type="number" header="부가세액" headerGroup="(총차)당사" width="110" align="end" format="#,##0" />
+                            <Column field="TO_TXFRE_AMT" type="number" header="공급가액(면세)" headerGroup="(총차)당사" width="110" align="end" format="#,##0" />
+                            <Column field="TT_CONT_AMT" type="number" header="계약금액" headerGroup="(총차)타사" width="110" align="end" format="#,##0" />
+                            <Column field="TT_SPLPRC_AMT" type="number" header="공급가액" headerGroup="(총차)타사" width="110" align="end" format="#,##0" />
+                            <Column field="TT_VAT" type="number" header="부가세액" headerGroup="(총차)타사" width="110" align="end" format="#,##0" />
+                            <Column field="TT_TXFRE_AMT" type="number" header="공급가액(면세)" headerGroup="(총차)타사" width="110" align="end" format="#,##0" />
                         </GridPanel>
                     </TabPanel>
                     <!-- 공동도급사 -->
                     <TabPanel :value="2">
-                        <GridPanel :store="jointStore" :sortable="false" :frozen="2" flex="1" actionBar="toolbar" :editable="hasRow()" add delete save rowStatus filterable :rowNumHeader="labels.SEQ"
+                        <GridPanel :store="jointStore" :sortable="false" :frozen="2" flex="1" actionBar="toolbar" :editable="hasRow()" add delete save rowStatus filterable rowNumHeader="순번"
                                    @add="onAddTabRow" @save="onSaveJoint" @cell-edit="onJointCellEdit">
                             <Column field="BRNO" type="finder" :finder="{ type: 'custcode', valueField: 'BR_RR_NO' }" :fillMap="{ CUST_CD: 'CUST_CD', CUST_NM: 'CUST_NM' }"
-                                    :header="labels.BRNO" minWidth="110" align="middle" format="bizNo" editOnInsert required />
-                            <Column field="CUST_NM" requiredWhen="BRNO" type="text" :header="labels.SOB_CONT_JOINT_NM" minWidth="200" flex="1" align="start" :editable="false" />
-                            <Column field="LM_YN" type="select" :options="[{ label: labels.SOB_CONT_LM_Y, value: '1' }, { label: labels.SOB_CONT_LM_N, value: '0' }]" :header="labels.LM_YN" minWidth="90" align="middle" editable required />
-                            <Column field="UNTK_TP" type="select" codeGroup="SOZ008" :header="labels.SOB_CONT_UNTK_TP" minWidth="80" align="middle" editable required />
-                            <Column field="SKAT_RT" type="number" :header="labels.SOB_CONT_SKAT_RT" minWidth="80" align="end" format="#,##0.00" editable />
-                            <Column field="UNTK_AMT" type="number" :header="labels.UNTK_AMT" minWidth="120" align="end" format="#,##0" formula="$SPLPRC_AMT+$VAT+$TXFRE_AMT" :editable="false" />
-                            <Column field="SPLPRC_AMT" type="number" :header="labels.EXA_SPLPRC_AMT" minWidth="120" align="end" format="#,##0" editable />
-                            <Column field="VAT" type="number" :header="labels.SOB_VAT" minWidth="120" align="end" format="#,##0" editable />
-                            <Column field="TXFRE_AMT" type="number" :header="labels.SOB_TXFRE_AMT" minWidth="120" align="end" format="#,##0" editable />
-                            <Column field="CHR_PSN_CADDR" type="text" :header="labels.CHARGER_CONTACT" minWidth="110" align="middle" format="phone" editable :maxLength="100" />
-                            <Column field="RMKS" type="text" :header="labels.RMKS" minWidth="120" align="start" editable :maxLength="50" />
-                            <Column field="SIT_CD" type="text" :header="labels.SIT_CD" hidden />
-                            <Column field="DGR_CONT_SEQ" type="text" :header="labels.DGR" hidden />
-                            <Column field="CUST_CD" type="text" :header="labels.CUST_CD" hidden />
+                                    header="사업자번호" minWidth="110" align="middle" format="bizNo" editOnInsert required />
+                            <Column field="CUST_NM" requiredWhen="BRNO" type="text" header="공동도급사명" minWidth="200" flex="1" align="start" :editable="false" />
+                            <Column field="LM_YN" type="select" :options="[{ label: '주간', value: '1' }, { label: '비주간', value: '0' }]" header="주간사여부" minWidth="90" align="middle" editable required />
+                            <Column field="UNTK_TP" type="select" codeGroup="SOZ008" header="도급유형" minWidth="80" align="middle" editable required />
+                            <Column field="SKAT_RT" type="number" header="지분비율" minWidth="80" align="end" format="#,##0.00" editable />
+                            <Column field="UNTK_AMT" type="number" header="도급금액" minWidth="120" align="end" format="#,##0" formula="$SPLPRC_AMT+$VAT+$TXFRE_AMT" :editable="false" />
+                            <Column field="SPLPRC_AMT" type="number" header="공급가액" minWidth="120" align="end" format="#,##0" editable />
+                            <Column field="VAT" type="number" header="부가세액" minWidth="120" align="end" format="#,##0" editable />
+                            <Column field="TXFRE_AMT" type="number" header="공급가액(면세)" minWidth="120" align="end" format="#,##0" editable />
+                            <Column field="CHR_PSN_CADDR" type="text" header="담당자연락처" minWidth="110" align="middle" format="phone" editable :maxLength="100" />
+                            <Column field="RMKS" type="text" header="비고" minWidth="120" align="start" editable :maxLength="50" />
+                            <Column field="SIT_CD" type="text" header="현장코드" hidden />
+                            <Column field="DGR_CONT_SEQ" type="text" header="차수" hidden />
+                            <Column field="CUST_CD" type="text" header="거래처코드" hidden />
                         </GridPanel>
                     </TabPanel>
                     <!-- 발주처/원도급사 -->
                     <TabPanel :value="3">
-                        <GridPanel :store="custStore" :sortable="false" flex="1" actionBar="toolbar" :editable="hasRow()" add delete save rowStatus filterable :rowNumHeader="labels.SEQ"
+                        <GridPanel :store="custStore" :sortable="false" flex="1" actionBar="toolbar" :editable="hasRow()" add delete save rowStatus filterable rowNumHeader="순번"
                                    @add="onAddTabRow" @save="onSaveCust" @cell-edit="onCustCellEdit">
-                            <Column field="ORD_DMD_DIV" type="select" codeGroup="SOC003" :header="labels.DIV" minWidth="80" align="start" editOnInsert required />
+                            <Column field="ORD_DMD_DIV" type="select" codeGroup="SOC003" header="구분" minWidth="80" align="start" editOnInsert required />
                             <Column field="BR_NO" type="finder" :finder="{ type: 'custcode', valueField: 'BR_RR_NO' }" :fillMap="{ CUST_CD: 'CUST_CD', CUST_NM: 'CUST_NM' }"
-                                    :header="labels.BRNO" minWidth="110" align="middle" format="bizNo" editOnInsert required />
-                            <Column field="CUST_NM" requiredWhen="BR_NO" type="text" :header="labels.PARTNER_NM" minWidth="100" width="200" flex="1" align="start" :editable="false" />
-                            <Column field="CHR_PSN_CADDR" type="text" :header="labels.CHARGER_CONTACT" minWidth="110" align="middle" format="phone" editable :maxLength="100" />
-                            <Column field="SKAT_RT" type="number" :header="labels.SOB_CONT_SKAT_RT" minWidth="80" align="end" format="#,##0.00" editable />
-                            <Column field="EVAL_REQ_OBJ_YN" type="select" :options="[{ label: 'Y', value: '1' }, { label: 'N', value: '0' }]" :header="labels.SOB_CONT_EVAL_REQ_OBJ_YN" minWidth="70" align="middle" editable required />
-                            <Column field="SIT_CD" type="text" :header="labels.SIT_CD" hidden />
-                            <Column field="DGR_CONT_SEQ" type="text" :header="labels.DGR" hidden />
-                            <Column field="CUST_CD" type="text" :header="labels.CUST_CD" hidden />
+                                    header="사업자번호" minWidth="110" align="middle" format="bizNo" editOnInsert required />
+                            <Column field="CUST_NM" requiredWhen="BR_NO" type="text" header="업체명" minWidth="100" width="200" flex="1" align="start" :editable="false" />
+                            <Column field="CHR_PSN_CADDR" type="text" header="담당자연락처" minWidth="110" align="middle" format="phone" editable :maxLength="100" />
+                            <Column field="SKAT_RT" type="number" header="지분비율" minWidth="80" align="end" format="#,##0.00" editable />
+                            <Column field="EVAL_REQ_OBJ_YN" type="select" :options="[{ label: 'Y', value: '1' }, { label: 'N', value: '0' }]" header="기성청구대상여부" minWidth="70" align="middle" editable required />
+                            <Column field="SIT_CD" type="text" header="현장코드" hidden />
+                            <Column field="DGR_CONT_SEQ" type="text" header="차수" hidden />
+                            <Column field="CUST_CD" type="text" header="거래처코드" hidden />
                             <Column field="REPR_CO_YN" type="text" header="REPR_CO_YN" hidden />
                         </GridPanel>
                     </TabPanel>
                     <!-- 보증증권 -->
                     <TabPanel :value="4">
-                        <GridPanel :store="gntStore" :sortable="false" :frozen="1" flex="1" actionBar="toolbar" :editable="hasRow()" add delete save rowStatus filterable :rowNumHeader="labels.SEQ"
+                        <GridPanel :store="gntStore" :sortable="false" :frozen="1" flex="1" actionBar="toolbar" :editable="hasRow()" add delete save rowStatus filterable rowNumHeader="순번"
                                    @add="onAddTabRow" @save="onSaveGnt">
-                            <Column field="GNT_KND" type="select" codeGroup="SOC004" :header="labels.SOB_CONT_GNT_KND" minWidth="160" align="start" editable />
-                            <Column field="ISS_ORG" type="text" :header="labels.VNDR_ISS_ORG" minWidth="150" align="start" editable :maxLength="100" />
-                            <Column field="ISS_DT" type="date" :header="labels.SOB_CONT_ISS_DT" minWidth="95" align="middle" format="ymd" editable />
-                            <Column field="GNT_STR_DT" type="date" :header="labels.SOB_CONT_GNT_STR_DT" minWidth="95" align="middle" format="ymd" editable />
-                            <Column field="GNT_END_DT" type="date" :header="labels.SOB_CONT_GNT_END_DT" minWidth="95" align="middle" format="ymd" editable />
-                            <Column field="CONT_AMT" type="number" :header="labels.MM_CONT_AMT" minWidth="120" align="end" format="#,##0" editable />
-                            <Column field="GNT_RT" type="number" :header="labels.SOB_CONT_GNT_RT" minWidth="80" align="end" format="#,##0.00" editable />
-                            <Column field="GNT_AMT" type="number" :header="labels.DMNY_AM" minWidth="120" align="end" format="#,##0" editable />
-                            <Column field="WRR_NO" type="text" :header="labels.SOB_CONT_WRR_NO" minWidth="130" align="start" editable :maxLength="30" />
-                            <Column field="GNT_RMKS" type="text" :header="labels.GNT_CTS" minWidth="170" align="start" editable :maxLength="300" />
-                            <Column field="CHRGE" type="number" :header="labels.SOB_CONT_CHRGE" minWidth="120" align="end" format="#,##0" editable />
-                            <Column field="CONT_FR_DT" type="date" :header="labels.CONTRACT_START_DATE" minWidth="95" align="middle" format="ymd" editable />
-                            <Column field="CONT_TO_DT" type="date" :header="labels.CONTRACT_END_DATE" minWidth="95" align="middle" format="ymd" editable />
-                            <Column field="AINT" type="number" :header="labels.SOB_CONT_AINT" minWidth="120" align="end" format="#,##0" editable />
-                            <Column field="PREPAY_AMT" type="number" :header="labels.MMC_OC_PRPD_AMT" minWidth="120" align="end" format="#,##0" editable />
-                            <Column field="END_DT" type="date" :header="labels.SOB_CONT_END_DT" minWidth="95" align="middle" format="ymd" editable />
-                            <Column field="WI_INFO" type="text" :header="labels.CTP" minWidth="130" align="start" editable :maxLength="100" />
-                            <Column field="WI_CONT_AMT" type="number" :header="labels.SOB_CONT_WI_CONT_AMT" minWidth="120" align="end" format="#,##0" editable />
-                            <Column field="PDI_DT" type="date" :header="labels.SOB_CONT_PDI_DT" minWidth="100" align="middle" format="ymd" editable />
-                            <Column field="ELEC_QT" type="text" :header="labels.SOB_CONT_ELEC_QT" minWidth="80" align="start" editable :maxLength="50" />
-                            <Column field="USE_PLS" type="text" :header="labels.SOB_CONT_USE_PLS" minWidth="150" align="start" editable :maxLength="100" />
-                            <Column field="CREDITOR_NM" type="text" :header="labels.SOB_CONT_CREDITOR_NM" minWidth="100" align="middle" editable :maxLength="30" />
-                            <Column field="USE_AMT" type="number" :header="labels.SOB_CONT_USE_AMT" minWidth="120" align="end" format="#,##0" editable />
-                            <Column field="EQP_NM" type="text" :header="labels.EQ_EQMT_NM" minWidth="110" align="start" editable :maxLength="50" />
-                            <Column field="SCNST_NM" type="text" :header="labels.SOB_CONT_SCNST_NM" minWidth="130" align="start" editable :maxLength="100" />
-                            <Column field="SCUST_NM" type="text" :header="labels.SOB_CONT_SCUST_NM" minWidth="110" align="start" editable :maxLength="100" />
-                            <Column field="SIT_CD" type="text" :header="labels.SIT_CD" hidden />
-                            <Column field="DGR_CONT_SEQ" type="text" :header="labels.DGR" hidden />
-                            <Column field="SN" type="text" :header="labels.SEQ" hidden />
-                            <Column field="CUST_CD" type="text" :header="labels.CUST_CD" hidden />
-                            <Column field="BR_NO" type="text" :header="labels.BRNO" hidden />
-                            <Column field="CUST_NM" type="text" :header="labels.PARTNER_NM" hidden />
+                            <Column field="GNT_KND" type="select" codeGroup="SOC004" header="보증종류" minWidth="160" align="start" editable />
+                            <Column field="ISS_ORG" type="text" header="발급기관" minWidth="150" align="start" editable :maxLength="100" />
+                            <Column field="ISS_DT" type="date" header="발급일자" minWidth="95" align="middle" format="ymd" editable />
+                            <Column field="GNT_STR_DT" type="date" header="보증시작일자" minWidth="95" align="middle" format="ymd" editable />
+                            <Column field="GNT_END_DT" type="date" header="보증종료일자" minWidth="95" align="middle" format="ymd" editable />
+                            <Column field="CONT_AMT" type="number" header="계약금액" minWidth="120" align="end" format="#,##0" editable />
+                            <Column field="GNT_RT" type="number" header="보증비율" minWidth="80" align="end" format="#,##0.00" editable />
+                            <Column field="GNT_AMT" type="number" header="보증금액" minWidth="120" align="end" format="#,##0" editable />
+                            <Column field="WRR_NO" type="text" header="보증서번호" minWidth="130" align="start" editable :maxLength="30" />
+                            <Column field="GNT_RMKS" type="text" header="보증내용" minWidth="170" align="start" editable :maxLength="300" />
+                            <Column field="CHRGE" type="number" header="수수료(보험료)" minWidth="120" align="end" format="#,##0" editable />
+                            <Column field="CONT_FR_DT" type="date" header="계약시작일" minWidth="95" align="middle" format="ymd" editable />
+                            <Column field="CONT_TO_DT" type="date" header="계약종료일" minWidth="95" align="middle" format="ymd" editable />
+                            <Column field="AINT" type="number" header="약정이자" minWidth="120" align="end" format="#,##0" editable />
+                            <Column field="PREPAY_AMT" type="number" header="선급금액" minWidth="120" align="end" format="#,##0" editable />
+                            <Column field="END_DT" type="date" header="소멸일" minWidth="95" align="middle" format="ymd" editable />
+                            <Column field="WI_INFO" type="text" header="공종" minWidth="130" align="start" editable :maxLength="100" />
+                            <Column field="WI_CONT_AMT" type="number" header="공종별계약금액" minWidth="120" align="end" format="#,##0" editable />
+                            <Column field="PDI_DT" type="date" header="준공검사일" minWidth="100" align="middle" format="ymd" editable />
+                            <Column field="ELEC_QT" type="text" header="전력량" minWidth="80" align="start" editable :maxLength="50" />
+                            <Column field="USE_PLS" type="text" header="사용장소" minWidth="150" align="start" editable :maxLength="100" />
+                            <Column field="CREDITOR_NM" type="text" header="채권자" minWidth="100" align="middle" editable :maxLength="30" />
+                            <Column field="USE_AMT" type="number" header="사용금액" minWidth="120" align="end" format="#,##0" editable />
+                            <Column field="EQP_NM" type="text" header="장비명" minWidth="110" align="start" editable :maxLength="50" />
+                            <Column field="SCNST_NM" type="text" header="하도급공사명" minWidth="130" align="start" editable :maxLength="100" />
+                            <Column field="SCUST_NM" type="text" header="하도급업체명" minWidth="110" align="start" editable :maxLength="100" />
+                            <Column field="SIT_CD" type="text" header="현장코드" hidden />
+                            <Column field="DGR_CONT_SEQ" type="text" header="차수" hidden />
+                            <Column field="SN" type="text" header="순번" hidden />
+                            <Column field="CUST_CD" type="text" header="거래처코드" hidden />
+                            <Column field="BR_NO" type="text" header="사업자번호" hidden />
+                            <Column field="CUST_NM" type="text" header="업체명" hidden />
                         </GridPanel>
                     </TabPanel>
                     <!-- 채권정보 -->
                     <TabPanel :value="5">
-                        <GridPanel :store="bndStore" :sortable="false" :frozen="1" flex="1" actionBar="toolbar" :editable="hasRow()" add delete save rowStatus filterable :rowNumHeader="labels.SEQ"
+                        <GridPanel :store="bndStore" :sortable="false" :frozen="1" flex="1" actionBar="toolbar" :editable="hasRow()" add delete save rowStatus filterable rowNumHeader="순번"
                                    @add="onAddTabRow" @save="onSaveBnd">
-                            <Column field="BND_DIV" type="select" codeGroup="SOC005" :header="labels.SOB_CONT_BND_DIV" minWidth="100" align="start" editable />
-                            <Column field="DMD_ORG" type="text" :header="labels.SOB_CONT_DMD_ORG" minWidth="150" align="start" editable :maxLength="100" />
-                            <Column field="USAGE" type="text" :header="labels.AIQ_TARGET_PURPOSE" minWidth="180" align="start" editable :maxLength="200" />
-                            <Column field="SALE_DT" type="date" :header="labels.SOB_CONT_SALE_DT" minWidth="100" align="middle" format="ymd" editable />
-                            <Column field="BUY_AMT" type="number" :header="labels.SOB_CONT_BUY_AMT" minWidth="120" align="end" format="#,##0" editable />
-                            <Column field="CHRGE" type="number" :header="labels.SOB_CONT_CHRGE2" minWidth="120" align="end" format="#,##0" editable />
-                            <Column field="SIT_CD" type="text" :header="labels.SIT_CD" hidden />
-                            <Column field="DGR_CONT_SEQ" type="text" :header="labels.DGR" hidden />
-                            <Column field="SN" type="text" :header="labels.SEQ" hidden />
-                            <Column field="BND_NO" type="text" :header="labels.SOB_CONT_BND_NO" hidden />
-                            <Column field="PUBC_DT" type="text" :header="labels.PUBC_DT" hidden />
-                            <Column field="CUST_CD" type="text" :header="labels.CUST_CD" hidden />
-                            <Column field="BR_NO" type="text" :header="labels.BRNO" hidden />
-                            <Column field="CUST_NM" type="text" :header="labels.PARTNER_NM" hidden />
-                            <Column field="SALE_AMT" type="text" :header="labels.SOB_CONT_SALE_AMT" hidden />
-                            <Column field="DC_AMT" type="text" :header="labels.SOB_CONT_DC_AMT" hidden />
-                            <Column field="BURDEN_AMT" type="text" :header="labels.SOB_CONT_BURDEN_AMT" hidden />
-                            <Column field="ETM_DT" type="text" :header="labels.EQ_NOTE_ETM_DT" hidden />
-                            <Column field="RECEIPT_AMT" type="text" :header="labels.SOB_CONT_RECEIPT_AMT" hidden />
-                            <Column field="SELL_AMT" type="text" :header="labels.SOB_CONT_SELL_AMT" hidden />
-                            <Column field="RATE" type="text" :header="labels.SOB_CONT_RATE" hidden />
-                            <Column field="PINT" type="text" :header="labels.SOB_CONT_PINT" hidden />
-                            <Column field="STX" type="text" :header="labels.SOB_CONT_STX" hidden />
-                            <Column field="CTX" type="text" :header="labels.SOB_CONT_CTX" hidden />
-                            <Column field="JTX" type="text" :header="labels.SOB_CONT_JTX" hidden />
-                            <Column field="NTX" type="text" :header="labels.SOB_CONT_NTX" hidden />
-                            <Column field="SBT_PAMT" type="text" :header="labels.SOB_CONT_SBT_PAMT" hidden />
-                            <Column field="SLP_NO" type="text" :header="labels.SLP_NO" hidden />
+                            <Column field="BND_DIV" type="select" codeGroup="SOC005" header="채권구분" minWidth="100" align="start" editable />
+                            <Column field="DMD_ORG" type="text" header="징구기관" minWidth="150" align="start" editable :maxLength="100" />
+                            <Column field="USAGE" type="text" header="용도" minWidth="180" align="start" editable :maxLength="200" />
+                            <Column field="SALE_DT" type="date" header="매입일자" minWidth="100" align="middle" format="ymd" editable />
+                            <Column field="BUY_AMT" type="number" header="매입금액" minWidth="120" align="end" format="#,##0" editable />
+                            <Column field="CHRGE" type="number" header="수수료" minWidth="120" align="end" format="#,##0" editable />
+                            <Column field="SIT_CD" type="text" header="현장코드" hidden />
+                            <Column field="DGR_CONT_SEQ" type="text" header="차수" hidden />
+                            <Column field="SN" type="text" header="순번" hidden />
+                            <Column field="BND_NO" type="text" header="채권번호" hidden />
+                            <Column field="PUBC_DT" type="text" header="발행일자" hidden />
+                            <Column field="CUST_CD" type="text" header="거래처코드" hidden />
+                            <Column field="BR_NO" type="text" header="사업자번호" hidden />
+                            <Column field="CUST_NM" type="text" header="업체명" hidden />
+                            <Column field="SALE_AMT" type="text" header="매출금액" hidden />
+                            <Column field="DC_AMT" type="text" header="할인금액" hidden />
+                            <Column field="BURDEN_AMT" type="text" header="본인부담액" hidden />
+                            <Column field="ETM_DT" type="text" header="만기일자" hidden />
+                            <Column field="RECEIPT_AMT" type="text" header="수납금액" hidden />
+                            <Column field="SELL_AMT" type="text" header="매도금액" hidden />
+                            <Column field="RATE" type="text" header="발생이자율" hidden />
+                            <Column field="PINT" type="text" header="선이자" hidden />
+                            <Column field="STX" type="text" header="소득세" hidden />
+                            <Column field="CTX" type="text" header="법인세" hidden />
+                            <Column field="JTX" type="text" header="주민세" hidden />
+                            <Column field="NTX" type="text" header="농특세" hidden />
+                            <Column field="SBT_PAMT" type="text" header="차감지급액" hidden />
+                            <Column field="SLP_NO" type="text" header="전표번호" hidden />
                         </GridPanel>
                     </TabPanel>
                     <!-- 첨부파일 -->
                     <TabPanel :value="6">
                         <VBox flex="1" overflow="auto">
                             <HBox pack="end">
-                                <Button :label="labels.SAVE_DTL" :disabled="!hasRow()" @click="saveAtfl" />
+                                <Button label="저장" :disabled="!hasRow()" @click="saveAtfl" />
                             </HBox>
                             <FilePanel fileGroupId="so_contract" handler="sys" :uploadId="attach.uploadId" :readonly="!hasRow()" flex="1" />
                         </VBox>
@@ -1342,23 +1342,23 @@
     </HBox>
 
     <!-- 현장선택 팝업(AS-IS dialog-SiteSel · ibSheet7) -->
-    <ModalDialog :visible="ui.dlgSite" :title="labels.SIT_CD" width="580px" @hide="onSiteClose">
+    <ModalDialog :visible="ui.dlgSite" title="현장코드" width="580px" @hide="onSiteClose">
         <VBox>
-            <div>{{ labels.SOB_CONT_DLG_SIT_TIP }}</div>
+            <div>※ 공통현장정보 선택</div>
             <SearchBar :model="siteSearch" cols="1" labelWidth="72px" @search="onSiteSearch">
-                <Field name="srchSteNm" :label="labels.SIT_NM">
+                <Field name="srchSteNm" label="현장명">
                     <InputText :value="srchSteNm" width="200px" />
                 </Field>
             </SearchBar>
-            <GridPanel :store="siteStore" :rowNum="false" :title="labels.SOB_CONT_DLG_SIT_LIST" height="305px" :editable="false" :rowStatus="false" @cell-click="onSiteCellClick">
-                <Column field="CHK" type="check" trueValue="1" falseValue="0" :header="labels.SEL" minWidth="50" align="middle" editable noChanged />
-                <Column field="CRDCO_CD" type="text" :header="labels.SIT_CD" minWidth="80" align="middle" />
-                <Column field="CRDCO_NM" type="text" :header="labels.SIT_NM" minWidth="300" flex="1" align="start" />
+            <GridPanel :store="siteStore" :rowNum="false" title="아래 현장목록에서 선택한 현장코드 사용" height="305px" :editable="false" :rowStatus="false" @cell-click="onSiteCellClick">
+                <Column field="CHK" type="check" trueValue="1" falseValue="0" header="선택" minWidth="50" align="middle" editable noChanged />
+                <Column field="CRDCO_CD" type="text" header="현장코드" minWidth="80" align="middle" />
+                <Column field="CRDCO_NM" type="text" header="현장명" minWidth="300" flex="1" align="start" />
             </GridPanel>
         </VBox>
         <HBox pack="center">
-            <Button :label="labels.CONFIRM" @click="onSiteOk" />
-            <Button :label="labels.CANCEL" severity="danger" @click="onSiteClose" />
+            <Button label="확인" @click="onSiteOk" />
+            <Button label="취소" severity="danger" @click="onSiteClose" />
         </HBox>
     </ModalDialog>
 </VBox>
