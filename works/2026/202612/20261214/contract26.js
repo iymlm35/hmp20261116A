@@ -846,6 +846,7 @@
         },
         // 공동도급사 저장 — 행 필수 문구(CO_CTRY_GRID_REQUIRED) · 도급금액 = 공급가 + 부가세 + 면세를 보낸 뒤 그 탭만 다시 읽는다
         setJointConstructors: async function (ch) {
+            debugger;
             const live = (ch.inserted || []).concat(ch.updated || []);
             if (!live.length && !(ch.deleted || []).length) { return; }
             const all = vm.getStore('jointConstructorsStore').getData() || [];
@@ -1256,7 +1257,7 @@
                     <TabPanel :value="3">
                         <GridPanel :store="customersStore" :sortable="false" flex="1" actionBar="toolbar" :editable="hasRow()" add delete save rowStatus filterable rowNumHeader="순번"
                                    @add="onAddCurrTabItem" @save="onSaveCustomers" @cell-edit="onCustCellEdit">
-                            <Column field="ORD_DMD_DIV" type="select" codeGroup="SOC003" header="구분" minWidth="80" align="start" editOnInsert required />
+                            <Column field="ORD_DMD_DIV" type="select" codeGroup="SOC003" header="구분" minWidth="80" align="middle" editOnInsert required />
                             <Column field="BR_NO" type="finder" :finder="{ type: 'custcode', valueField: 'BR_RR_NO' }" :fillMap="{ CUST_CD: 'CUST_CD', CUST_NM: 'CUST_NM' }"
                                     header="사업자번호" minWidth="110" align="middle" format="bizNo" editOnInsert required />
                             <Column field="CUST_NM" requiredWhen="BR_NO" type="text" header="업체명" minWidth="100" width="200" flex="1" align="start" :editable="false" />
