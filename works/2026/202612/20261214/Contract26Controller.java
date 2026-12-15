@@ -16,8 +16,7 @@ import java.util.Map;
 /**
  * contract26(contract26) 컨트롤러 — 화면 유형 GRID2_FORM · 주소 첫 마디 = 권한 서비스 ID · 전부 POST · 조회 authLevel 1 · 저장 2.
  *
- * <p>기반 Contract26Service 만 주입한다 — SP 판(Contract26SpService)은 CONFIG impl.mode.service.hmplus.erp.so.sob.service.Contract26Service=SP 일 때
- * 서비스 층에서 갈린다(TB-J27). 틀: erp docs/dev-guide/templates/java/controller.</p>
+ * <p>틀: erp docs/dev-guide/templates/java/controller.</p>
  *
  * @since 2026-12-11
  */
@@ -40,18 +39,6 @@ public class Contract26Controller {
     @PostMapping("/getGrd_Contract26")
     public Result<List<Map<String, Object>>> getGrd_Contract26(@RequestBody Map<String, Object> parm) {
         return Result.of(service.list(parm));
-    }
-
-    /**
-     * 변경계약정보 조회
-     *
-     * @param parm { SIT_CD · DGR_CONT_SEQ }
-     * @return 디테일 목록
-     */
-    @Auth(authLevel = 1)
-    @PostMapping("/getGrd_Contract26Dtl")
-    public Result<List<Map<String, Object>>> getGrd_Contract26Dtl(@RequestBody Map<String, Object> parm) {
-        return Result.of(service.listDtl(parm));
     }
 
     /**
@@ -129,7 +116,7 @@ public class Contract26Controller {
     /**
      * 첨부파일 코드 조회.
      *
-     * @param parm { CORP_CD · SIT_CD · DGR_CONT_SEQ }
+     * @param parm { SIT_CD · DGR_CONT_SEQ }
      * @return { ATFL_GRP }
      */
     @Auth(authLevel = 1)
@@ -138,44 +125,7 @@ public class Contract26Controller {
         return Result.of(service.getAtflGrp(parm));
     }
 
-    /**
-     * 결재정보 조회
-     *
-     * @param parm { CORP_CD · SIT_CD · DGR_CONT_SEQ }
-     * @return { APRV_NO · APRV_NO_GW · APRV_STATS }
-     */
-    @Auth(authLevel = 1)
-    @PostMapping("/getFrm_Contract26Aprv")
-    public Result<Map<String, Object>> getFrm_Contract26Aprv(@RequestBody Map<String, Object> parm) {
-        return Result.of(service.getAprvInfo(parm));
-    }
-
-    /**
-     * 전자결재 본문 조회
-     *
-     * @param parm { CORP_CD · SIT_CD · DGR_CONT_SEQ }
-     * @return 결과 집합
-     */
-    @Auth(authLevel = 1)
-    @PostMapping("/getFrm_Contract26AprvBody")
-    public Result<List<Map<String, Object>>> getFrm_Contract26AprvBody(@RequestBody Map<String, Object> parm) {
-        return Result.of(service.listAprvBody(parm));
-    }
-
     // ======== 저장 ========
-
-    /**
-     * 변경계약정보 그리드 저장.
-     *
-     * @param req 변경 행
-     * @return 저장 완료 안내
-     */
-    @Auth(authLevel = 2)
-    @PostMapping("/setGrd_Contract26Dtl")
-    public Result<Void> setGrd_Contract26Dtl(@RequestBody GridSaveRequest<Map<String, Object>> req) {
-        service.saveDtl(req);
-        return Result.<Void>of().success("SAVE_COMPLETE");
-    }
 
     /**
      * 계약정보 폼 저장
@@ -186,7 +136,7 @@ public class Contract26Controller {
     @Auth(authLevel = 2)
     @PostMapping("/setFrm_Contract26")
     public Result<Map<String, Object>> setFrm_Contract26(@RequestBody Map<String, Object> body) {
-        return Result.of(service.saveForm(body)).info("SAVE_COMPLETE");
+        return Result.of(service.saveForm(body)).success("SAVE_COMPLETE");
     }
 
     /**

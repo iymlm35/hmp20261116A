@@ -12,8 +12,6 @@ import hmplus.framework.core.dto.GridSaveRequest;
 import hmplus.framework.core.exception.BizError;
 import hmplus.framework.core.permission.DataScopeIntent;
 import hmplus.framework.core.service.ConfigService;
-import hmplus.framework.core.service.cud.CudEngine;
-import hmplus.framework.core.service.cud.MapCudPort;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,7 +37,6 @@ public class Contract26Service {
 
     private final Contract26Mapper mapper;
     private final Contract26Guard guard;
-    private final CudEngine cud;
     private final ConfigService configService;
 
     // ======== 조회 ========
@@ -60,17 +57,6 @@ public class Contract26Service {
         arg.put("CHK_ALL", MapSupport.nullIfEmpty(parm, "CHK_ALL"));
         arg.put("CHG_FIX_ONLY", "Y".equalsIgnoreCase(configService.getValue("ERP", "SO", "contract.query.chg-fixed-only", "N").trim()) ? "Y" : "N");
         return SpModeSupport.call(() -> mapper.selectList(arg));
-    }
-
-    /**
-     * 변경계약정보 조회
-     *
-     * @param parm 
-     * @return 목록
-     */
-    @Transactional(readOnly = true)
-    public List<Map<String, Object>> listDtl(Map<String, Object> parm) {
-        return mapper.selectListDtl(parm);
     }
 
     /**
@@ -162,31 +148,6 @@ public class Contract26Service {
         return row == null ? Map.of() : row;
     }
 
-    /**
-     * 결재정보 조회
-     *
-     * @param parm
-     * @return
-     */
-    @Transactional(readOnly = true)
-    public Map<String, Object> getAprvInfo(Map<String, Object> parm) {
-        Map<String, Object> row = mapper.selectAprvInfo(corpKeyArg(parm));
-        return row == null ? Map.of() : row;
-    }
-
-    /**
-     * 전자결재 본문 조회
-     *
-     * @param parm
-     * @return 
-     */
-    @Transactional(readOnly = true)
-    public List<Map<String, Object>> listAprvBody(Map<String, Object> parm) {
-        Map<String, Object> arg = corpKeyArg(parm);
-        arg.put("WRK_TP", "Q");
-        return SpModeSupport.call(() -> mapper.selectAprvBody(arg));
-    }
-
     private Map<String, Object> keyArg(Map<String, Object> parm, String wrkTp) {
         Map<String, Object> arg = new HashMap<>();
         arg.put("WRK_TP", wrkTp);
@@ -207,39 +168,6 @@ public class Contract26Service {
     // ======== 저장 ========
 
     /**
-     * 변경계약정보 저장
-     *
-     * @param req 변경 행
-     */
-    @Transactional(rollbackFor = Exception.class)
-    public void saveDtl(GridSaveRequest<Map<String, Object>> req) {
-        SpModeSupport.rows(req).forEach(guard::checkDtl);
-        cud.saveMap(req, new MapCudPort() {
-            @Override
-            public void insert(Map<String, Object> row) {
-                mapper.insertDtl(stamp(row));
-            }
-
-            @Override
-            public int update(Map<String, Object> keys, Map<String, Object> values) {
-                Map<String, Object> q = new HashMap<>(values);
-                q.putAll(keys);
-                return mapper.updateDtl(stamp(q));
-            }
-
-            @Override
-            public int delete(Map<String, Object> keys) {
-                return mapper.deleteDtl(keys);
-            }
-
-            @Override
-            public Map<String, Object> find(Map<String, Object> keys) {
-                return null;
-            }
-        }, spec -> spec.keys("SIT_CD", "DGR_CONT_SEQ", "CHG_CONT_SEQ"));
-    }
-
-    /**
      * 계약정보 저장
      *
      * @param
@@ -258,8 +186,9 @@ public class Contract26Service {
         }
         row.put("WRK_TP", wrkTp);
         if ("I".equals(wrkTp)) {
+            requireNewCorpScope((String) row.get("CORP_CD"));
             row.put("CONT_PRGS_STATS", "1010");
-            row.put("SCNT_YN", "0");           
+            row.put("SCNT_YN", "0");
         } else {
             row.put("CORP_CD", requireCorpScope((String) row.get("SIT_CD"), (String) row.get("DGR_CONT_SEQ")));
             Map<String, Object> key = new HashMap<>();
@@ -390,19 +319,6 @@ public class Contract26Service {
     }
 
     /**
-     * 결재번호 저장
-     *
-     * @param
-     */
-    @Transactional(rollbackFor = Exception.class)
-    public void saveAprvNo(Map<String, Object> map) {
-        Map<String, Object> row = blankToNull(map);
-        row.put("CORP_CD", requireCorpScope((String) row.get("SIT_CD"), (String) row.get("DGR_CONT_SEQ")));
-        AuditSupport.stamp(row);
-        mapper.updateAprvNo(row);
-    }
-
-    /**
      * 탭 그리드 4개(공동도급 · 발주처 · 보증증권 · 채권)가 같이 쓰는 저장
      */
     private void saveChildren(GridSaveRequest<Map<String, Object>> req, ToIntFunction<Map<String, Object>> sp, Consumer<Map<String, Object>> prep) {
@@ -436,12 +352,25 @@ public class Contract26Service {
         arg.put("SIT_CD", sitCd);
         arg.put("DGR_CONT_SEQ", dgrContSeq);
         String corp = mapper.selectContCorpCd(arg);
-        AccessContext ac = AccessContextHolder.getContext();
-        boolean unrestricted = ac != null && ac.getDataScopeIntent() != null && ac.getDataScopeIntent().kind() == DataScopeIntent.Kind.UNRESTRICTED;
-        if (corp != null && !unrestricted && !corp.equals(UserContextHolder.getCurrentCompanyId())) {
+        if (corp != null && !isUnrestricted() && !corp.equals(UserContextHolder.getCurrentCompanyId())) {
             throw new BizError("ACCESS_DENIED");
         }
         return corp;
+    }
+
+    /** 신규(I) 저장 — 기존 계약이 없어 요청의 법인코드를 직접 검사한다(비었으면 거절 · 법인 제한 사용자는 세션 법인만) */
+    private void requireNewCorpScope(String corp) {
+        if (corp == null) {
+            throw new BizError("INVALID_PARAM", "CORP_CD");
+        }
+        if (!isUnrestricted() && !corp.equals(UserContextHolder.getCurrentCompanyId())) {
+            throw new BizError("ACCESS_DENIED");
+        }
+    }
+
+    private boolean isUnrestricted() {
+        AccessContext ac = AccessContextHolder.getContext();
+        return ac != null && ac.getDataScopeIntent() != null && ac.getDataScopeIntent().kind() == DataScopeIntent.Kind.UNRESTRICTED;
     }
 
 
@@ -457,14 +386,5 @@ public class Contract26Service {
             out.put(e.getKey(), v instanceof String str && str.isBlank() ? null : v);
         }
         return out;
-    }
-
-    /**
-     * 감사 컬럼(입력·수정자와 일시)을 채우는 private 헬퍼
-     * @param row
-     * @return
-     */
-    private Map<String, Object> stamp(Map<String, Object> row) {
-        return AuditSupport.stamp(MapSupport.emptyToNull(new HashMap<>(row)));
     }
 }

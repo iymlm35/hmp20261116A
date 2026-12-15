@@ -431,8 +431,8 @@
         onSaveGuaranteeCerts: function () { 
             return app.save('/sob/setGrd_Contract26GntScrts', 'guaranteeCertsStore', { beforeReload: page.getGuaranteeCerts }); 
         },
-        onSaveBondInfos: function () { return 
-            app.save('/sob/setGrd_Contract26BndInfo', 'bondInfosStore', { beforeReload: page.getBondInfos }); 
+        onSaveBondInfos: function () {
+            return app.save('/sob/setGrd_Contract26BndInfo', 'bondInfosStore', { beforeReload: page.getBondInfos });
         },
 
         /**

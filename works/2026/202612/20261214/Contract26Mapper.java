@@ -18,9 +18,6 @@ public interface Contract26Mapper {
     /** 계약정보 */
     List<Map<String, Object>> selectList(Map<String, Object> parm);
 
-    /** 변경계약정보 */
-    List<Map<String, Object>> selectListDtl(Map<String, Object> parm);
-
     /** 계약정보의 법인코드 */
     String selectContCorpCd(Map<String, Object> parm);
 
@@ -51,22 +48,7 @@ public interface Contract26Mapper {
     /** 첨부파일 코드 조회 */
     Map<String, Object> selectAtflGrp(Map<String, Object> parm);
 
-    /** 결재정보 조회 */
-    Map<String, Object> selectAprvInfo(Map<String, Object> parm);
-
-    /** 전자결재 본문 조회 : SP VPLUS40.PSOC_CONTRACT_GW_Q 호출 */
-    List<Map<String, Object>> selectAprvBody(Map<String, Object> parm);
-
     // ======== 저장 ========
-
-    /** 변경계약정보 : 추가 */
-    int insertDtl(Map<String, Object> parm);
-
-    /** 변경계약정보 : 수정 */
-    int updateDtl(Map<String, Object> parm);
-
-    /** 변경계약정보 : 삭제 */
-    int deleteDtl(Map<String, Object> parm);
 
     /** 계약정보 폼 저장 */
     int callContractS(Map<String, Object> parm);
@@ -88,7 +70,4 @@ public interface Contract26Mapper {
 
     /** 첨부파일 저장 */
     int updateAtfl(Map<String, Object> parm);
-
-    /** 결재번호 저장 */
-    int updateAprvNo(Map<String, Object> parm);
 }
