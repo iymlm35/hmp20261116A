@@ -16,12 +16,6 @@ import java.util.Map;
 @Component
 public class Contract26Guard {
 
-    /** 계약정보 필수 칸 — 오류 문구의 칸 이름 = 라벨 CONTRACT26_<칸>(라벨 SQL 에 등록). */
-    private final MapCudSpec master = new MapCudSpec().labelPrefix("CONTRACT26_")
-            .require("SIT_CD")
-            .require("DGR_CONT_SEQ")
-            .require("CORP_CD");
-
     /** 변경계약정보 필수 칸. */
     private final MapCudSpec detailDtl = new MapCudSpec().labelPrefix("CONTRACT26_")
             .require("SIT_CD")
@@ -33,15 +27,6 @@ public class Contract26Guard {
     private final MapCudSpec child = new MapCudSpec().labelPrefix("CONTRACT26_")
             .require("SIT_CD")
             .require("DGR_CONT_SEQ");
-
-    /**
-     * 계약정보 한 행 검사.
-     *
-     * @param row 행(WRK_TP I · U · D)
-     */
-    public void checkMaster(Map<String, Object> row) {
-        check(master, row);
-    }
 
     /**
      * 변경계약정보 한 행 검사.

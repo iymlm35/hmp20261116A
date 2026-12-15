@@ -16,18 +16,6 @@ public interface Contract26Mapper {
     /** 계약정보 : 목록(조회 조건) */
     List<Map<String, Object>> selectList(Map<String, Object> parm);
 
-    /** 계약정보 : 한 건(키) */
-    Map<String, Object> selectOne(Map<String, Object> parm);
-
-    /** 계약정보 : 추가 */
-    int insert(Map<String, Object> parm);
-
-    /** 계약정보 : 수정 — 0 이면 없는 행 */
-    int update(Map<String, Object> parm);
-
-    /** 계약정보 : 삭제 */
-    int delete(Map<String, Object> parm);
-
     /** 변경계약정보 : 목록(마스터 키 SIT_CD · DGR_CONT_SEQ) */
     List<Map<String, Object>> selectListDtl(Map<String, Object> parm);
 
@@ -39,9 +27,6 @@ public interface Contract26Mapper {
 
     /** 변경계약정보 : 삭제 */
     int deleteDtl(Map<String, Object> parm);
-
-    /** 변경계약정보 : 마스터 한 행의 디테일 모두 삭제(마스터 삭제 전) */
-    int deleteAllDtl(Map<String, Object> parm);
 
     /** 계약정보 폼 저장 : SP VPLUS40.PSOC_CONTRACT_S 호출(WRK_TP I · U · D) */
     int callContractS(Map<String, Object> parm);

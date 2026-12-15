@@ -13,6 +13,7 @@
      ****************************************************************************/
     title: labels.CONTRACT26_TITLE,
     dirtyCheck: true,   // GridPanel·SearchBar guard(WRN002 · WRN001)가 hasPendingChanges 를 부른다
+    unsavedConfirm: 'WRN001',   // 조건 변경 시 미저장 확인 문구(AS-IS WRN001 · SearchBar guardMessage 와 같은 문구)
     searchOnLoad: false,
 
     /****************************************************************************
@@ -44,6 +45,9 @@
         search: {
             CONT_NM: '',                             // TSOC_CONTRACT.CONT_NM 계약명
             CORP_CD: '',                             // TSOC_CONTRACT.CORP_CD 법인코드
+            CORP_NM: '',                             // 법인명(파인더 nameField · 변경계약관리 진입 파라미터)
+            SCH_SIT_CD: '',                          // 현장코드(파인더 · 서버 Contract26Service.list 가 SIT_CD 로 받는다)
+            SCH_SIT_NM: '',                          // 현장명(파인더 nameField)
             CONT_DIV: '',                            // TSOC_CONTRACT.CONT_DIV 계약구분
             CHK_FINAL: '0',                          // 최종차수만표시
             CHK_ALL: '1'                             // 종료계약포함
@@ -123,7 +127,18 @@
         },
         masterSel: null,                   // 선택 행(그리드)
         currDetails: {},                   // 선택 행 복사본 = 폼 모델(AS-IS gfnCopySheet2Form · 폼 변경 감지 대상)
-        ui: { dirty: false },              // 폼(currDetails)을 고쳤다(AS-IS frmDtl changed)
+        // ready: 조회조건 초기값(진입 파라미터)을 다 넣었다 · dirty: 폼(currDetails)을 고쳤다(AS-IS frmDtl changed) · newMode: [추가]로 연 신규 폼 · dlgSite: 현장선택 팝업
+        ui: { ready: false, dirty: false, newMode: false, dlgSite: false },
+        siteSearch: { srchSteNm: '' },     // 현장선택 팝업 조회조건(AS-IS frmDialogRibbon SRCH_STE_NM)
+        // 현장선택 팝업 목록(AS-IS ibSheet7 · SP PSOC_DEPT_Q 결과 칸)
+        siteStore: {
+            fields: [
+                'CHK',            // 선택
+                'CRDCO_CD',       // 현장코드
+                'CRDCO_NM'        // 현장명
+            ],
+            data: []
+        },
         // 선택 행이 저장 전 신규 행인가 — 키 칸은 신규 행에서만 입력 · 디테일 추가 막음
         isMasterNew: { get: function (data) { return !!data.masterSel && data.masterSel.rowStatus === 'C'; } },
         detailStore: {
@@ -324,6 +339,7 @@
     watch: {
         // 마스터 행이 바뀌면 폼에 복사(AS-IS onDebounceRowChange) · 디테일 조회 · 신규 마스터는 디테일 없음
         masterSel: function (row) {
+            vm.setData('ui.newMode', false);   // 다른 행을 고르면 신규 폼(추가 모드)을 벗어난다
             page.fillDetails(row);
             page.resetTabs(row);
             if (!row || app.isEmpty(row.SIT_CD) || row.rowStatus === 'C') { vm.detailStore.clear(); return; }
@@ -354,6 +370,57 @@
      * Events — 버튼 · 그리드 · 입력 이벤트
      ****************************************************************************/
     events: {
+        /**
+         * 진입 파라미터(변경계약관리 등에서 CORP_CD · CORP_NM · SIT_CD · SIT_NM 을 넘겨 열기 · AS-IS jsp 초기값 세팅) → 조회조건 · 법인과 법인명이 있으면 바로 조회.
+         * 값 세팅은 silentSet(조건 변경 이벤트 없음) · 파라미터가 없으면 remember 복원값을 덮지 않는다.
+         *
+         * @returns {Promise|undefined} 자동 조회 결과
+         */
+        onLoad: function () {
+            var p = app.getParams() || {};
+            var s = vm.get('search');
+            var ok = function (v) { return !app.isEmpty(v) && v !== 'undefined'; };
+            if (ok(p.CORP_CD)) { app.silentSet(s, 'CORP_CD', p.CORP_CD); }
+            if (ok(p.CORP_NM)) { app.silentSet(s, 'CORP_NM', p.CORP_NM); }
+            if (ok(p.SIT_CD)) { app.silentSet(s, 'SCH_SIT_CD', p.SIT_CD); }
+            if (ok(p.SIT_NM)) { app.silentSet(s, 'SCH_SIT_NM', p.SIT_NM); }
+            vm.setData('ui.ready', true);
+            if (ok(p.CORP_CD) && ok(p.CORP_NM)) { return page.loadMaster(); }   // AS-IS onRenderFirstFinish → vpAction.search()
+        },
+        /**
+         * 조회조건 변경 — 선택·폼·탭을 비운다(AS-IS frmRibbon change · 목록 비움은 SearchBar clearOnChange) · 법인이 바뀌면 현장도 비운다.
+         * 미저장 확인은 SearchBar guard 가 먼저 묻고, 확인한 뒤에만 이 핸들러가 불린다.
+         *
+         * @param {Object} c { field, value, old }
+         */
+        onSearchFieldChange: function (c) {
+            if (!c || !vm.getData('ui.ready')) { return; }
+            page.resetAll();
+            if (c.field === 'CORP_CD' && c.old) {
+                var s = vm.get('search');
+                app.silentSet(s, 'SCH_SIT_CD', '');
+                app.silentSet(s, 'SCH_SIT_NM', '');
+            }
+        },
+        /**
+         * 상세내용 [추가] — AS-IS vpAction.addTab1.
+         */
+        onChkDtl: function () {
+            return page.addTab1();
+        },
+        /**
+         * 현장선택 팝업 — 조회 · 확인 · 닫기 · 한 건만 체크.
+         */
+        onSiteSearch: function () { return page.getSite(); },
+        onSiteOk: function () { return page.okSiteSel(); },
+        onSiteClose: function () { page.closeSiteSel(); },
+        onSiteCellClick: function (e) {
+            if (!e || e.field !== 'CHK') { return; }
+            var store = vm.getStore('siteStore');
+            (store.getData() || []).forEach(function (r) {
+                if (r !== e.row && String(r.CHK) === '1') { store.update(r, { CHK: '0' }); }
+            });
+        },
         /**
          * 마스터 조회 — TitleBar 조회 · SearchBar Enter · 열림 자동 조회(디테일은 마스터 선택 watch 가 다시 채움).
          *
@@ -392,8 +459,13 @@
          * @returns {Promise} 조회 결과
          */
         loadMaster: function () {
+            var wasNew = !!vm.getData('ui.newMode');   // 신규 폼 상태에서 조회하면 신규 폼을 버리고 선택 행 폼으로 돌아간다(AS-IS onSearchFinish formReadonly)
+            vm.setData('ui.newMode', false);
             vm.detailStore.clear();
-            return app.post('/sob/getGrd_Contract26', 'search', 'masterStore');
+            return app.post('/sob/getGrd_Contract26', 'search', 'masterStore').then(function (rows) {
+                if (wasNew) { page.fillDetails(vm.getData('masterSel')); page.resetTabs(); }
+                return rows;
+            });
         },
         /**
          * 디테일 조회.
@@ -415,13 +487,14 @@
             var r = vm.getData('masterSel');
             return !!r && (r.APRV_STATS === '1010' || r.APRV_STATS === '1030' || r.APRV_STATS === '3010');
         },
-        hasRow: function () { var r = vm.getData('masterSel'); return !!r && r.rowStatus !== 'C'; },
+        // 신규 폼([추가] 모드)에서는 선택 행이 있어도 행 대상 버튼을 쓰지 않는다(AS-IS 와 달리 이전 행을 지우는 사고 방지)
+        hasRow: function () { var r = vm.getData('masterSel'); return !!r && r.rowStatus !== 'C' && !vm.getData('ui.newMode'); },
         // 폼 편집: 결재 통제가 아니고 계약미완료
         canEditRow: function () {
             var r = vm.getData('masterSel');
             return page.hasRow() && !page.rowLocked() && String(r.CONT_FIX) === '0';
         },
-        formLocked: function () { var r = vm.getData('masterSel'); return !((!!r && r.rowStatus === 'C') || page.canEditRow()); },
+        formLocked: function () { var r = vm.getData('masterSel'); return !(!!vm.getData('ui.newMode') || (!!r && r.rowStatus === 'C') || page.canEditRow()); },
         // 일반공사(CONT_DIV=10)는 총차 칸 잠금(AS-IS $("input[name^='TOT']") readonly)
         totLocked: function () { return page.formLocked() || vm.getData('currDetails.CONT_DIV') === '10'; },
         blankDetails: function () {
@@ -506,6 +579,80 @@
             vm.setData('ui.dirty', true);
         },
 
+        // 조회조건이 바뀌면 선택·폼·탭을 비운다 — 선택 해제는 silentSet(GridPanel guard 가 한 번 더 묻지 않게) 이라 watch 가 안 불리므로 폼·탭도 직접 비운다
+        resetAll: function () {
+            vm.setData('ui.newMode', false);
+            app.silentSet(vm.dataMap, 'masterSel', null);
+            page.fillDetails(null);
+            page.resetTabs();
+            vm.detailStore.clear();
+        },
+        // AS-IS vpAction.addTab1 — 폼 편집 열기 · 비움 · WRK_TP I · 법인=조회조건 법인 · 계약구분 10 · 진행상태 1010 · 당사지분 100 · 과세비율 100 (타사지분율은 AS-IS 도 넣지 않는다)
+        addTab1: function () {
+            var d = page.blankDetails();
+            d.CORP_CD = vm.getData('search.CORP_CD');
+            d.CONT_DIV = '10';
+            d.CONT_PRGS_STATS = '1010';
+            d.OCO_SKAT_RT = 100;
+            d.TXTN_RT = 100;
+            vm.setData('ui.newMode', true);
+            vm.setData('currDetails', d);
+            vm.setData('ui.dirty', false);
+            page.resetTabs();
+            vm.detailStore.clear();
+        },
+        // 현장선택 팝업 열기(AS-IS saveTab1 의 SIT_CD 없음 분기 — 검색어 비우고 바로 조회)
+        openSiteSel: function () {
+            vm.setData('siteSearch.srchSteNm', '');
+            vm.getStore('siteStore').clear();
+            vm.setData('ui.dlgSite', true);
+            return page.getSite();
+        },
+        // AS-IS get_Sheet7 — 법인 소속 공통현장 목록(SP PSOC_DEPT_Q)
+        getSite: function () {
+            return app.post('/sob/getGrd_Contract26SiteSel', {
+                SRCH_CORP_CD: vm.getData('search.CORP_CD'),
+                SRCH_STE_NM: vm.getData('siteSearch.srchSteNm')
+            }).then(function (data) {
+                var rows = app.rowsOf(data);
+                if (rows.length === 1) { rows[0].CHK = '1'; }   // AS-IS ibSheet7.onSearchFinish — 한 건이면 자동 선택
+                vm.getStore('siteStore').setData(rows);
+            });
+        },
+        // AS-IS dialog-SiteSel [확인] — 체크한 현장을 폼에 넣고 신규 저장(저장이 성공해야 팝업이 닫힌다)
+        okSiteSel: function () {
+            var rows = (vm.getStore('siteStore').getData() || []).filter(function (r) { return String(r.CHK) === '1'; });
+            if (!rows.length) {   // 현장이 선택 되어있지 않습니다
+                app.alert(app.msg('SOB_CONT_NO_SITE_SEL'));
+                return;
+            }
+            vm.setData('currDetails.SIT_CD', rows[0].CRDCO_CD);
+            vm.setData('currDetails.SIT_NM', rows[0].CRDCO_NM);
+            return page.saveNew();
+        },
+        // 닫기 — 검색어와 목록을 비운다(AS-IS dialog close) · 저장 전에 고른 현장은 폼에서도 비운다
+        closeSiteSel: function () {
+            vm.setData('ui.dlgSite', false);
+            vm.setData('siteSearch.srchSteNm', '');
+            vm.getStore('siteStore').clear();
+            if (vm.getData('ui.newMode')) {
+                vm.setData('currDetails.SIT_CD', '');
+                vm.setData('currDetails.SIT_NM', '');
+            }
+        },
+        // 신규 저장(WRK_TP I) — AS-IS set_Form1 I · 확인 CNF001 · 성공하면 새 행(현장+001+000)을 따라가며 재조회(확인창 없음)
+        saveNew: async function () {
+            if (!await app.confirm(app.msg('SAVE_CONFIRM'))) return;   // AS-IS CNF001 「저장하시겠습니까?」
+            var res = await app.post('/sob/setFrm_Contract26', Object.assign({}, vm.getData('currDetails'), { WRK_TP: 'I' }));
+            if (!res || app.isEmpty(res.SIT_CD)) return;   // 실패면 팝업을 닫지 않는다
+            vm.setData('ui.dirty', false);
+            vm.setData('ui.newMode', false);
+            vm.setData('ui.dlgSite', false);
+            vm.setData('siteSearch.srchSteNm', '');
+            vm.getStore('siteStore').clear();
+            return page.reloadMaster(res.SIT_CD + page.pad3(res.DGR_CONT_SEQ || '001') + '000');
+        },
+
         // ---- 저장 ----
         /**
          * 저장 — 폼 검사 → 폼 변경(ui.dirty)이면 SP 저장(WRK_TP U) → 변경계약 그리드 변경이면 그 저장 → 재조회(보던 행 KEY 복원).
@@ -516,7 +663,16 @@
          */
         saveDetails: async function () {
             var form = view.refs.masterForm;
-            if (!vm.getData('masterSel') || (form && !form.isValid())) return;
+            var newMode = !!vm.getData('ui.newMode');
+            if ((!newMode && !vm.getData('masterSel')) || (form && !form.isValid())) return;
+            var d = vm.getData('currDetails');
+            // AS-IS saveTab1 — 착공일 > 준공일이면 알림 후 중단(SP 에는 이 검사가 없다)
+            if ((newMode || vm.getData('ui.dirty')) && String(d.SCNST_DT) > String(d.CCNST_DT)) {
+                app.alert(app.msg('SOB_CONT_PERD_ERR'));
+                return;
+            }
+            // AS-IS saveTab1 — 현장코드가 비어 있는 신규는 공통현장 선택 팝업(SIT_CD 없음 분기)
+            if (newMode) return page.openSiteSel();
             var formDirty = !!vm.getData('ui.dirty');
             var detailDirty = app.isDirty('detailStore');
             if (!formDirty && !detailDirty) return app.save('/sob/setGrd_Contract26Dtl', 'detailStore');   // 변경 없음 안내
@@ -539,7 +695,7 @@
         // 탭 조회 본문 — 선택 행의 SIT_CD · DGR_CONT_SEQ · CORP_CD(서버는 법인을 DB 값으로 덮는다) · 행이 없거나 저장 전 신규 행이면 null(호출하지 않는다)
         keyBody: function () {
             var r = vm.getData('masterSel');
-            if (!r || r.rowStatus === 'C' || app.isEmpty(r.SIT_CD)) { return null; }
+            if (!r || r.rowStatus === 'C' || app.isEmpty(r.SIT_CD) || vm.getData('ui.newMode')) { return null; }
             return { SIT_CD: r.SIT_CD, DGR_CONT_SEQ: r.DGR_CONT_SEQ, CORP_CD: r.CORP_CD };
         },
         // 마스터 조회 뒤 focusKey(KEY) 행을 다시 선택 — 차수공사계약증가는 새 차수 행으로
@@ -762,9 +918,9 @@
         <Button label="삭제" authLevel="2" :disabled="!canEditRow()" @click="deleteContract" />
     </TitleBar>
 
-    <SearchBar :model="search" cols="3" labelWidth="72px" guard guardMessage="WRN001" @search="onSearch">
+    <SearchBar :model="search" cols="3" labelWidth="72px" clearOnChange :clearTarget="['masterStore', 'detailStore', 'chgStore', 'jointStore', 'custStore', 'gntStore', 'bndStore']" guard guardMessage="WRN001" @search="onSearch" @field-change="onSearchFieldChange">
         <Field name="CORP_CD"    nameField="CORP_NM" label="법인" finder="corp" required remember />
-        <Field name="SCH_SIT_CD" nameField="SCH_SIT_NM" label="현장" finder="soSit" />
+        <Field name="SCH_SIT_CD" nameField="SCH_SIT_NM" label="현장" finder="soSit" :params="{ CORP_CD: CORP_CD }" :disabled="!CORP_CD" />
     </SearchBar>
 
     <HBox flex="1">
@@ -867,8 +1023,8 @@
                             <VBox flex="1" overflow="auto">
                                 <FormPanel title="상세내용" ref="masterForm" :model="currDetails" columns="3" labelWidth="100px" :disabled="formLocked()">
                                     <Tools>
-                                        <Button :label="labels.CHK"      authLevel="2" :disabled="!masterSel" @click="onChkDtl" />
-                                        <Button :label="labels.SAVE_DTL" authLevel="2" :disabled="!masterSel" @click="onSaveDtl" />
+                                        <Button :label="labels.CHK"      authLevel="2" searchGate="on" @click="onChkDtl" />
+                                        <Button :label="labels.SAVE_DTL" authLevel="2" searchGate="on" @click="onSaveDtl" />
                                     </Tools>
                                     <Field name="CONT_NM" label="계약명" colspan="3" required compound>
                                         <InputText :value="CONT_NO" width="70px" align="center" disabled />
@@ -1143,6 +1299,27 @@
             </Tabs>
         </VBox>
     </HBox>
+
+    <!-- 현장선택 팝업(AS-IS dialog-SiteSel · ibSheet7) -->
+    <ModalDialog :visible="ui.dlgSite" :title="labels.SIT_CD" width="580px" @hide="onSiteClose">
+        <VBox>
+            <div>{{ labels.SOB_CONT_DLG_SIT_TIP }}</div>
+            <SearchBar :model="siteSearch" cols="1" labelWidth="72px" @search="onSiteSearch">
+                <Field name="srchSteNm" :label="labels.SIT_NM">
+                    <InputText :value="srchSteNm" width="200px" />
+                </Field>
+            </SearchBar>
+            <GridPanel :store="siteStore" :rowNum="false" :title="labels.SOB_CONT_DLG_SIT_LIST" height="305px" :editable="false" :rowStatus="false" @cell-click="onSiteCellClick">
+                <Column field="CHK" type="check" trueValue="1" falseValue="0" :header="labels.SEL" minWidth="50" align="middle" editable noChanged />
+                <Column field="CRDCO_CD" type="text" :header="labels.SIT_CD" minWidth="80" align="middle" />
+                <Column field="CRDCO_NM" type="text" :header="labels.SIT_NM" minWidth="300" flex="1" align="start" />
+            </GridPanel>
+        </VBox>
+        <HBox pack="center">
+            <Button :label="labels.CONFIRM" @click="onSiteOk" />
+            <Button :label="labels.CANCEL" severity="danger" @click="onSiteClose" />
+        </HBox>
+    </ModalDialog>
 </VBox>
 `
 })

@@ -68,51 +68,6 @@ public class Contract26Service {
     }
 
     /**
-     * 목록 그리드 저장 — 삭제 → 수정 → 추가 순(CudEngine).
-     *
-     * @param req 변경 행
-     */
-    @Transactional(rollbackFor = Exception.class)
-    public void save(GridSaveRequest<Map<String, Object>> req) {
-        saveMain(req);
-    }
-
-    /** 계약정보 저장 — 행마다 Guard 검사 뒤 CudEngine 이 insert · update · delete 로 나눔 · 삭제면 디테일 먼저. */
-    private void saveMain(GridSaveRequest<Map<String, Object>> req) {
-        SpModeSupport.rows(req).forEach(guard::checkMaster);
-        cud.saveMap(req, new MapCudPort() {
-            @Override
-            public void insert(Map<String, Object> row) {
-                mapper.insert(stamp(row));
-            }
-
-            @Override
-            public int update(Map<String, Object> keys, Map<String, Object> values) {
-                // 조회 SP 가 돌려주지 않는 칸(FNL_DGR_YN 등)이 null 로 덮이지 않게 현재 행 위에 보낸 값만 얹는다(UPDATE 는 전 칼럼 SET)
-                Map<String, Object> cur = mapper.selectOne(keys);
-                if (cur == null) {
-                    return 0;
-                }
-                Map<String, Object> q = new HashMap<>(cur);
-                q.putAll(values);
-                q.putAll(keys);
-                return mapper.update(stamp(q));
-            }
-
-            @Override
-            public int delete(Map<String, Object> keys) {
-                mapper.deleteAllDtl(keys);
-                return mapper.delete(keys);
-            }
-
-            @Override
-            public Map<String, Object> find(Map<String, Object> keys) {
-                return mapper.selectOne(keys);
-            }
-        }, spec -> spec.keys("SIT_CD", "DGR_CONT_SEQ"));
-    }
-
-    /**
      * 변경계약정보 조회(마스터 키 SIT_CD · DGR_CONT_SEQ).
      *
      * @param parm { SIT_CD · DGR_CONT_SEQ }

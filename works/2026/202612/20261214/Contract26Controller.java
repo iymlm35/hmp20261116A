@@ -41,19 +41,6 @@ public class Contract26Controller {
     }
 
     /**
-     * 목록 그리드 저장(삭제 → 수정 → 추가).
-     *
-     * @param req 변경 행
-     * @return 저장 완료 안내
-     */
-    @Auth(authLevel = 2)
-    @PostMapping("/setGrd_Contract26")
-    public Result<Void> setGrd_Contract26(@RequestBody GridSaveRequest<Map<String, Object>> req) {
-        service.save(req);
-        return Result.<Void>of().success("SAVE_COMPLETE");
-    }
-
-    /**
      * 변경계약정보 조회(마스터 키 SIT_CD · DGR_CONT_SEQ).
      *
      * @param parm { SIT_CD · DGR_CONT_SEQ }
