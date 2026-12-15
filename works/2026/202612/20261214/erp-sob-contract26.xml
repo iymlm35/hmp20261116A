@@ -3,6 +3,8 @@
 
 <mapper namespace="hmplus.erp.so.sob.mapper.Contract26Mapper">
 
+    <!-- ======== 조회 ======== -->
+
     <!-- 도급계약정보 조회 -->
     <select id="selectList" statementType="CALLABLE" resultType="map">
           { CALL VPLUS40.PSOC_CONTRACT_Q(
@@ -74,6 +76,146 @@
        AND DGR_CONT_SEQ = #{DGR_CONT_SEQ}
      ORDER BY SIT_CD, DGR_CONT_SEQ, CHG_CONT_SEQ
     </select>
+
+    <!-- 계약정보 : 법인코드(법인 범위 재검사용) -->
+    <select id="selectContCorpCd" resultType="string">
+        SELECT CORP_CD
+          FROM VPLUS40.TSOC_CONTRACT
+         WHERE SIT_CD = #{SIT_CD,jdbcType=VARCHAR}
+           AND DGR_CONT_SEQ = #{DGR_CONT_SEQ,jdbcType=VARCHAR}
+    </select>
+
+    <!-- 계약정보 : 서버 채움 칸(수정 저장 때 요청 값 대신 DB 현재 값을 유지) -->
+    <select id="selectContKeep" resultType="map">
+        SELECT CONT_PRGS_STATS, CTP_DIV, SCNT_YN
+          FROM VPLUS40.TSOC_CONTRACT
+         WHERE SIT_CD = #{SIT_CD,jdbcType=VARCHAR}
+           AND DGR_CONT_SEQ = #{DGR_CONT_SEQ,jdbcType=VARCHAR}
+    </select>
+
+    <!-- 계약정보 : 신규 채번 현장코드 — PSOC_CONTRACT_S I 는 차수 '001' 로 넣고 채번 현장코드를 돌려주지 않는다 · 같은 트랜잭션에서 방금 넣은 행을 찾는다 -->
+    <select id="selectNewSitCd" resultType="string">
+        SELECT SIT_CD
+          FROM VPLUS40.TSOC_CONTRACT
+         WHERE CORP_CD = #{CORP_CD,jdbcType=VARCHAR}
+           AND DGR_CONT_SEQ = '001'
+           AND CONT_NM = #{CONT_NM,jdbcType=VARCHAR}
+           AND INS_USER_ID = #{WRK_ID,jdbcType=VARCHAR}
+         ORDER BY INS_DATETIME DESC, SIT_CD DESC
+        OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY
+    </select>
+
+    <!-- 변경계약내역 조회 -->
+    <select id="selectChgCont" statementType="CALLABLE" resultType="map">
+          { CALL VPLUS40.PSOC_CHG_CONT_TAB_Q(
+                 #{WRK_TP         ,jdbcType=VARCHAR}
+               , #{SIT_CD         ,jdbcType=VARCHAR}
+               , #{DGR_CONT_SEQ   ,jdbcType=VARCHAR}
+               , #{WRK_CORP       ,jdbcType=VARCHAR}
+               , #{WRK_ID         ,jdbcType=VARCHAR}
+               , #{WRK_DEPT       ,jdbcType=VARCHAR}
+               , #{WRK_USER_GROUP ,jdbcType=VARCHAR}
+          )}
+    </select>
+
+    <!-- 공동도급사 조회 -->
+    <select id="selectJoint" statementType="CALLABLE" resultType="map">
+          { CALL VPLUS40.PSOC_JOINT_INFO_Q(
+                 #{WRK_TP         ,jdbcType=VARCHAR}
+               , #{SIT_CD         ,jdbcType=VARCHAR}
+               , #{DGR_CONT_SEQ   ,jdbcType=VARCHAR}
+               , #{WRK_CORP       ,jdbcType=VARCHAR}
+               , #{WRK_ID         ,jdbcType=VARCHAR}
+               , #{WRK_DEPT       ,jdbcType=VARCHAR}
+               , #{WRK_USER_GROUP ,jdbcType=VARCHAR}
+          )}
+    </select>
+
+    <!-- 발주처/원도급사 조회 -->
+    <select id="selectCustInfo" statementType="CALLABLE" resultType="map">
+          { CALL VPLUS40.PSOC_CUST_INFO_Q(
+                 #{WRK_TP         ,jdbcType=VARCHAR}
+               , #{SIT_CD         ,jdbcType=VARCHAR}
+               , #{DGR_CONT_SEQ   ,jdbcType=VARCHAR}
+               , #{WRK_CORP       ,jdbcType=VARCHAR}
+               , #{WRK_ID         ,jdbcType=VARCHAR}
+               , #{WRK_DEPT       ,jdbcType=VARCHAR}
+               , #{WRK_USER_GROUP ,jdbcType=VARCHAR}
+          )}
+    </select>
+
+    <!-- 보증증권 조회 -->
+    <select id="selectGntScrts" statementType="CALLABLE" resultType="map">
+          { CALL VPLUS40.PSOC_GNT_SCRTS_Q(
+                 #{WRK_TP         ,jdbcType=VARCHAR}
+               , #{SIT_CD         ,jdbcType=VARCHAR}
+               , #{DGR_CONT_SEQ   ,jdbcType=VARCHAR}
+               , #{WRK_CORP       ,jdbcType=VARCHAR}
+               , #{WRK_ID         ,jdbcType=VARCHAR}
+               , #{WRK_DEPT       ,jdbcType=VARCHAR}
+               , #{WRK_USER_GROUP ,jdbcType=VARCHAR}
+          )}
+    </select>
+
+	<!-- 채권정보 조회 -->
+    <select id="selectBndInfo" statementType="CALLABLE" resultType="map">
+          { CALL VPLUS40.PSOC_BND_INFO_Q(
+                 #{WRK_TP         ,jdbcType=VARCHAR}
+               , #{SIT_CD         ,jdbcType=VARCHAR}
+               , #{DGR_CONT_SEQ   ,jdbcType=VARCHAR}
+               , #{WRK_CORP       ,jdbcType=VARCHAR}
+               , #{WRK_ID         ,jdbcType=VARCHAR}
+               , #{WRK_DEPT       ,jdbcType=VARCHAR}
+               , #{WRK_USER_GROUP ,jdbcType=VARCHAR}
+          )}
+    </select>
+
+    <!-- 현장코드채번 조회 -->
+    <select id="selectSiteSel" statementType="CALLABLE" resultType="map">
+          { CALL VPLUS40.PSOC_DEPT_Q(
+                 #{WRK_TP          ,jdbcType=VARCHAR}
+               , #{CORP_CD         ,jdbcType=VARCHAR}
+               , #{SIT_NM          ,jdbcType=VARCHAR}
+               , #{WRK_CORP        ,jdbcType=VARCHAR}
+               , #{WRK_ID          ,jdbcType=VARCHAR}
+               , #{WRK_DEPT        ,jdbcType=VARCHAR}
+               , #{WRK_USER_GROUP  ,jdbcType=VARCHAR}
+          )}
+    </select>
+
+    <!-- 첨부파일 코드 조회 — AS-IS get_ContractAtfl (평 SQL) -->
+    <select id="selectAtflGrp" resultType="map">
+        SELECT ATFL_GRP               -- 첨부파일그룹
+          FROM VPLUS40.TSOC_CONTRACT
+         WHERE CORP_CD = #{CORP_CD,jdbcType=VARCHAR}
+           AND SIT_CD = #{SIT_CD,jdbcType=VARCHAR}
+           AND DGR_CONT_SEQ = #{DGR_CONT_SEQ,jdbcType=VARCHAR}
+    </select>
+
+    <!-- 결재정보 조회(한 행) — AS-IS get_ContSoAprvInfo · Oracle T2.APRV_NO(+) → LEFT OUTER JOIN ON 절만 남김 · 결재 원장은 SP(PSOC_CONTRACT_Q·S)가 쓰는 VPLUS40.TCOF_APPROVE -->
+    <select id="selectAprvInfo" resultType="map">
+        SELECT T1.APRV_NO     AS APRV_NO
+             , T2.APRV_NO_GW  AS APRV_NO_GW
+             , T2.APRV_STATS  AS APRV_STATS
+          FROM VPLUS40.TSOC_CONTRACT T1
+               LEFT OUTER JOIN VPLUS40.TCOF_APPROVE T2
+                            ON T1.APRV_NO = T2.APRV_NO
+         WHERE T1.CORP_CD = #{CORP_CD,jdbcType=VARCHAR}
+           AND T1.SIT_CD = #{SIT_CD,jdbcType=VARCHAR}
+           AND T1.DGR_CONT_SEQ = #{DGR_CONT_SEQ,jdbcType=VARCHAR}
+    </select>
+
+    <!-- 전자결재 본문 조회 -->
+    <select id="selectAprvBody" statementType="CALLABLE" resultType="map">
+          { CALL VPLUS40.PSOC_CONTRACT_GW_Q(
+                 #{WRK_TP       ,jdbcType=VARCHAR}
+               , #{CORP_CD      ,jdbcType=VARCHAR}
+               , #{SIT_CD       ,jdbcType=VARCHAR}
+               , #{DGR_CONT_SEQ ,jdbcType=VARCHAR}
+          )}
+    </select>
+
+    <!-- ======== 저장 ======== -->
 
     <insert id="insertDtl">
         INSERT INTO VPLUS40.TSOC_CHG_CONTRACT (
@@ -228,8 +370,6 @@
            AND CHG_CONT_SEQ = #{CHG_CONT_SEQ,jdbcType=VARCHAR}
     </delete>
 
-
-    <!-- [ SAVE ] -->
     <!-- 계약정보 저장 -->
     <update id="callContractS" statementType="CALLABLE">
           { CALL VPLUS40.PSOC_CONTRACT_S(
@@ -303,129 +443,6 @@
                , #{JOINT_ASR_DEL_YN     ,jdbcType=VARCHAR}
           )}
     </update>
-
-    <!-- 계약정보 : 법인코드(법인 범위 재검사용) -->
-    <select id="selectContCorpCd" resultType="string">
-        SELECT CORP_CD
-          FROM VPLUS40.TSOC_CONTRACT
-         WHERE SIT_CD = #{SIT_CD,jdbcType=VARCHAR}
-           AND DGR_CONT_SEQ = #{DGR_CONT_SEQ,jdbcType=VARCHAR}
-    </select>
-
-    <!-- 계약정보 : 서버 채움 칸(수정 저장 때 요청 값 대신 DB 현재 값을 유지) -->
-    <select id="selectContKeep" resultType="map">
-        SELECT CONT_PRGS_STATS, CTP_DIV, SCNT_YN
-          FROM VPLUS40.TSOC_CONTRACT
-         WHERE SIT_CD = #{SIT_CD,jdbcType=VARCHAR}
-           AND DGR_CONT_SEQ = #{DGR_CONT_SEQ,jdbcType=VARCHAR}
-    </select>
-
-    <!-- 계약정보 : 신규 채번 현장코드 — PSOC_CONTRACT_S I 는 차수 '001' 로 넣고 채번 현장코드를 돌려주지 않는다 · 같은 트랜잭션에서 방금 넣은 행을 찾는다 -->
-    <select id="selectNewSitCd" resultType="string">
-        SELECT SIT_CD
-          FROM VPLUS40.TSOC_CONTRACT
-         WHERE CORP_CD = #{CORP_CD,jdbcType=VARCHAR}
-           AND DGR_CONT_SEQ = '001'
-           AND CONT_NM = #{CONT_NM,jdbcType=VARCHAR}
-           AND INS_USER_ID = #{WRK_ID,jdbcType=VARCHAR}
-         ORDER BY INS_DATETIME DESC, SIT_CD DESC
-        OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY
-    </select>
-
-    <!-- ======================== -->
-    <!-- 변경계약내역 조회 -->
-    <select id="selectChgCont" statementType="CALLABLE" resultType="map">
-          { CALL VPLUS40.PSOC_CHG_CONT_TAB_Q(
-                 #{WRK_TP         ,jdbcType=VARCHAR}
-               , #{SIT_CD         ,jdbcType=VARCHAR}
-               , #{DGR_CONT_SEQ   ,jdbcType=VARCHAR}
-               , #{WRK_CORP       ,jdbcType=VARCHAR}
-               , #{WRK_ID         ,jdbcType=VARCHAR}
-               , #{WRK_DEPT       ,jdbcType=VARCHAR}
-               , #{WRK_USER_GROUP ,jdbcType=VARCHAR}
-          )}
-    </select>
-	
-	
-    <!-- 공동도급사 조회 -->
-    <select id="selectJoint" statementType="CALLABLE" resultType="map">
-          { CALL VPLUS40.PSOC_JOINT_INFO_Q(
-                 #{WRK_TP         ,jdbcType=VARCHAR}
-               , #{SIT_CD         ,jdbcType=VARCHAR}
-               , #{DGR_CONT_SEQ   ,jdbcType=VARCHAR}
-               , #{WRK_CORP       ,jdbcType=VARCHAR}
-               , #{WRK_ID         ,jdbcType=VARCHAR}
-               , #{WRK_DEPT       ,jdbcType=VARCHAR}
-               , #{WRK_USER_GROUP ,jdbcType=VARCHAR}
-          )}
-    </select>
-	
-	
-    <!-- 발주처/원도급사 조회 -->
-    <select id="selectCustInfo" statementType="CALLABLE" resultType="map">
-          { CALL VPLUS40.PSOC_CUST_INFO_Q(
-                 #{WRK_TP         ,jdbcType=VARCHAR}
-               , #{SIT_CD         ,jdbcType=VARCHAR}
-               , #{DGR_CONT_SEQ   ,jdbcType=VARCHAR}
-               , #{WRK_CORP       ,jdbcType=VARCHAR}
-               , #{WRK_ID         ,jdbcType=VARCHAR}
-               , #{WRK_DEPT       ,jdbcType=VARCHAR}
-               , #{WRK_USER_GROUP ,jdbcType=VARCHAR}
-          )}
-    </select>
-
-
-    <!-- 보증증권 조회 -->
-    <select id="selectGntScrts" statementType="CALLABLE" resultType="map">
-          { CALL VPLUS40.PSOC_GNT_SCRTS_Q(
-                 #{WRK_TP         ,jdbcType=VARCHAR}
-               , #{SIT_CD         ,jdbcType=VARCHAR}
-               , #{DGR_CONT_SEQ   ,jdbcType=VARCHAR}
-               , #{WRK_CORP       ,jdbcType=VARCHAR}
-               , #{WRK_ID         ,jdbcType=VARCHAR}
-               , #{WRK_DEPT       ,jdbcType=VARCHAR}
-               , #{WRK_USER_GROUP ,jdbcType=VARCHAR}
-          )}
-    </select>
-    
-	
-	<!-- 채권정보 조회 -->
-    <select id="selectBndInfo" statementType="CALLABLE" resultType="map">
-          { CALL VPLUS40.PSOC_BND_INFO_Q(
-                 #{WRK_TP         ,jdbcType=VARCHAR}
-               , #{SIT_CD         ,jdbcType=VARCHAR}
-               , #{DGR_CONT_SEQ   ,jdbcType=VARCHAR}
-               , #{WRK_CORP       ,jdbcType=VARCHAR}
-               , #{WRK_ID         ,jdbcType=VARCHAR}
-               , #{WRK_DEPT       ,jdbcType=VARCHAR}
-               , #{WRK_USER_GROUP ,jdbcType=VARCHAR}
-          )}
-    </select>
-	
-	
-    <!-- 현장코드채번 조회 -->
-    <select id="selectSiteSel" statementType="CALLABLE" resultType="map">
-          { CALL VPLUS40.PSOC_DEPT_Q(
-                 #{WRK_TP          ,jdbcType=VARCHAR}
-               , #{CORP_CD         ,jdbcType=VARCHAR}
-               , #{SIT_NM          ,jdbcType=VARCHAR}
-               , #{WRK_CORP        ,jdbcType=VARCHAR}
-               , #{WRK_ID          ,jdbcType=VARCHAR}
-               , #{WRK_DEPT        ,jdbcType=VARCHAR}
-               , #{WRK_USER_GROUP  ,jdbcType=VARCHAR}
-          )}
-    </select>
-
-
-    <!-- 첨부파일 코드 조회 — AS-IS get_ContractAtfl (평 SQL) -->
-    <select id="selectAtflGrp" resultType="map">
-        SELECT ATFL_GRP               -- 첨부파일그룹
-          FROM VPLUS40.TSOC_CONTRACT
-         WHERE CORP_CD = #{CORP_CD,jdbcType=VARCHAR}
-           AND SIT_CD = #{SIT_CD,jdbcType=VARCHAR}
-           AND DGR_CONT_SEQ = #{DGR_CONT_SEQ,jdbcType=VARCHAR}
-    </select>
-
 
     <!-- 공동도급사 저장 -->
     <update id="callJointS" statementType="CALLABLE">
@@ -518,7 +535,6 @@
           )}
     </update>
 
-
     <!-- 채권정보 저장 -->
     <update id="callBndInfoS" statementType="CALLABLE">
           { CALL VPLUS40.PSOC_BND_INFO_S(
@@ -557,7 +573,6 @@
                , #{insCallerServiceId ,jdbcType=VARCHAR}
           )}
     </update>
-
 
     <!-- 진행상태 변경 : 차수공사계약증가(DGR_CONT), 계약완료(CONT_CMPL), 완료취소(CONT_CNC), 계약종료(CONT_END) -->
     <update id="callContractW" statementType="CALLABLE">
@@ -610,28 +625,4 @@
            AND SIT_CD = #{SIT_CD,jdbcType=VARCHAR}
            AND DGR_CONT_SEQ = #{DGR_CONT_SEQ,jdbcType=VARCHAR}
     </update>
-
-    <!-- 결재정보 조회(한 행) — AS-IS get_ContSoAprvInfo · Oracle T2.APRV_NO(+) → LEFT OUTER JOIN ON 절만 남김 · 결재 원장은 SP(PSOC_CONTRACT_Q·S)가 쓰는 VPLUS40.TCOF_APPROVE -->
-    <select id="selectAprvInfo" resultType="map">
-        SELECT T1.APRV_NO     AS APRV_NO
-             , T2.APRV_NO_GW  AS APRV_NO_GW
-             , T2.APRV_STATS  AS APRV_STATS
-          FROM VPLUS40.TSOC_CONTRACT T1
-               LEFT OUTER JOIN VPLUS40.TCOF_APPROVE T2
-                            ON T1.APRV_NO = T2.APRV_NO
-         WHERE T1.CORP_CD = #{CORP_CD,jdbcType=VARCHAR}
-           AND T1.SIT_CD = #{SIT_CD,jdbcType=VARCHAR}
-           AND T1.DGR_CONT_SEQ = #{DGR_CONT_SEQ,jdbcType=VARCHAR}
-    </select>
-
-
-    <!-- 전자결재 본문 조회 -->
-    <select id="selectAprvBody" statementType="CALLABLE" resultType="map">
-          { CALL VPLUS40.PSOC_CONTRACT_GW_Q(
-                 #{WRK_TP       ,jdbcType=VARCHAR}
-               , #{CORP_CD      ,jdbcType=VARCHAR}
-               , #{SIT_CD       ,jdbcType=VARCHAR}
-               , #{DGR_CONT_SEQ ,jdbcType=VARCHAR}
-          )}
-    </select>
 </mapper>

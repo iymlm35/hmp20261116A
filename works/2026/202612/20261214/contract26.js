@@ -1,7 +1,7 @@
 /**
- * contract26 — contract26(유형 GRID2_FORM 마스터 그리드 + 상세 폼 + 디테일 그리드 · 마스터 선택 → 폼 표시 · 디테일 조회 · 두 그리드 저장)
+ * contract26 — contract26(유형 GRID2_FORM 마스터 그리드 + 상세 폼 · 마스터 선택 → 폼 표시 · 탭 조회 · 폼 저장)
  * 틀: erp docs/dev-guide/templates/pages/zz-sample-grid2Form.js · 생성 마법사 2026-12-11 · 마스터 TSOC_CONTRACT(계약정보) · 디테일 TSOC_CHG_CONTRACT(변경계약정보 · SIT_CD · DGR_CONT_SEQ → SIT_CD · DGR_CONT_SEQ)
- * 저장 순서: 폼 변경이 있으면 폼(SP) → 디테일 변경이 있으면 디테일 → 재조회(디테일 추가는 저장된 마스터에서만)
+ * 저장 순서: 폼 변경이 있으면 폼(SP) → 재조회
  *
  */
 ({
@@ -17,6 +17,7 @@
      * Define
      ****************************************************************************/
     define: {
+        // 계약정보탭의 폼필드 정의
         FORM_FIELDS: [
               'CORP_CD', 'SIT_CD', 'SIT_NM', 'DGR_CONT_SEQ', 'CHG_CONT_SEQ'
             , 'CONT_NO', 'CONT_NM', 'CONT_DIV', 'CONT_DT', 'CONT_PRGS_STATS'
@@ -134,51 +135,7 @@
             ],
             data: []
         },
-        // 선택 행이 저장 전 신규 행인가 — 키 칸은 신규 행에서만 입력 · 디테일 추가 막음
-        isMasterNew: { get: function (data) { return !!data.masterSel && data.masterSel.rowStatus === 'C'; } },
-        detailStore: {
-            guard: 'masterSel',
-            fields: [
-                'SIT_CD',                                         // TSOC_CHG_CONTRACT.SIT_CD 현장코드
-                'DGR_CONT_SEQ',                                   // TSOC_CHG_CONTRACT.DGR_CONT_SEQ 차수계약순번
-                'CHG_CONT_SEQ',                                   // TSOC_CHG_CONTRACT.CHG_CONT_SEQ 변경계약순번
-                'CORP_CD',                                        // TSOC_CHG_CONTRACT.CORP_CD 법인코드
-                'CHG_CONT_DT',                                    // TSOC_CHG_CONTRACT.CHG_CONT_DT 변경계약일자
-                'BFCHG_CCNST_DT',                                 // TSOC_CHG_CONTRACT.BFCHG_CCNST_DT 변경전준공일자
-                'AFCHG_CCNST_DT',                                 // TSOC_CHG_CONTRACT.AFCHG_CCNST_DT 변경후준공일자
-                { name: 'AFCHG_SKAT_RT', type: 'number' },        // TSOC_CHG_CONTRACT.AFCHG_SKAT_RT 변경후지분비율
-                { name: 'AFCHG_TXTN_RT', type: 'number' },        // TSOC_CHG_CONTRACT.AFCHG_TXTN_RT 변경후과세비율
-                { name: 'BFCHG_CONT_AMT', type: 'number' },       // TSOC_CHG_CONTRACT.BFCHG_CONT_AMT 변경전계약금액
-                { name: 'BFCHG_SPLPRC_AMT', type: 'number' },     // TSOC_CHG_CONTRACT.BFCHG_SPLPRC_AMT 변경전공급가액
-                { name: 'BFCHG_VAT', type: 'number' },            // TSOC_CHG_CONTRACT.BFCHG_VAT 변경전부가세액
-                { name: 'BFCHG_TXFRE_AMT', type: 'number' },      // TSOC_CHG_CONTRACT.BFCHG_TXFRE_AMT 변경전비과세금액
-                'BFCHG_BILCLT_TRMS',                              // TSOC_CHG_CONTRACT.BFCHG_BILCLT_TRMS 변경전수금조건
-                { name: 'CHG_CONT_AMT', type: 'number' },         // TSOC_CHG_CONTRACT.CHG_CONT_AMT 변경계약금액
-                { name: 'CHG_SPLPRC_AMT', type: 'number' },       // TSOC_CHG_CONTRACT.CHG_SPLPRC_AMT 변경공급가액
-                { name: 'CHG_VAT', type: 'number' },              // TSOC_CHG_CONTRACT.CHG_VAT 변경부가세액
-                { name: 'CHG_TXFRE_AMT', type: 'number' },        // TSOC_CHG_CONTRACT.CHG_TXFRE_AMT 변경비과세금액
-                'AFCHG_BILCLT_TRMS',                              // TSOC_CHG_CONTRACT.AFCHG_BILCLT_TRMS 수금조건
-                { name: 'OCO_BFCHG_CONT_AMT', type: 'number' },   // TSOC_CHG_CONTRACT.OCO_BFCHG_CONT_AMT 당사변경전계약금액
-                { name: 'OCO_BFCHG_SPLPRC_AMT', type: 'number' }, // TSOC_CHG_CONTRACT.OCO_BFCHG_SPLPRC_AMT 당사변경전공급가액
-                { name: 'OCO_BFCHG_VAT', type: 'number' },        // TSOC_CHG_CONTRACT.OCO_BFCHG_VAT 당사변경전부가세액
-                { name: 'OCO_BFCHG_TXFRE_AMT', type: 'number' },  // TSOC_CHG_CONTRACT.OCO_BFCHG_TXFRE_AMT 당사변경전비과세금액
-                { name: 'OCO_CHG_CONT_AMT', type: 'number' },     // TSOC_CHG_CONTRACT.OCO_CHG_CONT_AMT 당사변경계약금액
-                { name: 'OCO_CHG_SPLPRC_AMT', type: 'number' },   // TSOC_CHG_CONTRACT.OCO_CHG_SPLPRC_AMT 당사변경공급가액
-                { name: 'OCO_CHG_VAT', type: 'number' },          // TSOC_CHG_CONTRACT.OCO_CHG_VAT 당사변경부가세액
-                { name: 'OCO_CHG_TXFRE_AMT', type: 'number' },    // TSOC_CHG_CONTRACT.OCO_CHG_TXFRE_AMT 당사변경비과세금액
-                'CHG_CONT_PRGS_STATS',                            // TSOC_CHG_CONTRACT.CHG_CONT_PRGS_STATS 변경계약진행상태
-                'FNL_CHG_DGR_YN',                                 // TSOC_CHG_CONTRACT.FNL_CHG_DGR_YN 최종변경차수여부
-                'CONT_FIX',                                       // TSOC_CHG_CONTRACT.CONT_FIX 계약완료(0)
-                'RMKS',                                           // TSOC_CHG_CONTRACT.RMKS 비고
-                'BFCHG_SCNST_DT',                                 // TSOC_CHG_CONTRACT.BFCHG_SCNST_DT 변경전착공일자
-                'AFCHG_SCNST_DT',                                 // TSOC_CHG_CONTRACT.AFCHG_SCNST_DT 변경후착공일자
-                'APRV_NO',                                        // TSOC_CHG_CONTRACT.APRV_NO 승인번호
-            ],
-            defaults: { AFCHG_SKAT_RT: 0, AFCHG_TXTN_RT: 0, BFCHG_CONT_AMT: 0, BFCHG_SPLPRC_AMT: 0, BFCHG_VAT: 0, BFCHG_TXFRE_AMT: 0, FNL_CHG_DGR_YN: 'Y', SIT_CD: '{masterSel.SIT_CD}', DGR_CONT_SEQ: '{masterSel.DGR_CONT_SEQ}' },
-            data: []
-        },
-          detailSel: null
-        , activeTab : 0,
+        activeTab: 0,
         attach: { uploadId: '', orig: '' },   // 첨부파일 탭 — 현재 첨부 그룹 · 읽어 온 값(바뀌었으면 [저장] 가능)
 
         // 변경계약내역
@@ -335,8 +292,7 @@
         masterSel: function (currItem) {
             vm.setData('ui.newMode', false);
             page.fillDetails(currItem);
-            page.resetTabs(currItem);
-            if (!currItem || app.isEmpty(currItem.SIT_CD) || currItem.rowStatus === 'C') { vm.detailStore.clear(); return; }
+            page.resetTabs();
         },
         
         /**
@@ -367,12 +323,12 @@
      ****************************************************************************/
     events: {
         /**
-         * 진입 파라미터(변경계약관리 등에서 CORP_CD · CORP_NM · SIT_CD · SIT_NM 을 넘겨 열기 · AS-IS jsp 초기값 세팅) → 조회조건 · 법인과 법인명이 있으면 바로 조회.
-         * 값 세팅은 silentSet(조건 변경 이벤트 없음) · 파라미터가 없으면 remember 복원값을 덮지 않는다.
+         * 초기설정
          *
          * @returns {Promise|undefined} 자동 조회 결과
          */
         onLoad: function () {
+            
             const entryParams = app.getParams() || {};
             const search = vm.get('search');
             const ok = function (value) { return !app.isEmpty(value) && value !== 'undefined'; };
@@ -384,19 +340,15 @@
             if (ok(entryParams.CORP_CD) && ok(entryParams.CORP_NM)) { return page.loadMaster(); }   // AS-IS onRenderFirstFinish → vpAction.search()
         },
         /**
-         * 조회조건 변경 — 선택·폼·탭을 비운다(AS-IS frmRibbon change · 목록 비움은 SearchBar clearOnChange) · 법인이 바뀌면 현장도 비운다.
-         * 미저장 확인은 SearchBar guard 가 먼저 묻고, 확인한 뒤에만 이 핸들러가 불린다.
-         *
+         * 조회조건 변경
          * @param {Object} change { field, value, old }
          */
         onSearchFieldChange: function (change) {
             if (!change || !vm.getData('ui.ready')) { return; }
-            // 선택 해제는 silentSet(GridPanel guard 가 한 번 더 묻지 않게) 이라 masterSel watch 가 안 불리므로 폼·탭도 직접 비운다
             vm.setData('ui.newMode', false);
             app.silentSet(vm.dataMap, 'masterSel', null);
             page.fillDetails(null);
             page.resetTabs();
-            vm.detailStore.clear();
             if (change.field === 'CORP_CD' && change.old) {
                 const search = vm.get('search');
                 app.silentSet(search, 'SCH_SIT_CD', '');
@@ -404,10 +356,9 @@
             }
         },
         /**
-         * 상세내용 [추가] — AS-IS vpAction.addTab1.
+         * 계약정보 폼 초기화
          */
-        onChkDtl: function () {
-            // 폼 편집 열기 · 비움 · WRK_TP I · 법인=조회조건 법인 · 계약구분 10 · 진행상태 1010 · 당사지분 100 · 과세비율 100 (타사지분율은 AS-IS 도 넣지 않는다)
+        initContractForm: function () {            
             const details = page.blankDetails();
             details.CORP_CD = vm.getData('search.CORP_CD');
             details.CONT_DIV = '10';
@@ -418,7 +369,6 @@
             vm.setData('currDetails', details);
             vm.setData('ui.dirty', false);
             page.resetTabs();
-            vm.detailStore.clear();
         },
         /**
          * 현장선택 팝업 — 조회 · 확인 · 닫기 · 한 건만 체크.
@@ -461,29 +411,29 @@
             });
         },
         /**
-         * 마스터 조회 — TitleBar 조회 · SearchBar Enter · 열림 자동 조회(디테일은 마스터 선택 watch 가 다시 채움).
+         * 마스터 조회 — TitleBar 조회 · SearchBar Enter · 열림 자동 조회.
          *
          * @returns {Promise} 조회 결과
          */
         onSearch: function () {
             return page.loadMaster();
         },
-        /**
-         * 저장 — TitleBar 저장 · 탭 [저장] 공용 흐름(page.saveDetails).
-         *
-         * @returns {Promise|undefined} 저장 결과
-         */
-        onSave: function () {
-            return page.saveDetails();
-        },
-        onSaveDtl: function () {
+        saveContractForm: function () {
             return page.saveDetails();
         },
         
-        onSaveJointConstructors: function () { return app.save('/sob/setGrd_Contract26Joint', 'jointConstructorsStore', { beforeReload: page.getJointConstructors }); },
-        onSaveCustomers: function () { return app.save('/sob/setGrd_Contract26Cust', 'customersStore', { beforeReload: page.getCustomers }); },
-        onSaveGuaranteeCerts: function () { return app.save('/sob/setGrd_Contract26GntScrts', 'guaranteeCertsStore', { beforeReload: page.getGuaranteeCerts }); },
-        onSaveBondInfos: function () { return app.save('/sob/setGrd_Contract26BndInfo', 'bondInfosStore', { beforeReload: page.getBondInfos }); },
+        onSaveJointConstructors: function () { 
+            return app.save('/sob/setGrd_Contract26Joint', 'jointConstructorsStore', { beforeReload: page.getJointConstructors }); 
+        },
+        onSaveCustomers: function () { 
+            return app.save('/sob/setGrd_Contract26Cust', 'customersStore', { beforeReload: page.getCustomers }); 
+        },
+        onSaveGuaranteeCerts: function () { 
+            return app.save('/sob/setGrd_Contract26GntScrts', 'guaranteeCertsStore', { beforeReload: page.getGuaranteeCerts }); 
+        },
+        onSaveBondInfos: function () { return 
+            app.save('/sob/setGrd_Contract26BndInfo', 'bondInfosStore', { beforeReload: page.getBondInfos }); 
+        },
 
         /**
          * 선택한 탭의 그리드에 기본항목 추가하기
@@ -512,7 +462,6 @@
         loadMaster: function () {
             const isNew = vm.getData('ui.newMode');
             vm.setData('ui.newMode', false);
-            vm.detailStore.clear();
             return app.post('/sob/getGrd_Contract26', 'search', 'masterStore').then(function (items) {
                 if (isNew) { page.fillDetails(vm.getData('masterSel')); page.resetTabs(); }
                 return items;
@@ -637,8 +586,8 @@
 
         // ---- 저장 ----
         /**
-         * 저장 — 폼 검사 → 폼 변경(ui.dirty)이면 SP 저장(WRK_TP U) → 변경계약 그리드 변경이면 그 저장 → 재조회(보던 행 KEY 복원).
-         * 변경이 없으면 app.save 가 「변경 없음」 안내(TB-P40).
+         * 저장 — 폼 검사 → 폼 변경(ui.dirty)이면 SP 저장(WRK_TP U) → 재조회(보던 행 KEY 복원).
+         * 변경이 없으면 「변경 없음」 안내(TB-P40).
          * 확인창·성공 안내는 contract.js set_Form1 과 같다(U 는 CNF002 확인 · UPDATE_SUCCESS).
          *
          * @returns {Promise|undefined} 저장 결과
@@ -660,15 +609,10 @@
                 vm.setData('ui.dlgSite', true);
                 return page.getTargetSiteItem();
             }
-            const formDirty = !!vm.getData('ui.dirty');
-            const detailDirty = app.isDirty('detailStore');
-            if (!formDirty && !detailDirty) return app.save('/sob/setGrd_Contract26Dtl', 'detailStore');   // 변경 없음 안내
-            if (formDirty) {
-                if (!await app.confirm(app.msg('SO_SOB_CHC_C_UPD'))) return;   // AS-IS CNF002 「수정하시겠습니까?」
-                await app.post('/sob/setFrm_Contract26', Object.assign({}, vm.getData('currDetails'), { WRK_TP: 'U' }), { successMsg: 'UPDATE_SUCCESS' });
-                vm.setData('ui.dirty', false);
-            }
-            if (detailDirty) await app.save('/sob/setGrd_Contract26Dtl', 'detailStore');
+            if (!vm.getData('ui.dirty')) { return app.toast(app.msg('NO_CHANGES'), 'info'); }   // 변경 없음 안내(엔진 save.noChanges 와 같은 문구)
+            if (!await app.confirm(app.msg('SO_SOB_CHC_C_UPD'))) return;   // AS-IS CNF002 「수정하시겠습니까?」
+            await app.post('/sob/setFrm_Contract26', Object.assign({}, vm.getData('currDetails'), { WRK_TP: 'U' }), { successMsg: 'UPDATE_SUCCESS' });
+            vm.setData('ui.dirty', false);
             return page.loadMaster();
         },
 
@@ -936,7 +880,7 @@
         <Button label="삭제" authLevel="2" :disabled="!canEditRow()" @click="deleteContract" />
     </TitleBar>
 
-    <SearchBar :model="search" cols="3" labelWidth="72px" clearOnChange :clearTarget="['masterStore', 'detailStore', 'contractHistItemsStore', 'jointConstructorsStore', 'customersStore', 'guaranteeCertsStore', 'bondInfosStore']" guard guardMessage="WRN001" @search="onSearch" @field-change="onSearchFieldChange">
+    <SearchBar :model="search" cols="3" labelWidth="72px" clearOnChange :clearTarget="['masterStore', 'contractHistItemsStore', 'jointConstructorsStore', 'customersStore', 'guaranteeCertsStore', 'bondInfosStore']" guard guardMessage="WRN001" @search="onSearch" @field-change="onSearchFieldChange">
         <Field name="CORP_CD"    nameField="CORP_NM" label="법인" finder="corp" required remember />
         <Field name="SCH_SIT_CD" nameField="SCH_SIT_NM" label="현장" finder="soSit" :params="{ CORP_CD: CORP_CD }" :disabled="!CORP_CD" />
     </SearchBar>
@@ -1041,8 +985,8 @@
                             <VBox flex="1" overflow="auto">
                                 <FormPanel title="상세내용" ref="masterForm" :model="currDetails" columns="3" labelWidth="100px" :disabled="formLocked()">
                                     <Tools>
-                                        <Button label="추가"      authLevel="2" searchGate="on" @click="onChkDtl" />
-                                        <Button label="저장" authLevel="2" searchGate="on" @click="onSaveDtl" />
+                                        <Button label="추가" authLevel="2" searchGate="on" @click="initContractForm" />
+                                        <Button label="저장" authLevel="2" searchGate="on" @click="saveContractForm" />
                                     </Tools>
                                     <Field name="CONT_NM" label="계약명" colspan="3" required compound>
                                         <InputText :value="CONT_NO" width="70px" align="center" disabled />

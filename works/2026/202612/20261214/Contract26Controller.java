@@ -28,6 +28,8 @@ public class Contract26Controller {
 
     private final Contract26Service service;
 
+    // ======== 조회 ========
+
     /**
      * 목록 조회.
      *
@@ -41,7 +43,7 @@ public class Contract26Controller {
     }
 
     /**
-     * 변경계약정보 조회(마스터 키 SIT_CD · DGR_CONT_SEQ).
+     * 변경계약정보 조회
      *
      * @param parm { SIT_CD · DGR_CONT_SEQ }
      * @return 디테일 목록
@@ -53,32 +55,7 @@ public class Contract26Controller {
     }
 
     /**
-     * 변경계약정보 그리드 저장.
-     *
-     * @param req 변경 행
-     * @return 저장 완료 안내
-     */
-    @Auth(authLevel = 2)
-    @PostMapping("/setGrd_Contract26Dtl")
-    public Result<Void> setGrd_Contract26Dtl(@RequestBody GridSaveRequest<Map<String, Object>> req) {
-        service.saveDtl(req);
-        return Result.<Void>of().success("SAVE_COMPLETE");
-    }
-
-    /**
-     * 계약정보 폼 저장(I · U · D) — SP VPLUS40.PSOC_CONTRACT_S.
-     *
-     * @param body 폼 한 건(대문자 칼럼 키) + WRK_TP(I · U · D)
-     * @return { SIT_CD · DGR_CONT_SEQ }
-     */
-    @Auth(authLevel = 2)
-    @PostMapping("/setFrm_Contract26")
-    public Result<Map<String, Object>> setFrm_Contract26(@RequestBody Map<String, Object> body) {
-        return Result.of(service.saveForm(body)).info("SAVE_COMPLETE");
-    }
-
-    /**
-     * 변경계약 탭 조회 — SP PSOC_CHG_CONT_TAB_Q.
+     * 변경계약 탭 조회
      *
      * @param parm { SIT_CD · DGR_CONT_SEQ }
      * @return 변경계약 목록
@@ -90,7 +67,7 @@ public class Contract26Controller {
     }
 
     /**
-     * 공동도급사 조회 — SP PSOC_JOINT_INFO_Q.
+     * 공동도급사 조회
      *
      * @param parm { SIT_CD · DGR_CONT_SEQ }
      * @return 공동도급사 목록
@@ -102,7 +79,7 @@ public class Contract26Controller {
     }
 
     /**
-     * 발주처/원도급사(WRK_TP Q · 기본) · 감리/설계(Q1) 조회 — SP PSOC_CUST_INFO_Q.
+     * 발주처/원도급사 조회
      *
      * @param parm { SIT_CD · DGR_CONT_SEQ · WRK_TP }
      * @return 거래처 목록
@@ -114,7 +91,7 @@ public class Contract26Controller {
     }
 
     /**
-     * 보증증권 조회 — SP PSOC_GNT_SCRTS_Q.
+     * 보증증권 조회
      *
      * @param parm { SIT_CD · DGR_CONT_SEQ }
      * @return 보증증권 목록
@@ -126,7 +103,7 @@ public class Contract26Controller {
     }
 
     /**
-     * 채권정보 조회 — SP PSOC_BND_INFO_Q.
+     * 채권정보 조회
      *
      * @param parm { SIT_CD · DGR_CONT_SEQ }
      * @return 채권정보 목록
@@ -138,7 +115,7 @@ public class Contract26Controller {
     }
 
     /**
-     * 현장선택 조회 — SP PSOC_DEPT_Q.
+     * 현장선택 조회
      *
      * @param parm { SRCH_CORP_CD · SRCH_STE_NM }
      * @return 현장 목록
@@ -162,7 +139,7 @@ public class Contract26Controller {
     }
 
     /**
-     * 결재정보 조회(한 행).
+     * 결재정보 조회
      *
      * @param parm { CORP_CD · SIT_CD · DGR_CONT_SEQ }
      * @return { APRV_NO · APRV_NO_GW · APRV_STATS }
@@ -174,7 +151,7 @@ public class Contract26Controller {
     }
 
     /**
-     * 전자결재 본문 조회 — SP PSOC_CONTRACT_GW_Q.
+     * 전자결재 본문 조회
      *
      * @param parm { CORP_CD · SIT_CD · DGR_CONT_SEQ }
      * @return 결과 집합
@@ -185,10 +162,37 @@ public class Contract26Controller {
         return Result.of(service.listAprvBody(parm));
     }
 
+    // ======== 저장 ========
+
     /**
-     * 공동도급사 그리드 저장(삭제 → 수정 → 추가) — SP PSOC_JOINT_INFO_S.
+     * 변경계약정보 그리드 저장.
      *
-     * @param req 변경 행(행마다 SIT_CD · DGR_CONT_SEQ 포함)
+     * @param req 변경 행
+     * @return 저장 완료 안내
+     */
+    @Auth(authLevel = 2)
+    @PostMapping("/setGrd_Contract26Dtl")
+    public Result<Void> setGrd_Contract26Dtl(@RequestBody GridSaveRequest<Map<String, Object>> req) {
+        service.saveDtl(req);
+        return Result.<Void>of().success("SAVE_COMPLETE");
+    }
+
+    /**
+     * 계약정보 폼 저장
+     *
+     * @param body 폼 
+     * @return { SIT_CD · DGR_CONT_SEQ }
+     */
+    @Auth(authLevel = 2)
+    @PostMapping("/setFrm_Contract26")
+    public Result<Map<String, Object>> setFrm_Contract26(@RequestBody Map<String, Object> body) {
+        return Result.of(service.saveForm(body)).info("SAVE_COMPLETE");
+    }
+
+    /**
+     * 공동도급사 그리드 저장
+     *
+     * @param req 변경 행
      * @return 저장 완료 안내
      */
     @Auth(authLevel = 2)
@@ -199,9 +203,9 @@ public class Contract26Controller {
     }
 
     /**
-     * 발주처/원도급사 그리드 저장(삭제 → 수정 → 추가) — SP PSOC_CUST_INFO_S.
+     * 발주처/원도급사 그리드 저장
      *
-     * @param req 변경 행(행마다 SIT_CD · DGR_CONT_SEQ 포함)
+     * @param req 변경 행
      * @return 저장 완료 안내
      */
     @Auth(authLevel = 2)
@@ -212,9 +216,9 @@ public class Contract26Controller {
     }
 
     /**
-     * 보증증권 그리드 저장(삭제 → 수정 → 추가) — SP PSOC_GNT_SCRTS_S.
+     * 보증증권 그리드 저장
      *
-     * @param req 변경 행(행마다 SIT_CD · DGR_CONT_SEQ 포함)
+     * @param req 변경 행
      * @return 저장 완료 안내
      */
     @Auth(authLevel = 2)
@@ -225,9 +229,9 @@ public class Contract26Controller {
     }
 
     /**
-     * 채권정보 그리드 저장(삭제 → 수정 → 추가) — SP PSOC_BND_INFO_S.
+     * 채권정보 그리드 저장
      *
-     * @param req 변경 행(행마다 SIT_CD · DGR_CONT_SEQ 포함)
+     * @param req 변경 행
      * @return 저장 완료 안내
      */
     @Auth(authLevel = 2)
@@ -238,7 +242,7 @@ public class Contract26Controller {
     }
 
     /**
-     * 진행상태 변경 — SP PSOC_CONTRACT_W(WRK_TP DGR_CONT · CONT_CMPL · CONT_CNC · CONT_END).
+     * 진행상태 변경
      *
      * @param body { WRK_TP · SIT_CD · DGR_CONT_SEQ · CONT_DT · CONT_DIV · SCNT_YN }
      * @return 저장 완료 안내
