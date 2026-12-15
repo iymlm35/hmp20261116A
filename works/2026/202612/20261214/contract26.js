@@ -337,13 +337,12 @@
      * Watch & Computed — 값 변화 감시(쓰지 않으면 비워 둠)
      ****************************************************************************/
     watch: {
-        // 마스터 행이 바뀌면 폼에 복사(AS-IS onDebounceRowChange) · 디테일 조회 · 신규 마스터는 디테일 없음
-        masterSel: function (row) {
-            vm.setData('ui.newMode', false);   // 다른 행을 고르면 신규 폼(추가 모드)을 벗어난다
-            page.fillDetails(row);
-            page.resetTabs(row);
-            if (!row || app.isEmpty(row.SIT_CD) || row.rowStatus === 'C') { vm.detailStore.clear(); return; }
-            page.loadDetail(row);
+        masterSel: function (currItem) {
+            vm.setData('ui.newMode', false);
+            page.fillDetails(currItem);
+            page.resetTabs(currItem);
+            if (!currItem || app.isEmpty(currItem.SIT_CD) || currItem.rowStatus === 'C') { vm.detailStore.clear(); return; }
+            page.loadDetail(currItem);
         },
         // 탭 이동 — 폼(ui.dirty)이나 떠나는 탭의 그리드·첨부를 고쳤으면 확인(WRN002) · 확인하면 폼 변경을 버리고 · 이동한 탭을 조회한다(contract.js activeTab watch). hasChange 는 폼 한정 그대로 두고 탭 변경은 tabDirty 로 따로 본다
         activeTab: async function (to, from) {
@@ -411,7 +410,7 @@
         /**
          * 현장선택 팝업 — 조회 · 확인 · 닫기 · 한 건만 체크.
          */
-        onSiteSearch: function () { return page.getSite(); },
+        onSiteSearch: function () { return page.getTargetSiteItem(); },
         onSiteOk: function () { return page.okSiteSel(); },
         onSiteClose: function () { page.closeSiteSel(); },
         onSiteCellClick: function (e) {
@@ -470,11 +469,11 @@
         /**
          * 디테일 조회.
          *
-         * @param {*} key 마스터 키(SIT_CD · DGR_CONT_SEQ)
+         * @param {*} currItem 마스터 선택항목(SIT_CD · DGR_CONT_SEQ)
          * @returns {Promise} 조회 결과
          */
-        loadDetail: function (key) {
-            return app.post('/sob/getGrd_Contract26Dtl', { SIT_CD: key.SIT_CD, DGR_CONT_SEQ: key.DGR_CONT_SEQ }, 'detailStore');
+        loadDetail: function (currItem) {
+            return app.post('/sob/getGrd_Contract26Dtl', { SIT_CD: currItem.SIT_CD, DGR_CONT_SEQ: currItem.DGR_CONT_SEQ }, 'detailStore');
         },
 
         // ---- 폼(currDetails) — contract.js 의 dtl 과 같은 구조 ----
@@ -502,7 +501,7 @@
             page.define.FORM_FIELDS.forEach(function (f) { d[f] = ''; });
             return d;
         },
-        // AS-IS gfnCopySheet2Form(ibSheet1, frmDtl) — 선택 행에서 폼 칸 이름과 같은 값만 복사 · 행 없음/신규 행은 빈 폼
+        // 선택 행에서 폼 칸 이름과 같은 값만 복사, gfnCopySheet2Form 대응
         fillDetails: function (row) {
             const d = page.blankDetails();
             if (row && row.rowStatus !== 'C') {
@@ -601,22 +600,22 @@
             page.resetTabs();
             vm.detailStore.clear();
         },
-        // 현장선택 팝업 열기(AS-IS saveTab1 의 SIT_CD 없음 분기 — 검색어 비우고 바로 조회)
-        openSiteSel: function () {
+        // 계약정보 탭에서 저장직전 현장코드 선택 팝업열기
+        openPopTargetSites: function () {
             vm.setData('siteSearch.srchSteNm', '');
             vm.getStore('siteStore').clear();
             vm.setData('ui.dlgSite', true);
-            return page.getSite();
+            return page.getTargetSiteItem();
         },
-        // AS-IS get_Sheet7 — 법인 소속 공통현장 목록(SP PSOC_DEPT_Q)
-        getSite: function () {
+        //  법인별 계약정보에 현장정보 입수
+        getTargetSiteItem: function () {
             return app.post('/sob/getGrd_Contract26SiteSel', {
                 SRCH_CORP_CD: vm.getData('search.CORP_CD'),
                 SRCH_STE_NM: vm.getData('siteSearch.srchSteNm')
-            }).then(function (data) {
-                const rows = app.rowsOf(data);
-                if (rows.length === 1) { rows[0].CHK = '1'; }   // AS-IS ibSheet7.onSearchFinish — 한 건이면 자동 선택
-                vm.getStore('siteStore').setData(rows);
+            }).then(function (resData) {
+                const resItems = app.rowsOf(resData);
+                if (resItems.length === 1) { resItems[0].CHK = '1'; }
+                vm.getStore('siteStore').setData(resItems);
             });
         },
         // AS-IS dialog-SiteSel [확인] — 체크한 현장을 폼에 넣고 신규 저장(저장이 성공해야 팝업이 닫힌다)
@@ -672,7 +671,7 @@
                 return;
             }
             // AS-IS saveTab1 — 현장코드가 비어 있는 신규는 공통현장 선택 팝업(SIT_CD 없음 분기)
-            if (newMode) return page.openSiteSel();
+            if (newMode) return page.openPopTargetSites();
             const formDirty = !!vm.getData('ui.dirty');
             const detailDirty = app.isDirty('detailStore');
             if (!formDirty && !detailDirty) return app.save('/sob/setGrd_Contract26Dtl', 'detailStore');   // 변경 없음 안내
