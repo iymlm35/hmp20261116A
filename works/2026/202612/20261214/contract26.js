@@ -32,10 +32,7 @@
             , 'TOT_OCO_SPLPRC_AMT', 'TOT_OCO_VAT', 'TOT_OCO_TXFRE_AMT','TOT_OTHCO_CONT_AMT', 'TOT_OTHCO_SPLPRC_AMT', 'TOT_OTHCO_VAT', 'TOT_OTHCO_TXFRE_AMT'
         ],
         // 금액 칸 접두(차수 '' · 총차 'TOT_') 별 편집 가능 칸 — 공급가·부가세·면세 + 당사 공급가·부가세·면세
-        AMT_BASE: ['SPLPRC_AMT', 'VAT', 'TXFRE_AMT'],
-        // 변경계약내역 — 서버 한 줄(PSOC_CHG_CONT_TAB_Q)의 원천 칸 = 묶음 접두 + 구분 이름 + '_' + 금액 칸. 묶음 G 차수전체 · GO 차수당사 · GT 차수타사 · T 총차전체 · TO 총차당사 · TT 총차타사 / 구분 BF 변경전 · AF 변경후 · CHA 증감
-        CHG_GRP: { G: '', GO: 'OCO_', GT: 'OTHCO_', T: 'TOT_', TO: 'TOT_OCO_', TT: 'TOT_OTHCO_' },
-        CHG_KIND: { BF: 'BFCHG', AF: 'CHG', CHA: 'CHA' }
+        AMT_BASE: ['SPLPRC_AMT', 'VAT', 'TXFRE_AMT']
     },
 
     /****************************************************************************
@@ -186,18 +183,18 @@
         , activeTab : 0,
         attach: { uploadId: '', orig: '' },   // 첨부파일 탭 — 현재 첨부 그룹 · 읽어 온 값(바뀌었으면 [저장] 가능)
 
-        // 변경계약내역(읽기 전용) — 서버 한 줄을 pivotChg 가 변경전·변경후·증감 3줄로 펴서 싣는다(SP PSOC_CHG_CONT_TAB_Q)
+        // 변경계약내역(읽기 전용) — 서버 한 줄을 transContractHistItems 가 변경전·변경후·증감 3줄로 펴서 싣는다(SP PSOC_CHG_CONT_TAB_Q)
         chgStore: {
             fields: [
                 'CHG_CONT_SEQ',                             // 변경차수
                 'CHG_CONT_DT',                              // 변경계약일자
                 'GUBUN',                                    // 구분(변경전 · 변경후 · 증감)
-                'G_SCNST_DT',                               // (차수)전체 착공일자
-                'G_CCNST_DT',                               // (차수)전체 준공일자
-                { name: 'G_CONT_AMT', type: 'number' },     // (차수)전체 계약금액
-                { name: 'G_SPLPRC_AMT', type: 'number' },   // (차수)전체 공급가액
-                { name: 'G_VAT', type: 'number' },          // (차수)전체 부가세액
-                { name: 'G_TXFRE_AMT', type: 'number' },    // (차수)전체 공급가액(면세)
+                'GA_SCNST_DT',                               // (차수)전체 착공일자
+                'GA_CCNST_DT',                               // (차수)전체 준공일자
+                { name: 'GA_CONT_AMT', type: 'number' },     // (차수)전체 계약금액
+                { name: 'GA_SPLPRC_AMT', type: 'number' },   // (차수)전체 공급가액
+                { name: 'GA_VAT', type: 'number' },          // (차수)전체 부가세액
+                { name: 'GA_TXFRE_AMT', type: 'number' },    // (차수)전체 공급가액(면세)
                 { name: 'GO_CONT_AMT', type: 'number' },    // (차수)당사 계약금액
                 { name: 'GO_SPLPRC_AMT', type: 'number' },  // (차수)당사 공급가액
                 { name: 'GO_VAT', type: 'number' },         // (차수)당사 부가세액
@@ -206,12 +203,12 @@
                 { name: 'GT_SPLPRC_AMT', type: 'number' },  // (차수)타사 공급가액
                 { name: 'GT_VAT', type: 'number' },         // (차수)타사 부가세액
                 { name: 'GT_TXFRE_AMT', type: 'number' },   // (차수)타사 공급가액(면세)
-                'T_SCNST_DT',                               // (총차)전체 착공일자
-                'T_CCNST_DT',                               // (총차)전체 준공일자
-                { name: 'T_CONT_AMT', type: 'number' },     // (총차)전체 계약금액
-                { name: 'T_SPLPRC_AMT', type: 'number' },   // (총차)전체 공급가액
-                { name: 'T_VAT', type: 'number' },          // (총차)전체 부가세액
-                { name: 'T_TXFRE_AMT', type: 'number' },    // (총차)전체 공급가액(면세)
+                'TA_SCNST_DT',                               // (총차)전체 착공일자
+                'TA_CCNST_DT',                               // (총차)전체 준공일자
+                { name: 'TA_CONT_AMT', type: 'number' },     // (총차)전체 계약금액
+                { name: 'TA_SPLPRC_AMT', type: 'number' },   // (총차)전체 공급가액
+                { name: 'TA_VAT', type: 'number' },          // (총차)전체 부가세액
+                { name: 'TA_TXFRE_AMT', type: 'number' },    // (총차)전체 공급가액(면세)
                 { name: 'TO_CONT_AMT', type: 'number' },    // (총차)당사 계약금액
                 { name: 'TO_SPLPRC_AMT', type: 'number' },  // (총차)당사 공급가액
                 { name: 'TO_VAT', type: 'number' },         // (총차)당사 부가세액
@@ -342,7 +339,6 @@
             page.fillDetails(currItem);
             page.resetTabs(currItem);
             if (!currItem || app.isEmpty(currItem.SIT_CD) || currItem.rowStatus === 'C') { vm.detailStore.clear(); return; }
-            page.loadDetail(currItem);
         },
         // 탭 이동 — 폼(ui.dirty)이나 떠나는 탭의 그리드·첨부를 고쳤으면 확인(WRN002) · 확인하면 폼 변경을 버리고 · 이동한 탭을 조회한다(contract.js activeTab watch). hasChange 는 폼 한정 그대로 두고 탭 변경은 tabDirty 로 따로 본다
         activeTab: async function (to, from) {
@@ -691,11 +687,11 @@
             const r = vm.getData('masterSel');
             return page.hasRow() && !page.rowLocked() && String(r.CONT_FIX) !== '0';
         },
-        // 탭 조회 본문 — 선택 행의 SIT_CD · DGR_CONT_SEQ · CORP_CD(서버는 법인을 DB 값으로 덮는다) · 행이 없거나 저장 전 신규 행이면 null(호출하지 않는다)
-        keyBody: function () {
-            const r = vm.getData('masterSel');
-            if (!r || r.rowStatus === 'C' || app.isEmpty(r.SIT_CD) || vm.getData('ui.newMode')) { return null; }
-            return { SIT_CD: r.SIT_CD, DGR_CONT_SEQ: r.DGR_CONT_SEQ, CORP_CD: r.CORP_CD };
+        // 선택된 도급계약정보의 주요값(SIT_CD, DGR_CONT_SEQ, CORP_CD)을 추출
+        getPkProps: function () {
+            const currItem = vm.getData('masterSel');
+            if (!currItem || currItem.rowStatus === 'C' || app.isEmpty(currItem.SIT_CD) || vm.getData('ui.newMode')) { return null; }
+            return { SIT_CD: currItem.SIT_CD, DGR_CONT_SEQ: currItem.DGR_CONT_SEQ, CORP_CD: currItem.CORP_CD };
         },
         // 마스터 조회 뒤 focusKey(KEY) 행을 다시 선택 — 차수공사계약증가는 새 차수 행으로
         reloadMaster: function (focusKey) {
@@ -709,7 +705,7 @@
             ['chgStore', 'jointStore', 'custStore', 'gntStore', 'bndStore'].forEach(function (n) { vm.getStore(n).clear(); });
             vm.setData('attach', { uploadId: '', orig: '' });
             const t = vm.getData('activeTab');
-            if (t !== 0 && page.keyBody()) { page.fnSearchSelTab(t); }
+            if (t !== 0 && page.getPkProps()) { page.fnSearchSelTab(t); }
         },
         // 떠나는 탭의 미저장 변경 — 탭 그리드(2~5)와 첨부(6)
         tabDirty: function (tab) {
@@ -720,7 +716,7 @@
         // AS-IS fnSearchSelTab — 선택한 탭 조회(0 은 폼이라 읽을 것 없음)
         fnSearchSelTab: function (selTab) {
             switch (selTab) {
-                case 1: return page.getChg();
+                case 1: return page.getContractHistItems();
                 case 2: return page.getJoint();
                 case 3: return page.getCust();
                 case 4: return page.getGnt();
@@ -728,60 +724,106 @@
                 case 6: return page.getAtfl();
             }
         },
-        // 변경계약내역 — 서버 한 줄 → 변경전·변경후·증감 3줄(MultiRecord)
-        getChg: function () {
-            const k = page.keyBody();
-            if (!k) { return; }
-            return app.post('/sob/getGrd_Contract26ChgCont', k).then(function (data) {
-                vm.getStore('chgStore').setData(page.pivotChg(app.rowsOf(data)));
+        // 변경계약내역 조회
+        getContractHistItems: function () {
+            const currParams = page.getPkProps();
+            if (!currParams) { return; }
+            return app.post('/sob/getGrd_Contract26ChgCont', currParams).then(function (data) {
+                vm.getStore('chgStore').setData(page.transContractHistItems(app.rowsOf(data)));
             });
         },
-        pivotChg: function (rows) {
-            const out = [];
-            const amts = ['CONT_AMT', 'SPLPRC_AMT', 'VAT', 'TXFRE_AMT'];
-            const GRP = page.define.CHG_GRP;
-            const KIND = page.define.CHG_KIND;
-            rows.forEach(function (r) {
-                // 구분별 일자 칸 — 변경전 BFCHG · 변경후 AFCHG · 증감은 일자 없음
-                const kinds = [
-                    { k: 'BF', g: labels.SOB_CONT_GB_BF, scnst: r.BFCHG_SCNST_DT, ccnst: r.BFCHG_CCNST_DT, tscnst: r.TOT_BFCHG_SCNST_DT, tccnst: r.TOT_BFCHG_CCNST_DT },
-                    { k: 'AF', g: labels.SOB_CONT_GB_AF, scnst: r.AFCHG_SCNST_DT, ccnst: r.AFCHG_CCNST_DT, tscnst: r.TOT_AFCHG_SCNST_DT, tccnst: r.TOT_AFCHG_CCNST_DT },
-                    { k: 'CHA', g: labels.SOB_CONT_GB_CHA, scnst: '', ccnst: '', tscnst: '', tccnst: '' }
-                ];
-                kinds.forEach(function (kd) {
-                    const row = { CHG_CONT_SEQ: r.CHG_CONT_SEQ, CHG_CONT_DT: r.CHG_CONT_DT, GUBUN: kd.g,
-                        G_SCNST_DT: kd.scnst, G_CCNST_DT: kd.ccnst, T_SCNST_DT: kd.tscnst, T_CCNST_DT: kd.tccnst };
-                    Object.keys(GRP).forEach(function (grp) {   // G · GO · GT · T · TO · TT
-                        amts.forEach(function (a) { row[grp + '_' + a] = r[GRP[grp] + KIND[kd.k] + '_' + a]; });
+        // getContractHistItems의 결과를 재구성
+        transContractHistItems: function (currItems) {
+            /**
+             * SP PSOC_CHG_CONT_TAB_Q의 컬럼대응 용어 정리
+             * CONT_AMT   : 계약금액
+             * SPLPRC_AMT : 공급가액
+             * VAT        : 부가세액
+             * GA  : 차수전체
+             * GO  : 차수당사
+             * GT  : 차수타사
+             * TA  : 총차전체
+             * TO  : 총차당사
+             * TT  : 총차타사
+             * CHA : 증감
+             * CHG : 변경
+             * BF  : BFCHG, 변경전
+             * AF  : AFCHG, 변경후
+             */            
+            const result = [];
+            const targetFieldArr = ['CONT_AMT', 'SPLPRC_AMT', 'VAT', 'TXFRE_AMT'];            
+            const groups = { GA: '', GO: 'OCO_', GT: 'OTHCO_', TA: 'TOT_', TO: 'TOT_OCO_', TT: 'TOT_OTHCO_' };
+            const types = { BF: 'BFCHG', AF: 'CHG', CHA: 'CHA' };
+            currItems.forEach(function (currItem) {
+                const dictArr = [
+                                  { 
+                                    TYPE: 'BF'
+                                  , GUBUN: labels.SOB_CONT_GB_BF
+                                  , SCNST_DT: currItem.BFCHG_SCNST_DT
+                                  , CCNST_DT: currItem.BFCHG_CCNST_DT
+                                  , TSCNST_DT: currItem.TOT_BFCHG_SCNST_DT
+                                  , TCCNST_DT: currItem.TOT_BFCHG_CCNST_DT
+                                  }
+                                , { 
+                                    TYPE: 'AF'
+                                  , GUBUN: labels.SOB_CONT_GB_AF
+                                  , SCNST_DT: currItem.AFCHG_SCNST_DT
+                                  , CCNST_DT: currItem.AFCHG_CCNST_DT
+                                  , TSCNST_DT: currItem.TOT_AFCHG_SCNST_DT
+                                  , TCCNST_DT: currItem.TOT_AFCHG_CCNST_DT 
+                                  }
+                                , { 
+                                    TYPE: 'CHA'
+                                  , GUBUN: labels.SOB_CONT_GB_CHA
+                                  , SCNST_DT: ''
+                                  , CCNST_DT: ''
+                                  , TSCNST_DT: ''
+                                  , TCCNST_DT: '' 
+                                  }
+                                ];
+                dictArr.forEach(function (dArrItem) {
+                    const newItem = { 
+                                      CHG_CONT_SEQ: currItem.CHG_CONT_SEQ
+                                    , CHG_CONT_DT: currItem.CHG_CONT_DT
+                                    , GUBUN: dArrItem.GUBUN
+                                    , GA_SCNST_DT: dArrItem.SCNST_DT
+                                    , GA_CCNST_DT: dArrItem.CCNST_DT
+                                    , TA_SCNST_DT: dArrItem.TSCNST_DT
+                                    , TA_CCNST_DT: dArrItem.TCCNST_DT 
+                                    };
+                    Object.keys(groups).forEach(function (currGroup) {
+                        targetFieldArr.forEach(function (currFld) { 
+                            newItem[currGroup + '_' + currFld] = currItem[groups[currGroup] + types[dArrItem.TYPE] + '_' + currFld]; 
+                        });
                     });
-                    out.push(row);
+                    result.push(newItem);
                 });
             });
-            return out;
+            return result;
         },
         getJoint: function () {
-            const k = page.keyBody();
+            const k = page.getPkProps();
             if (!k) { return; }
             return app.post('/sob/getGrd_Contract26Joint', k, 'jointStore');
         },
         getCust: function () {
-            const k = page.keyBody();
+            const k = page.getPkProps();
             if (!k) { return; }
             return app.post('/sob/getGrd_Contract26Cust', k, 'custStore');
         },
         getGnt: function () {
-            const k = page.keyBody();
+            const k = page.getPkProps();
             if (!k) { return; }
             return app.post('/sob/getGrd_Contract26GntScrts', k, 'gntStore');
         },
         getBnd: function () {
-            const k = page.keyBody();
+            const k = page.getPkProps();
             if (!k) { return; }
             return app.post('/sob/getGrd_Contract26BndInfo', k, 'bndStore');
         },
         // AS-IS ibSheetN.addRow({init:{SIT_CD, DGR_CONT_SEQ}}) — 새 행에 현장·차수
         initNewRow: function (e) {
-            const k = page.keyBody();
+            const k = page.getPkProps();
             if (!k) { return false; }
             const row = e && e.row;
             if (!row) { return; }
@@ -831,7 +873,7 @@
 
         // ---- 첨부 — FilePanel 은 올리고 지우는 즉시 처리 · [저장]은 계약 행의 첨부 그룹(ATFL_GRP)만 기록 ----
         getAtfl: function () {
-            const k = page.keyBody();
+            const k = page.getPkProps();
             if (!k) { return; }
             return app.post('/sob/getFrm_Contract26Atfl', k).then(function (d) {
                 const g = (d && d.ATFL_GRP) || '';
@@ -839,7 +881,7 @@
             });
         },
         saveAtfl: function () {
-            const k = page.keyBody();
+            const k = page.getPkProps();
             if (!k) { return; }
             const grp = vm.getData('attach.uploadId') || '';
             if (grp === (vm.getData('attach.orig') || '')) {   // 저장할 내역이 없습니다
@@ -1145,12 +1187,12 @@
                         <GridPanel :store="chgStore" :sortable="false" :rowNum="false" flex="1" :editable="false" :rowStatus="false" :frozen="2">
                             <Column field="CHG_CONT_SEQ" type="text" :header="labels.SOB_CONT_CHG_DGR" minWidth="60" align="middle" merge />
                             <Column field="GUBUN" type="text" :header="labels.DIV" width="60" align="middle" />
-                            <Column field="G_SCNST_DT" type="date" :header="labels.SOB_CONT_SCNST_DT2" :headerGroup="labels.SOB_CONT_G_ALL" width="90" align="middle" format="ymd" />
-                            <Column field="G_CCNST_DT" type="date" :header="labels.SOB_CONT_CCNST_DT2" :headerGroup="labels.SOB_CONT_G_ALL" width="90" align="middle" format="ymd" />
-                            <Column field="G_CONT_AMT" type="number" :header="labels.MM_CONT_AMT" :headerGroup="labels.SOB_CONT_G_ALL" width="110" align="end" format="#,##0" />
-                            <Column field="G_SPLPRC_AMT" type="number" :header="labels.EXA_SPLPRC_AMT" :headerGroup="labels.SOB_CONT_G_ALL" width="110" align="end" format="#,##0" />
-                            <Column field="G_VAT" type="number" :header="labels.SOB_VAT" :headerGroup="labels.SOB_CONT_G_ALL" width="110" align="end" format="#,##0" />
-                            <Column field="G_TXFRE_AMT" type="number" :header="labels.SOB_TXFRE_AMT" :headerGroup="labels.SOB_CONT_G_ALL" width="110" align="end" format="#,##0" />
+                            <Column field="GA_SCNST_DT" type="date" :header="labels.SOB_CONT_SCNST_DT2" :headerGroup="labels.SOB_CONT_G_ALL" width="90" align="middle" format="ymd" />
+                            <Column field="GA_CCNST_DT" type="date" :header="labels.SOB_CONT_CCNST_DT2" :headerGroup="labels.SOB_CONT_G_ALL" width="90" align="middle" format="ymd" />
+                            <Column field="GA_CONT_AMT" type="number" :header="labels.MM_CONT_AMT" :headerGroup="labels.SOB_CONT_G_ALL" width="110" align="end" format="#,##0" />
+                            <Column field="GA_SPLPRC_AMT" type="number" :header="labels.EXA_SPLPRC_AMT" :headerGroup="labels.SOB_CONT_G_ALL" width="110" align="end" format="#,##0" />
+                            <Column field="GA_VAT" type="number" :header="labels.SOB_VAT" :headerGroup="labels.SOB_CONT_G_ALL" width="110" align="end" format="#,##0" />
+                            <Column field="GA_TXFRE_AMT" type="number" :header="labels.SOB_TXFRE_AMT" :headerGroup="labels.SOB_CONT_G_ALL" width="110" align="end" format="#,##0" />
                             <Column field="GO_CONT_AMT" type="number" :header="labels.MM_CONT_AMT" :headerGroup="labels.SOB_CONT_G_OCO" width="110" align="end" format="#,##0" />
                             <Column field="GO_SPLPRC_AMT" type="number" :header="labels.EXA_SPLPRC_AMT" :headerGroup="labels.SOB_CONT_G_OCO" width="110" align="end" format="#,##0" />
                             <Column field="GO_VAT" type="number" :header="labels.SOB_VAT" :headerGroup="labels.SOB_CONT_G_OCO" width="110" align="end" format="#,##0" />
@@ -1159,12 +1201,12 @@
                             <Column field="GT_SPLPRC_AMT" type="number" :header="labels.EXA_SPLPRC_AMT" :headerGroup="labels.SOB_CONT_G_OTH" width="110" align="end" format="#,##0" />
                             <Column field="GT_VAT" type="number" :header="labels.SOB_VAT" :headerGroup="labels.SOB_CONT_G_OTH" width="110" align="end" format="#,##0" />
                             <Column field="GT_TXFRE_AMT" type="number" :header="labels.SOB_TXFRE_AMT" :headerGroup="labels.SOB_CONT_G_OTH" width="110" align="end" format="#,##0" />
-                            <Column field="T_SCNST_DT" type="date" :header="labels.SOB_CONT_SCNST_DT2" :headerGroup="labels.SOB_CONT_T_ALL" width="90" align="middle" format="ymd" />
-                            <Column field="T_CCNST_DT" type="date" :header="labels.SOB_CONT_CCNST_DT2" :headerGroup="labels.SOB_CONT_T_ALL" width="90" align="middle" format="ymd" />
-                            <Column field="T_CONT_AMT" type="number" :header="labels.MM_CONT_AMT" :headerGroup="labels.SOB_CONT_T_ALL" width="110" align="end" format="#,##0" />
-                            <Column field="T_SPLPRC_AMT" type="number" :header="labels.EXA_SPLPRC_AMT" :headerGroup="labels.SOB_CONT_T_ALL" width="110" align="end" format="#,##0" />
-                            <Column field="T_VAT" type="number" :header="labels.SOB_VAT" :headerGroup="labels.SOB_CONT_T_ALL" width="110" align="end" format="#,##0" />
-                            <Column field="T_TXFRE_AMT" type="number" :header="labels.SOB_TXFRE_AMT" :headerGroup="labels.SOB_CONT_T_ALL" width="110" align="end" format="#,##0" />
+                            <Column field="TA_SCNST_DT" type="date" :header="labels.SOB_CONT_SCNST_DT2" :headerGroup="labels.SOB_CONT_T_ALL" width="90" align="middle" format="ymd" />
+                            <Column field="TA_CCNST_DT" type="date" :header="labels.SOB_CONT_CCNST_DT2" :headerGroup="labels.SOB_CONT_T_ALL" width="90" align="middle" format="ymd" />
+                            <Column field="TA_CONT_AMT" type="number" :header="labels.MM_CONT_AMT" :headerGroup="labels.SOB_CONT_T_ALL" width="110" align="end" format="#,##0" />
+                            <Column field="TA_SPLPRC_AMT" type="number" :header="labels.EXA_SPLPRC_AMT" :headerGroup="labels.SOB_CONT_T_ALL" width="110" align="end" format="#,##0" />
+                            <Column field="TA_VAT" type="number" :header="labels.SOB_VAT" :headerGroup="labels.SOB_CONT_T_ALL" width="110" align="end" format="#,##0" />
+                            <Column field="TA_TXFRE_AMT" type="number" :header="labels.SOB_TXFRE_AMT" :headerGroup="labels.SOB_CONT_T_ALL" width="110" align="end" format="#,##0" />
                             <Column field="TO_CONT_AMT" type="number" :header="labels.MM_CONT_AMT" :headerGroup="labels.SOB_CONT_T_OCO" width="110" align="end" format="#,##0" />
                             <Column field="TO_SPLPRC_AMT" type="number" :header="labels.EXA_SPLPRC_AMT" :headerGroup="labels.SOB_CONT_T_OCO" width="110" align="end" format="#,##0" />
                             <Column field="TO_VAT" type="number" :header="labels.SOB_VAT" :headerGroup="labels.SOB_CONT_T_OCO" width="110" align="end" format="#,##0" />
