@@ -26,7 +26,7 @@
             , 'PUB_PVT_DIV', 'DLY_CMPS_RT', 'SCNT_YN', 'STAMPTX_DT', 'STAMPTX_AMT'
             , 'KISCON_ID', 'TOT_AFCHG_SCNST_DT', 'TOT_AFCHG_CCNST_DT', 'REG_DT', 'ZPCD'
             , 'ADDR1', 'ADDR2', 'BILCLT_TRMS', 'MAIN_MNG_MATT', 'NEW_OPN_YN'
-            , 'CSH_CONV_CD', 'KEY', 'CONT_AMT', 'SPLPRC_AMT', 'VAT'
+            , 'CSH_CONV_CD', 'CONT_AMT', 'SPLPRC_AMT', 'VAT'
             , 'TXFRE_AMT', 'OCO_CONT_AMT', 'OCO_SPLPRC_AMT', 'OCO_VAT', 'OCO_TXFRE_AMT'
             , 'OTHCO_CONT_AMT', 'OTHCO_SPLPRC_AMT', 'OTHCO_VAT', 'OTHCO_TXFRE_AMT', 'TOT_CONT_AMT'
             , 'TOT_SPLPRC_AMT', 'TOT_VAT', 'TOT_TXFRE_AMT', 'TOT_OCO_CONT_AMT'
@@ -39,12 +39,10 @@
      ****************************************************************************/
     viewModel: {
         search: {
-            CONT_NM: '',                             // TSOC_CONTRACT.CONT_NM 계약명
             CORP_CD: '',                             // TSOC_CONTRACT.CORP_CD 법인코드
             CORP_NM: '',                             // 법인명
             SCH_SIT_CD: '',                          // 현장코드
             SCH_SIT_NM: '',                          // 현장명
-            CONT_DIV: '',                            // TSOC_CONTRACT.CONT_DIV 계약구분
             CHK_FINAL: '0',                          // 최종차수만표시
             CHK_ALL: '1'                             // 종료계약포함
         },
@@ -87,7 +85,6 @@
                 'MAIN_MNG_MATT',                                // TSOC_CONTRACT.MAIN_MNG_MATT 주요관리사항
                 'BILCLT_TRMS',                                  // TSOC_CONTRACT.BILCLT_TRMS 수금조건
                 'NEW_OPN_YN',                                   // TSOC_CONTRACT.NEW_OPN_YN 신규개설여부
-                'FNL_DGR_YN',                                   // TSOC_CONTRACT.FNL_DGR_YN 최종차수여부
                 'CONT_PRGS_STATS',                              // TSOC_CONTRACT.CONT_PRGS_STATS 계약진행상태
                 'CONT_FIX',                                     // TSOC_CONTRACT.CONT_FIX 계약확정여부(0)
                 'STAMPTX_DT',                                   // TSOC_CONTRACT.STAMPTX_DT 인지세납부일자
@@ -115,16 +112,15 @@
                 'TOT_AFCHG_SCNST_DT',                           // 총착공일자
                 'TOT_AFCHG_CCNST_DT',                           // 총준공일자
                 'APRV_STATS',                                   // 결재상태(1010 상신 · 1030 진행 · 3010 완료 = 잠금)
-                'GW_CTL_YN',                                    // 결재통제여부
                 'KEY',                                          // 그리드 선택 복원용(현장+차수+변경 · 조회 SP 가 줌)
             ],
-            defaults: { CONT_AMT: 0, SPLPRC_AMT: 0, VAT: 0, TXFRE_AMT: 0, TXTN_RT: 0, LM_YN: 'Y', DMST_SIT_YN: 'Y', SCNT_YN: 'Y', NEW_OPN_YN: 'Y', FNL_DGR_YN: 'Y' },
+            defaults: { CONT_AMT: 0, SPLPRC_AMT: 0, VAT: 0, TXFRE_AMT: 0, TXTN_RT: 0, LM_YN: 'Y', DMST_SIT_YN: 'Y', SCNT_YN: 'Y', NEW_OPN_YN: 'Y' },
             data: []
         },
         masterSel: null,                   // 선택 행(그리드)
         currDetails: {},                   // 선택 행 복사본 = 폼 모델(AS-IS gfnCopySheet2Form · 폼 변경 감지 대상)
         // ready: 조회조건 초기값(진입 파라미터)을 다 넣었다 · dirty: 폼(currDetails)을 고쳤다(AS-IS frmDtl changed) · newMode: [추가]로 연 신규 폼 · dlgSite: 현장선택 팝업
-        ui: { ready: false, dirty: false, newMode: false, dlgSite: false },
+        ui: { ready: false, dirty: false, newMode: false, dlgSite: false, tabBack: false, zipBusy: false },
         siteSearch: { srchSteNm: '' },     // 현장선택 팝업 조회조건(AS-IS frmDialogRibbon SRCH_STE_NM)
         // 현장선택 팝업 목록(AS-IS ibSheet7 · SP PSOC_DEPT_Q 결과 칸)
         siteStore: {
@@ -142,7 +138,6 @@
         contractHistItemsStore: {
             fields: [
                 'CHG_CONT_SEQ',                             // 변경차수
-                'CHG_CONT_DT',                              // 변경계약일자
                 'GUBUN',                                    // 구분(변경전 · 변경후 · 증감)
                 'GA_SCNST_DT',                               // (차수)전체 착공일자
                 'GA_CCNST_DT',                               // (차수)전체 준공일자
@@ -315,10 +310,6 @@
     },
 
     /****************************************************************************
-     * Lifecycle — onInit · onLoad(쓰지 않으면 비워 둠)
-     ****************************************************************************/
-
-    /****************************************************************************
      * Events — 버튼 · 그리드 · 입력 이벤트
      ****************************************************************************/
     events: {
@@ -479,13 +470,13 @@
             return !!currItem && (currItem.APRV_STATS === '1010' || currItem.APRV_STATS === '1030' || currItem.APRV_STATS === '3010');
         },
         // 신규 폼([추가] 모드)에서는 선택 행이 있어도 행 대상 버튼을 쓰지 않는다(AS-IS 와 달리 이전 행을 지우는 사고 방지)
-        hasRow: function () { const currItem = vm.getData('masterSel'); return !!currItem && currItem.rowStatus !== 'C' && !vm.getData('ui.newMode'); },
+        hasRow: function () { const currItem = vm.getData('masterSel'); return !!currItem && !vm.getData('ui.newMode'); },
         // 폼 편집: 결재 통제가 아니고 계약미완료
         canEditRow: function () {
             const currItem = vm.getData('masterSel');
             return page.hasRow() && !page.rowLocked() && String(currItem.CONT_FIX) === '0';
         },
-        formLocked: function () { const currItem = vm.getData('masterSel'); return !(!!vm.getData('ui.newMode') || (!!currItem && currItem.rowStatus === 'C') || page.canEditRow()); },
+        formLocked: function () { return !(!!vm.getData('ui.newMode') || page.canEditRow()); },
         // 일반공사(CONT_DIV=10)는 총차 칸 잠금(AS-IS $("input[name^='TOT']") readonly)
         totLocked: function () { return page.formLocked() || vm.getData('currDetails.CONT_DIV') === '10'; },
         blankDetails: function () {
@@ -496,7 +487,7 @@
         // 선택 행에서 폼 칸 이름과 같은 값만 복사, gfnCopySheet2Form 대응
         fillDetails: function (row) {
             const details = page.blankDetails();
-            if (row && row.rowStatus !== 'C') {
+            if (row) {
                 page.define.FORM_FIELDS.forEach(function (field) { if (row[field] != null) { details[field] = row[field]; } });
             }
             vm.setData('currDetails', details);
@@ -552,7 +543,7 @@
             if (target === pfx + 'SPLPRC_AMT') { page.ds(pfx + 'VAT', Math.trunc(page.dg(pfx + 'SPLPRC_AMT') * 10 / 100)); }
             if (target === pfx + 'OCO_SPLPRC_AMT') { page.ds(pfx + 'OCO_VAT', Math.trunc(page.dg(pfx + 'OCO_SPLPRC_AMT') * 10 / 100)); }
             // 전체 금액(공급가·부가세·면세)이나 지분율이 바뀌면 당사 재계산
-            if (target === 'OCO_SKAT_RT' || amtFields.some(function (amtField) { return pfx + amtField === target; }) || target === pfx + 'SPLPRC_AMT') {
+            if (target === 'OCO_SKAT_RT' || amtFields.some(function (amtField) { return pfx + amtField === target; })) {
                 amtFields.forEach(function (amtField) { page.ds(pfx + 'OCO_' + amtField, Math.floor(page.dg(pfx + amtField) * rt)); });
             }
             // 합계 · 타사
@@ -623,11 +614,11 @@
             const currItem = vm.getData('masterSel');
             return page.hasRow() && !page.rowLocked() && String(currItem.CONT_FIX) !== '0';
         },
-        // 선택된 도급계약정보의 주요값(SIT_CD, DGR_CONT_SEQ, CORP_CD)을 추출
+        // 선택된 도급계약정보의 주요값(SIT_CD, DGR_CONT_SEQ)을 추출
         getPkProps: function () {
             const currItem = vm.getData('masterSel');
-            if (!currItem || currItem.rowStatus === 'C' || app.isEmpty(currItem.SIT_CD) || vm.getData('ui.newMode')) { return null; }
-            return { SIT_CD: currItem.SIT_CD, DGR_CONT_SEQ: currItem.DGR_CONT_SEQ, CORP_CD: currItem.CORP_CD };
+            if (!currItem || app.isEmpty(currItem.SIT_CD) || vm.getData('ui.newMode')) { return null; }
+            return { SIT_CD: currItem.SIT_CD, DGR_CONT_SEQ: currItem.DGR_CONT_SEQ };
         },
         // 마스터 조회 뒤 focusKey(KEY) 행을 다시 선택 — 차수공사계약증가는 새 차수 행으로
         reloadMaster: function (focusKey) {
@@ -724,7 +715,6 @@
                 dictArr.forEach(function (dArrItem) {
                     const newItem = { 
                                       CHG_CONT_SEQ: currItem.CHG_CONT_SEQ
-                                    , CHG_CONT_DT: currItem.CHG_CONT_DT
                                     , GUBUN: dArrItem.GUBUN
                                     , GA_SCNST_DT: dArrItem.SCNST_DT
                                     , GA_CCNST_DT: dArrItem.CCNST_DT
@@ -899,74 +889,61 @@
             <Column field="CONT_AMT"     header="계약금액"          type="number"   minWidth="120" align="end" format="#,##0" />
             <Column field="SPLPRC_AMT"   header="공급가액"          type="number"   minWidth="120" align="end" format="#,##0" />
             <Column field="VAT"          header="부가세액"          type="number"   minWidth="120" align="end" format="#,##0" />            
-            <Column field="TXFRE_AMT",              header="공급가액(면세)"  type="text" />
-            <Column field="CORP_CD",                header="법인코드"        type="text" />
-            <Column field="G_CONT_NM",              header="현장명"          type="text" />
-            <Column field="CONT_NO",                header="계약번호"        type="text" />
-            <Column field="CONT_NM",                header="계약명"          type="text" />
-            <Column field="CCNST_EM_DT",            header="준공검사일자"    type="text" />
-            <Column field="TXTN_RT",                header="과세비율"        type="text" />
-            <Column field="LM_YN",                  header="주간사여부"      type="text" />
-            <Column field="OCO_SKAT_RT",            header="당사지분비율"    type="text" />
-            <Column field="OCO_CONT_AMT",           header="당사계약금액"    type="text" />
-            <Column field="OCO_SPLPRC_AMT",         header="당사공급가액"    type="text" />
-            <Column field="OCO_VAT",                header="당사부가세액"    type="text" />
-            <Column field="OCO_TXFRE_AMT",          header="당사비과세금액"  type="text" />
-            <Column field="OTHCO_SKAT_RT",          header="타사지분비율"    type="text" />
-            <Column field="OTHCO_CONT_AMT",         header="타사계약금액"    type="text" />
-            <Column field="OTHCO_SPLPRC_AMT",       header="타사공급가액"    type="text" />
-            <Column field="OTHCO_VAT",              header="타사부가세액"    type="text" />
-            <Column field="OTHCO_TXFRE_AMT",        header="타사비과세금액"  type="text" />
-            <Column field="DLY_CMPS_RT",            header="지체보상비율"    type="text" />
-            <Column field="PUB_PVT_DIV",            header="공공민가구분"    type="text" />
-            <Column field="ZPCD",                   header="우편번호"        type="text" />
-            <Column field="ADDR1",                  header="주소1"           type="text" />
-            <Column field="ADDR2",                  header="주소2"           type="text" />
-            <Column field="MAIN_MNG_MATT",          header="주요관리사항"    type="text" />
-            <Column field="BILCLT_TRMS",            header="수금조건"        type="text" />
-            <Column field="NEW_OPN_YN",             header="신규개설여부"    type="text" />
-            <Column field="DMST_SIT_YN",            header="공동도급여부"    type="text" />
-            <Column field="CONT_PRGS_STATS",        header="계약진행상태"    type="text" />
-            <Column field="STAMPTX_DT",             header="인지세납부일자"  type="text" />
-            <Column field="STAMPTX_AMT",            header="인지세납부금액"  type="text" />
-            <Column field="CTP_DIV",                header="공종구분"        type="text" />
-            <Column field="SCNT_YN",                header="하도급여부"      type="text" />
-            <Column field="TOT_CONT_AMT",           header="전체_계약금액"   type="text"/>
-            <Column field="TOT_SPLPRC_AMT",         header="전체_공급가액"   type="text" />
-            <Column field="TOT_VAT",                header="전체_부가세액"   type="text" />
-            <Column field="TOT_TXFRE_AMT",          header="전체_공급가액(면세)"    type="text" />
-            <Column field="TOT_OCO_CONT_AMT",       header="당사_계약금액"          type="text" />
-            <Column field="TOT_OCO_SPLPRC_AMT",     header="당사_공급가액"          type="text" />
-            <Column field="TOT_OCO_VAT",            header="당사_부가세액"          type="text" />
-            <Column field="TOT_OCO_TXFRE_AMT",      header="당사_공급가액(면세)"    type="text" />
-            <Column field="TOT_OTHCO_CONT_AMT",     header="타사_계약금액"          type="text" />
-            <Column field="TOT_OTHCO_SPLPRC_AMT",   header="타사_공급가액"          type="text" />
-            <Column field="TOT_OTHCO_VAT",          header="타사_부가세액"          type="text" />
-            <Column field="TOT_OTHCO_TXFRE_AMT",    header="타사_공급가액(면세)"    type="text" />
-            <Column field="KEY",                    header="KEY"               type="text" />
-            <Column field="KISCON_ID",              header="KISCON_ID"         type="text" />
-            <Column field="REG_DT",                 header="등록일자"          type="text" />
-            <Column field="ATFL_GRP",               header="첨부파일"          type="text" />
-            <Column field="CONT_TP",                header="회계처리유형"      type="text" />
-            <Column field="TOT_AFCHG_SCNST_DT",     header="총착공일자"        type="text" />
-            <Column field="TOT_AFCHG_CCNST_DT",     header="총준공일자"        type="text" />
-            <Column field="APRV_NO",                header="전자결재문서번호"  type="text" />
-            <Column field="APRV_STATS",             header="결제상태"          type="text" />
-            <Column field="FNL_APRV_ID",            header="최종결재자ID"      type="text" />
-            <Column field="FNL_APRV_DTM",           header="최종결재일시"      type="text" />
-            <Column field="GW_CTL_YN",              header="결재통제여부"      type="text" />
-            <!--
-            <Column field="TXFRE_AMT"    type="number"  header="공급가액(면세)"     minWidth="120" align="end" format="#,##0" />
-            <Column field="CORP_CD"      type="text"    header="법인코드" hidden />
-            <Column field="G_CONT_NM"    type="text"    header="현장명" hidden />
-            <Column field="CONT_NO"      type="text"    header="계약번호" hidden />
-            <Column field="CONT_NM"      type="text"    header="계약명" hidden />
-            <Column field="KEY"          type="text"    header="KEY" hidden />
-            <Column field="ATFL_GRP"     type="text"    header="첨부파일" hidden />
-            <Column field="APRV_NO"      type="text"    header="결재번호" hidden />
-            <Column field="APRV_STATS"   type="text"    header="결재상태" hidden />
-            <Column field="GW_CTL_YN"    type="select"  header="결재통제여부" hidden :options="[{ label: 'Y', value: '1' }, { label: 'N', value: '0' }]"/>
-            -->
+            <Column field="TXFRE_AMT"               header="공급가액(면세)"  type="text" />
+            <Column field="CORP_CD"                 header="법인코드"        type="text" />
+            <Column field="G_CONT_NM"               header="현장명"          type="text" />
+            <Column field="CONT_NO"                 header="계약번호"        type="text" />
+            <Column field="CONT_NM"                 header="계약명"          type="text" />
+            <Column field="CCNST_EM_DT"             header="준공검사일자"    type="text" />
+            <Column field="TXTN_RT"                 header="과세비율"        type="text" />
+            <Column field="LM_YN"                   header="주간사여부"      type="text" />
+            <Column field="OCO_SKAT_RT"             header="당사지분비율"    type="text" />
+            <Column field="OCO_CONT_AMT"            header="당사계약금액"    type="text" />
+            <Column field="OCO_SPLPRC_AMT"          header="당사공급가액"    type="text" />
+            <Column field="OCO_VAT"                 header="당사부가세액"    type="text" />
+            <Column field="OCO_TXFRE_AMT"           header="당사비과세금액"  type="text" />
+            <Column field="OTHCO_SKAT_RT"           header="타사지분비율"    type="text" />
+            <Column field="OTHCO_CONT_AMT"          header="타사계약금액"    type="text" />
+            <Column field="OTHCO_SPLPRC_AMT"        header="타사공급가액"    type="text" />
+            <Column field="OTHCO_VAT"               header="타사부가세액"    type="text" />
+            <Column field="OTHCO_TXFRE_AMT"         header="타사비과세금액"  type="text" />
+            <Column field="DLY_CMPS_RT"             header="지체보상비율"    type="text" />
+            <Column field="PUB_PVT_DIV"             header="공공민간구분"    type="text" />
+            <Column field="ZPCD"                    header="우편번호"        type="text" />
+            <Column field="ADDR1"                   header="주소1"           type="text" />
+            <Column field="ADDR2"                   header="주소2"           type="text" />
+            <Column field="MAIN_MNG_MATT"           header="주요관리사항"    type="text" />
+            <Column field="BILCLT_TRMS"             header="수금조건"        type="text" />
+            <Column field="NEW_OPN_YN"              header="신규개설여부"    type="text" />
+            <Column field="DMST_SIT_YN"             header="공동도급여부"    type="text" />
+            <Column field="CONT_PRGS_STATS"         header="계약진행상태"    type="text" />
+            <Column field="STAMPTX_DT"              header="인지세납부일자"  type="text" />
+            <Column field="STAMPTX_AMT"             header="인지세납부금액"  type="text" />
+            <Column field="CTP_DIV"                 header="공종구분"        type="text" />
+            <Column field="SCNT_YN"                 header="하도급여부"      type="text" />
+            <Column field="TOT_CONT_AMT"            header="전체_계약금액"   type="text"/>
+            <Column field="TOT_SPLPRC_AMT"          header="전체_공급가액"   type="text" />
+            <Column field="TOT_VAT"                 header="전체_부가세액"   type="text" />
+            <Column field="TOT_TXFRE_AMT"           header="전체_공급가액(면세)"    type="text" />
+            <Column field="TOT_OCO_CONT_AMT"        header="당사_계약금액"          type="text" />
+            <Column field="TOT_OCO_SPLPRC_AMT"      header="당사_공급가액"          type="text" />
+            <Column field="TOT_OCO_VAT"             header="당사_부가세액"          type="text" />
+            <Column field="TOT_OCO_TXFRE_AMT"       header="당사_공급가액(면세)"    type="text" />
+            <Column field="TOT_OTHCO_CONT_AMT"      header="타사_계약금액"          type="text" />
+            <Column field="TOT_OTHCO_SPLPRC_AMT"    header="타사_공급가액"          type="text" />
+            <Column field="TOT_OTHCO_VAT"           header="타사_부가세액"          type="text" />
+            <Column field="TOT_OTHCO_TXFRE_AMT"     header="타사_공급가액(면세)"    type="text" />
+            <Column field="KEY"                     header="KEY"               type="text" />
+            <Column field="KISCON_ID"               header="KISCON_ID"         type="text" />
+            <Column field="REG_DT"                  header="등록일자"          type="text" />
+            <Column field="ATFL_GRP"                header="첨부파일"          type="text" />
+            <Column field="CONT_TP"                 header="회계처리유형"      type="text" />
+            <Column field="TOT_AFCHG_SCNST_DT"      header="총착공일자"        type="text" />
+            <Column field="TOT_AFCHG_CCNST_DT"      header="총준공일자"        type="text" />
+            <Column field="APRV_NO"                 header="전자결재문서번호"  type="text" />
+            <Column field="APRV_STATS"              header="결재상태"          type="text" />
+            <Column field="FNL_APRV_ID"             header="최종결재자ID"      type="text" />
+            <Column field="FNL_APRV_DTM"            header="최종결재일시"      type="text" />
         </GridPanel>
         <Splitter />
         <VBox flex="45" overflow="hidden">
@@ -1005,7 +982,7 @@
                                         <Select codeGroup="SOZ002" />
                                     </Field>
                                     <Field name="CONT_PRGS_STATS" label="계약진행상태" disabled>
-                                        <Select :value="CONT_PRGS_STATS"codeGroup="SOC001" firstRow="E"  />
+                                        <Select :value="CONT_PRGS_STATS" codeGroup="SOC001" firstRow="E"  />
                                     </Field>
                                     <Field name="SCNST_DT" label="착공(시작)일자" required @change="onDtlPlain">
                                         <DatePicker dateFormat="yyyy-mm-dd" valueFormat="yyyyMMdd" />
@@ -1013,7 +990,7 @@
                                     <Field name="CCNST_DT" label="준공(종료)일자" required @change="onDtlPlain">
                                         <DatePicker dateFormat="yyyy-mm-dd" valueFormat="yyyyMMdd" />
                                     </Field>
-                                    <Field name="CCNST_EM_DT" :label="준공검사일자" @change="onDtlPlain">
+                                    <Field name="CCNST_EM_DT" label="준공검사일자" @change="onDtlPlain">
                                         <DatePicker dateFormat="yyyy-mm-dd" valueFormat="yyyyMMdd" />
                                     </Field>
                                     <Field name="DMST_SIT_YN" label="공동도급여부" required @change="onDtlPlain">
@@ -1073,7 +1050,7 @@
                                     </Field>
                                 </FormPanel>
                                 <FormPanel :model="currDetails" title="(차수)계약" columns="4" labelWidth="110px" :disabled="formLocked()">
-                                    <Field name="CONT_AMT"         :label="구분" readonly><InputNumber :value="CONT_AMT" /></Field>
+                                    <Field name="CONT_AMT"         label="계약금액" readonly><InputNumber :value="CONT_AMT" /></Field>
                                     <Field name="SPLPRC_AMT"       label="공급가액" @change="onDtlChange"><InputNumber /></Field>
                                     <Field name="VAT"              label="부가세액" @change="onDtlChange"><InputNumber /></Field>
                                     <Field name="TXFRE_AMT"        label="공급가액(면세)" @change="onDtlChange"><InputNumber /></Field>

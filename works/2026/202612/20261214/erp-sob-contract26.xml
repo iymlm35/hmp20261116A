@@ -23,30 +23,30 @@
 
     <!-- 계약정보 : 법인코드(법인 범위 재검사용) -->
     <select id="selectContCorpCd" resultType="string">
-        SELECT CORP_CD
-          FROM VPLUS40.TSOC_CONTRACT
-         WHERE SIT_CD = #{SIT_CD,jdbcType=VARCHAR}
-           AND DGR_CONT_SEQ = #{DGR_CONT_SEQ,jdbcType=VARCHAR}
+         SELECT CORP_CD
+           FROM VPLUS40.TSOC_CONTRACT
+          WHERE SIT_CD = #{SIT_CD,jdbcType=VARCHAR}
+            AND DGR_CONT_SEQ = #{DGR_CONT_SEQ,jdbcType=VARCHAR}
     </select>
 
     <!-- 계약정보 : 서버 채움 칸(수정 저장 때 요청 값 대신 DB 현재 값을 유지) -->
     <select id="selectContKeep" resultType="map">
-        SELECT CONT_PRGS_STATS, CTP_DIV, SCNT_YN
-          FROM VPLUS40.TSOC_CONTRACT
-         WHERE SIT_CD = #{SIT_CD,jdbcType=VARCHAR}
-           AND DGR_CONT_SEQ = #{DGR_CONT_SEQ,jdbcType=VARCHAR}
+         SELECT CONT_PRGS_STATS, CTP_DIV, SCNT_YN
+           FROM VPLUS40.TSOC_CONTRACT
+          WHERE SIT_CD = #{SIT_CD,jdbcType=VARCHAR}
+            AND DGR_CONT_SEQ = #{DGR_CONT_SEQ,jdbcType=VARCHAR}
     </select>
 
     <!-- 계약정보 : 신규 채번 현장코드 — PSOC_CONTRACT_S I 는 차수 '001' 로 넣고 채번 현장코드를 돌려주지 않는다 · 같은 트랜잭션에서 방금 넣은 행을 찾는다 -->
     <select id="selectNewSitCd" resultType="string">
-        SELECT SIT_CD
-          FROM VPLUS40.TSOC_CONTRACT
-         WHERE CORP_CD = #{CORP_CD,jdbcType=VARCHAR}
-           AND DGR_CONT_SEQ = '001'
-           AND CONT_NM = #{CONT_NM,jdbcType=VARCHAR}
-           AND INS_USER_ID = #{WRK_ID,jdbcType=VARCHAR}
-         ORDER BY INS_DATETIME DESC, SIT_CD DESC
-        OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY
+         SELECT SIT_CD
+           FROM VPLUS40.TSOC_CONTRACT
+          WHERE CORP_CD = #{CORP_CD,jdbcType=VARCHAR}
+            AND DGR_CONT_SEQ = '001'
+            AND CONT_NM = #{CONT_NM,jdbcType=VARCHAR}
+            AND INS_USER_ID = #{WRK_ID,jdbcType=VARCHAR}
+          ORDER BY INS_DATETIME DESC, SIT_CD DESC
+         OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY
     </select>
 
     <!-- 변경계약내역 조회 -->
@@ -127,13 +127,13 @@
           )}
     </select>
 
-    <!-- 첨부파일 코드 조회 — AS-IS get_ContractAtfl (평 SQL) -->
+    <!-- 첨부파일 코드 조회 -->
     <select id="selectAtflGrp" resultType="map">
-        SELECT ATFL_GRP               -- 첨부파일그룹
-          FROM VPLUS40.TSOC_CONTRACT
-         WHERE CORP_CD = #{CORP_CD,jdbcType=VARCHAR}
-           AND SIT_CD = #{SIT_CD,jdbcType=VARCHAR}
-           AND DGR_CONT_SEQ = #{DGR_CONT_SEQ,jdbcType=VARCHAR}
+         SELECT ATFL_GRP               -- 첨부파일그룹
+           FROM VPLUS40.TSOC_CONTRACT
+          WHERE CORP_CD = #{CORP_CD,jdbcType=VARCHAR}
+            AND SIT_CD = #{SIT_CD,jdbcType=VARCHAR}
+            AND DGR_CONT_SEQ = #{DGR_CONT_SEQ,jdbcType=VARCHAR}
     </select>
 
     <!-- ======== 저장 ======== -->
@@ -342,7 +342,7 @@
           )}
     </update>
 
-    <!-- 진행상태 변경 : 차수공사계약증가(DGR_CONT), 계약완료(CONT_CMPL), 완료취소(CONT_CNC), 계약종료(CONT_END) -->
+    <!-- 진행상태 변경 -->
     <update id="callContractW" statementType="CALLABLE">
           { CALL VPLUS40.PSOC_CONTRACT_W(
                  #{WRK_TP             ,jdbcType=VARCHAR}
@@ -361,19 +361,19 @@
           )}
     </update>
 
-    <!-- ?? 첨부파일 저장 — AS-IS set_ContractAtfl · set_ContractAtflF (두 구문의 SQL 이 글자까지 같아 하나로 합침) · UPD_ID·UPD_DTM·UPD_IP → 이 매퍼 update 와 같은 감사 upd_* 칸 · 법인 조건 포함 -->
+    <!-- 첨부파일 저장 -->
     <update id="updateAtfl">
-        UPDATE VPLUS40.TSOC_CONTRACT
-           SET ATFL_GRP = #{ATFL_GRP,jdbcType=VARCHAR}   -- 첨부파일그룹
-             , upd_user_id = #{updUserId,jdbcType=VARCHAR}
-             , upd_datetime = #{updDatetime,jdbcType=TIMESTAMP}
-             , upd_ip = #{updIp,jdbcType=VARCHAR}
-             , upd_caller_system_id = #{updCallerSystemId,jdbcType=VARCHAR}
-             , upd_caller_service_id = #{updCallerServiceId,jdbcType=VARCHAR}
-             , upd_system_id = #{updSystemId,jdbcType=VARCHAR}
-             , upd_service_id = #{updServiceId,jdbcType=VARCHAR}
-         WHERE CORP_CD = #{CORP_CD,jdbcType=VARCHAR}
-           AND SIT_CD = #{SIT_CD,jdbcType=VARCHAR}
-           AND DGR_CONT_SEQ = #{DGR_CONT_SEQ,jdbcType=VARCHAR}
+         UPDATE VPLUS40.TSOC_CONTRACT
+            SET ATFL_GRP = #{ATFL_GRP,jdbcType=VARCHAR}   -- 첨부파일그룹
+              , upd_user_id = #{updUserId,jdbcType=VARCHAR}
+              , upd_datetime = #{updDatetime,jdbcType=TIMESTAMP}
+              , upd_ip = #{updIp,jdbcType=VARCHAR}
+              , upd_caller_system_id = #{updCallerSystemId,jdbcType=VARCHAR}
+              , upd_caller_service_id = #{updCallerServiceId,jdbcType=VARCHAR}
+              , upd_system_id = #{updSystemId,jdbcType=VARCHAR}
+              , upd_service_id = #{updServiceId,jdbcType=VARCHAR}
+          WHERE CORP_CD = #{CORP_CD,jdbcType=VARCHAR}
+            AND SIT_CD = #{SIT_CD,jdbcType=VARCHAR}
+            AND DGR_CONT_SEQ = #{DGR_CONT_SEQ,jdbcType=VARCHAR}
     </update>
 </mapper>
